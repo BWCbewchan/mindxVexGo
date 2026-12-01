@@ -21,6 +21,12 @@ var world_Missions = new function() {
       title: 'Select Mission',
       type: 'select',
       options: [
+        ['mindX Online · Biển Xanh Phú Quốc', 'worlds/missions/mindX/mindx-online-0.json?v=5334b102'],
+        ['mindX Online · Đầm Sen Quê Em', 'worlds/missions/mindX/mindx-online-1.json?v=160dd3b5'],
+        ['mindX Online · Đồng Muối Quê Hương', 'worlds/missions/mindX/mindx-online-2.json?v=37b3e36c'],
+        ['mindX Online · Mùa Nước Nổi Miền Tây', 'worlds/missions/mindX/mindx-online-3.json?v=dee6c1b2'],
+        ['mindX Online · Cảng Biển Thông Minh', 'worlds/missions/mindX/mindx-online-4.json?v=8f23a642'],
+        ['mindX Online · Mùa Cà Phê Tây Nguyên', 'worlds/missions/mindX/mindx-online-5.json?v=32265110'],
         ['2027 WRO (Future Engineer Senior 1 Rack Clearance)', 'worlds/missions/WRO/WRO-2027-Future-Engineer-Senior-1.json?v=f1509067'],
         ['2027 WRO (Future Engineer Senior 2 Order Picking)', 'worlds/missions/WRO/WRO-2027-Future-Engineer-Senior-2.json?v=ff158992'],
         ['2027 WRO (Future Engineer Advanced 1 Route Replanning)', 'worlds/missions/WRO/WRO-2027-Future-Engineer-Advanced-1.json?v=b854059a'],

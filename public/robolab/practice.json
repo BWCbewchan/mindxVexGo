@@ -1,5 +1,71 @@
 [
  {
+  "id": "mindx-online-0-Elementary",
+  "title": "mindX Online · Biển Xanh Phú Quốc",
+  "level": 2,
+  "family": "PRACTICE",
+  "group": "mindX Online",
+  "url": "worlds/missions/mindX/mindx-online-0.json?v=5334b102",
+  "image": "textures/maps/mindX/mindx-online-0.webp",
+  "objects": 7,
+  "mode": "objects"
+ },
+ {
+  "id": "mindx-online-1-Elementary",
+  "title": "mindX Online · Đầm Sen Quê Em",
+  "level": 2,
+  "family": "PRACTICE",
+  "group": "mindX Online",
+  "url": "worlds/missions/mindX/mindx-online-1.json?v=160dd3b5",
+  "image": "textures/maps/mindX/mindx-online-1.webp",
+  "objects": 7,
+  "mode": "objects"
+ },
+ {
+  "id": "mindx-online-2-Elementary",
+  "title": "mindX Online · Đồng Muối Quê Hương",
+  "level": 2,
+  "family": "PRACTICE",
+  "group": "mindX Online",
+  "url": "worlds/missions/mindX/mindx-online-2.json?v=37b3e36c",
+  "image": "textures/maps/mindX/mindx-online-2.webp",
+  "objects": 7,
+  "mode": "objects"
+ },
+ {
+  "id": "mindx-online-3-Elementary",
+  "title": "mindX Online · Mùa Nước Nổi Miền Tây",
+  "level": 2,
+  "family": "PRACTICE",
+  "group": "mindX Online",
+  "url": "worlds/missions/mindX/mindx-online-3.json?v=dee6c1b2",
+  "image": "textures/maps/mindX/mindx-online-3.webp",
+  "objects": 11,
+  "mode": "objects"
+ },
+ {
+  "id": "mindx-online-4-Elementary",
+  "title": "mindX Online · Cảng Biển Thông Minh",
+  "level": 2,
+  "family": "PRACTICE",
+  "group": "mindX Online",
+  "url": "worlds/missions/mindX/mindx-online-4.json?v=8f23a642",
+  "image": "textures/maps/mindX/mindx-online-4.webp",
+  "objects": 10,
+  "mode": "objects"
+ },
+ {
+  "id": "mindx-online-5-Elementary",
+  "title": "mindX Online · Mùa Cà Phê Tây Nguyên",
+  "level": 2,
+  "family": "PRACTICE",
+  "group": "mindX Online",
+  "url": "worlds/missions/mindX/mindx-online-5.json?v=32265110",
+  "image": "textures/maps/mindX/mindx-online-5.webp",
+  "objects": 11,
+  "mode": "objects"
+ },
+ {
   "id": "practice-line-simple",
   "title": "Dò line · Đường cong đơn giản",
   "level": 1,

@@ -31,6 +31,16 @@
    if(template)robot.options=JSON.parse(JSON.stringify(template));
    if(profile){
     const options={...JSON.parse(JSON.stringify(profiles.base)),name:rule.profile,shortDescription:profile.title,longDescription:profile.purpose,longerDescription:'',thumbnail:'',components:JSON.parse(JSON.stringify(profile.components))};
+    // Robotics Online: size and colour the chassis like the platform chosen on /online (cm).
+    if(/^mindx-online-/.test(entry.id)){
+     let id='vexgo';try{id=localStorage.getItem('mindx-online-platform')||'vexgo';}catch{}
+     const kits={vexgo:{title:'VEX GO Code Base',bodyWidth:12,bodyLength:15,bodyHeight:4,wheelDiameter:6.3,color:'#2E8BE6'},vexiq:{title:'VEX IQ BaseBot',bodyWidth:17,bodyLength:20,bodyHeight:5,wheelDiameter:6.4,color:'#D7262E'},lego:{title:'LEGO SPIKE Driving Base',bodyWidth:14,bodyLength:16,bodyHeight:4,wheelDiameter:5.6,color:'#F2B705'}};
+     const kit=kits[id]||kits.vexgo,sx=kit.bodyWidth/options.bodyWidth,sz=kit.bodyLength/options.bodyLength;
+     const scale=list=>list.forEach(c=>{if(Array.isArray(c.position))c.position=[c.position[0]*sx,c.position[1],c.position[2]*sz];if(c.components)scale(c.components);});
+     scale(options.components);
+     Object.assign(options,{bodyWidth:kit.bodyWidth,bodyLength:kit.bodyLength,bodyHeight:kit.bodyHeight,wheelDiameter:kit.wheelDiameter,color:kit.color,shortDescription:kit.title});
+     profile.title=kit.title+' · mindX Online';profile.purpose='Robot '+kit.title+': 2 cảm biến màu bắt vạch, tay trước có nam châm để gom và đặt vật lên sa bàn syllabus.';
+    }
     const index=robotTemplates.findIndex(item=>item.name===options.name);
     if(index===-1)robotTemplates.push({...options});else robotTemplates[index]={...options};
     robot.options=options;

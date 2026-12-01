@@ -1,0 +1,814 @@
+{
+ "courses": {
+  "Basic": [
+   {
+    "field": -1,
+    "title": "Chào robot ảo · chọn nền tảng của lớp",
+    "content": "- Làm quen nền tảng Robotics Online: hồ sơ khóa học, tiến độ, các thẻ Bài học – Luyện – Chấm.\n- Cả lớp chọn nền tảng LEGO, VEX GO hoặc VEX IQ; so sánh robot và bảng câu lệnh của ba nền tảng.\n- Mở sân 3D, lái robot bằng joystick, quan sát camera và đồng hồ.\n- Viết chương trình đầu tiên: khi bắt đầu → đi thẳng 50 cm → dừng.",
+    "goal": "- Đăng nhập, mở đúng buổi học và đánh dấu được mục tiêu.\n- Chạy được chương trình đi thẳng 50 cm trên sân 3D.\n- Kể tên 3 khối lệnh vừa dùng trên nền tảng của lớp.",
+    "code": "Sự kiện bắt đầu; đi thẳng",
+    "evidence": "Ảnh chụp robot dừng sau 50 cm",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-gyro-straight",
+      "label": "Gyro · Đi thẳng"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Đi thẳng, rẽ và đo quãng đường",
+    "content": "- Ôn khối đi thẳng/lùi theo cm và theo giây; rẽ theo độ.\n- Thử thách: đi tới mốc, quay đầu 180° rồi về vị trí xuất phát.\n- Đo sai lệch cuối hành trình bằng thước đo trên sân 3D; chỉnh số liệu và chạy lại.",
+    "goal": "- Robot đi – quay đầu – về vị trí xuất phát, lệch dưới 5 cm.\n- Giải thích vì sao đi theo cm ổn định hơn đi theo giây.",
+    "code": "Đi thẳng; rẽ; đơn vị đo",
+    "evidence": "Bảng 3 lần chạy: số liệu – sai lệch",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-gyro-straight",
+      "label": "Gyro · Đi thẳng"
+     },
+     {
+      "href": "/simulation",
+      "label": "Robot ảo 3D"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Vòng lặp vẽ hình",
+    "content": "- Dùng bút vẽ của robot để vẽ hình vuông bằng 8 khối, sau đó rút gọn bằng vòng lặp 4 lần.\n- Tìm quy luật góc rẽ của tam giác, ngũ giác, lục giác (360° ÷ số cạnh).\n- Đổi màu bút giữa các cạnh.",
+    "goal": "- Vẽ đúng hình vuông và một đa giác khác bằng vòng lặp.\n- Nêu được công thức góc rẽ của đa giác đều.",
+    "code": "Vòng lặp; bút vẽ",
+    "evidence": "Ảnh hình vẽ và đoạn chương trình",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-gyro-square",
+      "label": "Gyro · Vòng vuông"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Vòng lặp lồng nhau và khối tự tạo",
+    "content": "- Tạo khối tự định nghĩa (My Block/hàm) “vẽ đa giác” có tham số số cạnh và độ dài.\n- Lồng vòng lặp để vẽ bông hoa từ 6 hình vuông xoay đều.\n- Thử thách tự do: thiết kế hoa văn của riêng mình.",
+    "goal": "- Tạo và gọi được hàm có tham số.\n- Vẽ hoa văn dùng ít nhất một vòng lặp lồng nhau.",
+    "code": "Hàm có tham số; vòng lặp lồng",
+    "evidence": "Ảnh hoa văn + tên hàm đã tạo",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-gyro-square",
+      "label": "Gyro · Vòng vuông"
+     },
+     {
+      "href": "/blocky",
+      "label": "RoboCode"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Cảm biến gyro giữ hướng",
+    "content": "- Đọc giá trị góc của gyro khi xoay robot bằng tay trên sân.\n- Dùng lệnh quay tới hướng (turn to heading) thay cho quay theo độ.\n- Robot xuất phát ở hướng ngẫu nhiên: viết chương trình luôn quay về hướng Bắc rồi đi thẳng.",
+    "goal": "- Hoàn thành sân Hướng ngẫu nhiên 3/3 lần.\n- Phân biệt “quay 90°” và “quay tới hướng 90°”.",
+    "code": "Gyro; quay tới hướng",
+    "evidence": "Video ngắn hoặc 3 ảnh kết quả",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-gyro-randomDirection",
+      "label": "Gyro · Hướng ngẫu nhiên"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Cảm biến màu: dừng ở vạch",
+    "content": "- Xem bảng cảm biến: giá trị màu/độ sáng khi đặt robot trên nền trắng và vạch đen.\n- Lặp cho tới khi thấy vạch đen thì dừng; thêm còi báo.\n- Mở đầu dò line: rẽ trái khi thấy đen, rẽ phải khi thấy trắng.",
+    "goal": "- Robot dừng đúng trên vạch đen.\n- Ghi được ngưỡng sáng phân biệt đen/trắng.",
+    "code": "Cảm biến màu; lặp đến khi; điều kiện",
+    "evidence": "Ngưỡng đo được + ảnh robot dừng ở vạch",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-line-simple",
+      "label": "Dò line · Đường cong đơn giản"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Dò line một và hai cảm biến",
+    "content": "- Hoàn thiện dò line một cảm biến bằng If/Else.\n- Chuyển sang hai cảm biến: bảng 4 trường hợp trắng/đen.\n- Chỉnh tốc độ và góc lái để vượt khúc cua gắt.",
+    "goal": "- Đi hết đường cong đơn giản không rời vạch.\n- Vượt được khúc cua gắt với hai cảm biến.",
+    "code": "If/Else; bảng quyết định",
+    "evidence": "Thời gian hoàn thành 2 sân",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-line-simple",
+      "label": "Dò line · Đường cong đơn giản"
+     },
+     {
+      "href": "/robolab?mission=practice-line-sharp",
+      "label": "Dò line · Khúc cua gắt"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Vạch đứt và ngã rẽ",
+    "content": "- Khi mất vạch: đi thẳng thêm một đoạn ngắn để bắt lại vạch.\n- Nhận biết ngã rẽ khi cả hai cảm biến cùng thấy đen; dùng biến đếm ngã rẽ.\n- Rẽ ở ngã thứ 2 theo yêu cầu đề.",
+    "goal": "- Vượt Vạch đứt 1 và rẽ đúng ngã ở Ngã rẽ 1.\n- Dùng biến đếm số ngã rẽ đã qua.",
+    "code": "Biến; đếm; điều kiện kép",
+    "evidence": "Chương trình có biến đếm",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-line-gaps1",
+      "label": "Dò line · Vạch đứt 1"
+     },
+     {
+      "href": "/robolab?mission=practice-line-junctions1",
+      "label": "Dò line · Ngã rẽ 1"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Cảm biến khoảng cách tránh vật cản",
+    "content": "- Đọc khoảng cách tới vật cản; dừng trước vật 10 cm.\n- Né vật cản: rời vạch, vòng qua và bắt lại vạch.\n- Tách phần né vật thành một hàm riêng.",
+    "goal": "- Dừng trước vật cản đúng 10 ± 2 cm.\n- Vượt được Vật cản 1 và Vật cản 2.",
+    "code": "Cảm biến khoảng cách; hàm",
+    "evidence": "Ảnh/video lượt né vật thành công",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-line-obstacles1",
+      "label": "Dò line · Vật cản 1"
+     },
+     {
+      "href": "/robolab?mission=practice-line-obstacles2",
+      "label": "Dò line · Vật cản 2"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Mê cung: thuật toán bám tường",
+    "content": "- Giải mê cung trên giấy bằng quy tắc bàn tay phải.\n- Chuyển quy tắc thành chương trình: kiểm tra tường phải – trước – trái theo thứ tự.\n- So sánh số bước giữa bám tường phải và bám tường trái.",
+    "goal": "- Robot thoát được mê cung.\n- Viết lại thuật toán bằng 4 bước lời.",
+    "code": "Thuật toán; vòng lặp vô hạn; điều kiện lồng",
+    "evidence": "Sơ đồ thuật toán + thời gian thoát",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-maze",
+      "label": "Mê cung"
+     },
+     {
+      "href": "/blocky",
+      "label": "RoboCode · Mê cung"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Robot cứu hỏa · tiệm tạp hóa",
+    "content": "- Đọc đề: tìm đám cháy theo màu, đến gần và phun nước.\n- Chia nhiệm vụ thành các chặng: tìm – tiếp cận – dập lửa – rời đi.\n- Thử lại khi vị trí đám cháy thay đổi.",
+    "goal": "- Dập được đám cháy ở tiệm tạp hóa.\n- Chương trình chia ít nhất 3 hàm theo chặng.",
+    "code": "Chia chặng; hàm; cảm biến màu",
+    "evidence": "Ảnh kết quả + danh sách hàm",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-fire-grocers",
+      "label": "Cứu hỏa · Cháy ở tiệm tạp hóa"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Robot cứu hỏa · nhà kho",
+    "content": "- Sân phức tạp hơn: kết hợp dò line, gyro và cảm biến khoảng cách.\n- Viết nhật ký lỗi: lần chạy – hiện tượng – nguyên nhân – cách sửa.\n- Đặt giới hạn thời gian 2 phút như thi đấu.",
+    "goal": "- Dập lửa nhà kho trong 2 phút.\n- Nhật ký có ít nhất 3 lỗi đã sửa.",
+    "code": "Tích hợp cảm biến; gỡ lỗi",
+    "evidence": "Nhật ký lỗi",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-fire-warehouse",
+      "label": "Cứu hỏa · Cháy nhà kho"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Dự án sumo robot",
+    "content": "- Chiến thuật sumo: tìm đối thủ bằng cảm biến khoảng cách, đẩy ra khỏi vòng, tránh viền.\n- Viết bản đối thủ đứng yên trước, sau đó nâng lên đối thủ ngẫu nhiên.\n- Đấu thử theo cặp, ghi kết quả.",
+    "goal": "- Đẩy hết đối thủ đứng yên ra khỏi vòng.\n- Robot không tự rơi khỏi vòng trong 3 lượt.",
+    "code": "Vòng lặp vô hạn; ưu tiên điều kiện",
+    "evidence": "Bảng kết quả 3 lượt",
+    "practice": [
+     {
+      "href": "/robolab?mission=practice-sumo-fixedDummies",
+      "label": "Sumo · Đối thủ đứng yên"
+     },
+     {
+      "href": "/robolab?mission=practice-sumo-randomDummies",
+      "label": "Sumo · Đối thủ ngẫu nhiên"
+     }
+    ]
+   },
+   {
+    "field": -1,
+    "title": "Tổng kết · lượt thi đầu tiên trên sa bàn",
+    "content": "- Làm quen sa bàn thi đấu Biển Xanh Phú Quốc: bến xuất phát, vùng ghi điểm, luật về bến.\n- Mỗi học viên chạy một lượt 2 phút: giao 1 khối rác đúng thùng rồi về bến.\n- Chấm bằng phiếu trọng tài trên nền tảng; trình bày dự án yêu thích nhất trong khóa.",
+    "goal": "- Có phiếu chấm một lượt trên sa bàn thi đấu.\n- Trình bày 1 phút về chương trình mình tự hào nhất.",
+    "code": "Tổng hợp; quy trình thi đấu",
+    "evidence": "Phiếu chấm + bài trình bày",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-0-Elementary",
+      "label": "Sa bàn Biển Xanh Phú Quốc"
+     }
+    ]
+   }
+  ],
+  "Advanced": [
+   {
+    "field": 0,
+    "title": "Đọc sân Biển Xanh và chấm thử",
+    "content": "- Tham quan sa bàn: bến xuất phát, 4 ô RÁC, Kho phao, Lưới rác, thùng Nhựa/Kim loại, Bãi rùa.\n- Đọc luật chấm theo trạng thái cuối: trọn ô 20 · một phần 10 · sai thùng 5.\n- Dùng phiếu trọng tài chấm 3 tình huống giáo viên dựng sẵn trên sân 3D.",
+    "goal": "- Chấm đúng 3 tình huống mẫu.\n- Giải thích quy tắc về bến chỉ tính khi đã có điểm nhiệm vụ.",
+    "code": "Đọc luật; điều kiện vùng",
+    "evidence": "Phiếu chấm 3 tình huống",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-0-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 0,
+    "title": "Lấy và giao rác theo màu",
+    "content": "- Viết hàm lấy rác bằng tay nam châm và hàm giao vào thùng.\n- Dùng cảm biến màu nhận rác xanh dương/vàng để chọn thùng.\n- Đổi bố trí rác (bốc thăm) và chạy lại không sửa code tuyến.",
+    "goal": "- Giao đúng thùng 2 khối rác khác màu.\n- Ghi nhật ký một lần nhận sai màu và cách sửa.",
+    "code": "If/Else; cảm biến màu; hàm",
+    "evidence": "Nhật ký nhận dạng màu",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-0-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 0,
+    "title": "Thả phao vào vùng PHAO",
+    "content": "- Lấy 2 phao ở Kho phao, thả mỗi phao vào một vùng riêng.\n- Thử hai điểm thả, so sánh khi 2 phao cùng vùng (chỉ tính 1) và khác vùng.\n- Đo thời gian mỗi nhiệm vụ để lập ngân sách 120 giây.",
+    "goal": "- Hai phao nằm trọn hai vùng khác nhau.\n- Có bảng thời gian từng nhiệm vụ.",
+    "code": "Hàm di chuyển; tham số điểm thả",
+    "evidence": "Bảng thời gian nhiệm vụ",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-0-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 0,
+    "title": "Cứu rùa, về bến và lượt 120 giây đầu tiên",
+    "content": "- Đưa rùa từ Lưới rác về Bãi rùa đẻ trứng.\n- Ghép rác + phao + rùa; dùng bộ đếm giờ để bỏ nhiệm vụ khi còn 15 giây và về bến.\n- Chạy 3 lượt, chấm bằng phiếu trên nền tảng.",
+    "goal": "- Có lượt 120 giây ghi điểm nhiệm vụ và điểm về bến.\n- Điểm lượt cao nhất ≥ 80/200.",
+    "code": "Bộ đếm giờ; timeout",
+    "evidence": "Phiếu 3 lượt Biển Xanh",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-0-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 1,
+    "title": "Đọc sân Đầm Sen và bảng màu – đích",
+    "content": "- Nhận diện gương sen (xanh lá), hoa sen (hồng), cá giống, thuyền và các ô đích.\n- Lập bảng quyết định màu → đích; chấm thử ô đúng, chạm mép, ô sai.\n- Tái sử dụng hàm lấy/giao của chặng trước, chỉ đổi tham số.",
+    "goal": "- Bảng màu – đích đúng cho 2 loại sen.\n- Chạy lại hàm cũ trên sân mới chỉ bằng đổi tham số.",
+    "code": "Bảng quyết định; tham số",
+    "evidence": "Bảng màu – đích",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-1-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 1,
+    "title": "Hái và phân loại sen",
+    "content": "- Giao đủ 4 khối sen về đúng ô; chỉnh điểm thả khi vật chỉ nằm một phần trong ô.\n- Đổi bố trí sen 2 lần, ghi điểm từng lần.",
+    "goal": "- Phân loại đúng cả 4 khối sen trên ít nhất một bố trí.\n- Chứng minh một chỉnh sửa đưa vật từ “một phần” sang “trọn ô”.",
+    "code": "Vòng lặp; tham số; căn hướng",
+    "evidence": "Ảnh trước/sau chỉnh điểm thả",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-1-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 1,
+    "title": "Thả cá giống và đưa thuyền về bến",
+    "content": "- Tìm góc tiếp cận để mỗi cá vào một ô thả riêng.\n- Đẩy thuyền 80 × 50 mm vào Bến thuyền mà không lệch hướng.\n- Đo thời gian từng chặng.",
+    "goal": "- Hai cá nằm trọn hai ô khác nhau.\n- Thuyền vào bến ít nhất một phần trong 2/3 lần thử.",
+    "code": "Chia chặng; đẩy vật; gyro",
+    "evidence": "Bảng thời gian chặng",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-1-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 1,
+    "title": "Đấu thử Đầm Sen · so hai chiến thuật",
+    "content": "- Chiến thuật A: làm đủ 3 nhiệm vụ. Chiến thuật B: bỏ nhiệm vụ chậm nhất, về bến sớm.\n- Mỗi chiến thuật chạy 3 lượt, chấm bằng phiếu, so điểm cao nhất và độ ổn định.",
+    "goal": "- Có 2 phiếu 3 lượt cho 2 chiến thuật.\n- Chọn chiến thuật bằng số liệu, không theo cảm tính.",
+    "code": "So sánh dữ liệu; đo thời gian",
+    "evidence": "2 phiếu trận + kết luận chọn tuyến",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-1-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 2,
+    "title": "Đọc sân Đồng Muối và gom muối",
+    "content": "- Đọc sân: 4 ô muối, Kho muối, kho Nước biển, ruộng, Kho nón lá, khu Diêm dân.\n- So sánh gom muối từng khối với gom theo cụm 2 khối.",
+    "goal": "- Gom ít nhất 3 khối muối vào kho, trọn ô.\n- Chọn cách gom bằng thời gian đo được.",
+    "code": "Vòng lặp; căn hướng",
+    "evidence": "Bảng so sánh 2 cách gom",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-2-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 2,
+    "title": "Dẫn nước vào ruộng",
+    "content": "- Đặt mỗi bình nước vào một ô ruộng riêng; kiểm tra vật vẫn trọn ô sau khi robot rời đi.\n- Ghép muối + nước thành một chương trình liên tục.",
+    "goal": "- Hai bình nước nằm trọn hai ô ruộng.\n- Chương trình ghép chạy liên tục không cần chạm robot.",
+    "code": "Hàm; kiểm thử hồi quy",
+    "evidence": "Ảnh trạng thái cuối",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-2-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 2,
+    "title": "Mang nón cho diêm dân · lấy hay về sớm?",
+    "content": "- Thêm nhiệm vụ mang nón lá vào khu Diêm dân.\n- Tính điểm lợi khi lấy nón so với rủi ro không kịp về bến.\n- Viết nhánh dự phòng theo thời gian còn lại.",
+    "goal": "- Có chương trình chọn nhánh theo đồng hồ.\n- Giải thích quyết định bằng số điểm kỳ vọng.",
+    "code": "Timeout; phân nhánh",
+    "evidence": "Ghi chú quyết định chiến thuật",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-2-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 2,
+    "title": "Đấu thử Đồng Muối · chấm chéo",
+    "content": "- Chạy 3 lượt, đổi vai trọng tài chấm chéo bằng phiếu trên nền tảng.\n- Tìm nguyên nhân mất điểm lặp lại và sửa; chạy lại để xác nhận.",
+    "goal": "- Nộp phiếu 3 lượt có chữ ký trọng tài.\n- Một sửa lỗi có minh chứng trước/sau.",
+    "code": "Kiểm thử hồi quy; gỡ lỗi",
+    "evidence": "Phiếu 3 lượt + minh chứng sửa lỗi",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-2-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 2,
+    "title": "Chung kết · chuẩn bị và diễn tập",
+    "content": "- Bốc bố trí theo luật, hiệu chỉnh trong thời gian chuẩn bị rồi khóa bản thi.\n- Diễn tập xử lý khi phải chạm robot (mất thưởng, giữ điểm đã ghi).\n- Lưu phiên bản chương trình thi.",
+    "goal": "- Có bản chương trình thi đã khóa và đặt tên phiên bản.\n- Nêu đúng quy tắc khi chạm robot.",
+    "code": "Quản lý phiên bản",
+    "evidence": "File chương trình thi",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-2-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 2,
+    "title": "Chung kết · thi 3 lượt và tổng kết khóa",
+    "content": "- Thi 3 lượt × 120 giây; xếp hạng theo lượt cao nhất, hòa so lượt nhì rồi thời gian.\n- Tự đối chiếu phiếu trọng tài, phân tích một quyết định ảnh hưởng thứ hạng.\n- Xuất bảng xếp hạng CSV, trao chứng nhận.",
+    "goal": "- Hoàn thành 3 lượt thi có phiếu.\n- Trình bày 1 quyết định chiến thuật và kết quả của nó.",
+    "code": "Phân tích sau trận",
+    "evidence": "Bảng xếp hạng + bài phân tích",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-2-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   }
+  ],
+  "Intensive": [
+   {
+    "field": 3,
+    "title": "Đọc đề chợ nổi và lập ngân sách 120 giây",
+    "content": "- Đọc sân Mùa Nước Nổi: Vườn trái cây 6 ô, Kho bao cát, Ruộng lúa, chợ nổi 4 bến màu, Đê, Sân phơi lúa.\n- Chấm thử trái cây trọn ô 15 · một phần 8 · sai màu 0.\n- Lập ngân sách thời gian cho 3 nhiệm vụ và về bến; phân vai lập trình – trọng tài.",
+    "goal": "- Phân biệt đúng mức 15/8/0.\n- Thống nhất 2 tuyến dự kiến có ngân sách thời gian.",
+    "code": "Đọc luật; bảng màu",
+    "evidence": "Ngân sách thời gian 2 tuyến",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-3-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 3,
+    "title": "Thu trái cây theo màu",
+    "content": "- Máy trạng thái: tìm → đọc màu → chọn bến → giao → quay lại.\n- Chạy trên 2 bố trí bốc thăm; ghi log màu đọc được và bến đã giao.",
+    "goal": "- Giao đúng ít nhất 4 trái cây, đủ 2 màu trở lên.\n- Log tái hiện được một lỗi giao sai bến.",
+    "code": "Máy trạng thái; log",
+    "evidence": "Log 2 bố trí",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-3-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 3,
+    "title": "Đắp đê bao bằng bao cát",
+    "content": "- Đặt mỗi bao cát vào một ô Đê riêng; tìm hướng tiếp cận ít va chạm.\n- Tách thao tác thành hàm có tham số ô đích.",
+    "goal": "- Ba bao cát vào ba ô Đê khác nhau.\n- Hàm đặt bao dùng chung cho cả 3 ô.",
+    "code": "Hàm có tham số",
+    "evidence": "Ảnh trạng thái cuối",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-3-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 3,
+    "title": "Gom lúa và lượt liên tục đầu tiên",
+    "content": "- Đưa 2 bó lúa về Sân phơi; ghép 3 nhiệm vụ, đặt mốc chuyển sang về bến.\n- Chạy 3 lượt có phiếu, tìm pha mất điểm nhiều nhất.",
+    "goal": "- Có phiếu một lượt liên tục ≥ 100/200.\n- Chỉ ra pha mất điểm nhiều nhất bằng số liệu.",
+    "code": "Timeout; tích hợp",
+    "evidence": "Phiếu 3 lượt Nước Nổi",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-3-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 4,
+    "title": "Đọc đề cảng biển · container 60 mm",
+    "content": "- Đọc sân Cảng Biển: Bãi container 6 ô, hầm tàu 4 màu, Kho hàng, Bãi xe tải, Kho phao, Vùng dầu.\n- Container cao 60 mm: kiểm tra robot gắp/đẩy không làm đổ.\n- Chạy thử 2 điểm tiếp cận hầm tàu.",
+    "goal": "- Chấm đúng 3 trường hợp: trọn hầm, một phần, nhầm hầm.\n- Chọn điểm tiếp cận dựa trên tỉ lệ đổ vật.",
+    "code": "Hàm có tham số; cảm biến",
+    "evidence": "Bảng tỉ lệ thành công 2 điểm tiếp cận",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-4-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 4,
+    "title": "Điều phối container theo màu",
+    "content": "- Giữ nguyên khối giao hàng, chỉ đổi bảng ánh xạ màu → hầm khi đổi bố trí.\n- Thêm kiểm tra màu lần 2 trước khi thả để giảm sai hầm.",
+    "goal": "- Giao đúng 4 container trên bố trí mới mà không sửa code tuyến.\n- Giảm số lần sai hầm so với buổi trước.",
+    "code": "Cấu trúc dữ liệu; kiểm tra lặp",
+    "evidence": "So sánh số lần sai hầm",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-4-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 4,
+    "title": "Xuất hàng và chắn dầu tràn",
+    "content": "- Giao 2 kiện hàng tới Bãi xe tải, thả 2 phao vào 2 Vùng dầu riêng.\n- Viết nhánh bỏ nhiệm vụ khi thời gian không đủ.",
+    "goal": "- Hoàn thành ít nhất 1 kiện hàng và 1 phao trong một lượt.\n- Có nhánh dự phòng theo thời gian.",
+    "code": "Timer; phân nhánh",
+    "evidence": "Chương trình có nhánh dự phòng",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-4-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 4,
+    "title": "Đấu thử cảng biển · điểm trung bình",
+    "content": "- So 2 chiến thuật, mỗi bản 3 lượt; tính điểm trung bình kể cả lượt lỗi.\n- Chốt bản ưu tiên điểm ổn định; viết lý do bỏ một nhiệm vụ.",
+    "goal": "- Có 6 lượt chấm và điểm trung bình mỗi chiến thuật.\n- Lý do chọn chiến thuật dựa trên trung bình và độ lệch.",
+    "code": "Phân tích dữ liệu",
+    "evidence": "Bảng 6 lượt + kết luận",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-4-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 5,
+    "title": "Đọc đề cà phê · phân loại quả",
+    "content": "- Đọc sân Mùa Cà Phê: Đồi cà phê 6 ô, Giàn phơi, Khu ủ quả xanh, Kho bao, Nhà máy, Bể nước, ô Tưới.\n- Quả đỏ → Giàn phơi, quả xanh → Khu ủ; theo dõi màu đọc, mục tiêu và trạng thái thả trong log.",
+    "goal": "- Hai nhánh đỏ/xanh chạy đúng.\n- Log phát hiện được một ca nhầm khu.",
+    "code": "Máy trạng thái; log",
+    "evidence": "Log phân loại",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-5-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 5,
+    "title": "Phân loại quả trên bố trí thay đổi",
+    "content": "- Kiểm thử trên 3 bố trí bốc thăm; viết danh sách kiểm thử trước khi chạy.\n- Python (tùy chọn): chuyển máy trạng thái sang Python và so sánh với khối lệnh.",
+    "goal": "- Đạt ≥ 70 điểm phân loại trên 2/3 bố trí.\n- Có danh sách kiểm thử và kết quả.",
+    "code": "Kiểm thử; Python tùy chọn",
+    "evidence": "Danh sách kiểm thử",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-5-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 5,
+    "title": "Chở bao về nhà máy và tưới nước",
+    "content": "- Chở 3 bao cà phê về Nhà máy, đặt mỗi bình nước vào một ô Tưới.\n- Xây chương trình phục hồi khi robot lệch vạch (bắt lại vạch rồi tiếp tục).",
+    "goal": "- Hoàn thành ít nhất 2 bao và 1 bình trong một lượt.\n- Chương trình tự phục hồi được ít nhất một lỗi lệch.",
+    "code": "Ưu tiên nhiệm vụ; phục hồi lỗi",
+    "evidence": "Video/ảnh lần tự phục hồi",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-5-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 5,
+    "title": "Ghép tuyến hoàn chỉnh · đủ điểm hay về sớm",
+    "content": "- So tuyến lấy đủ điểm phụ với tuyến về bến sớm; mỗi tuyến 3 lượt.\n- Viết điều kiện chuyển chiến thuật theo thời gian và điểm đã có.",
+    "goal": "- Bàn giao phiếu 3 lượt và chương trình dự phòng.\n- Điều kiện chuyển chiến thuật viết rõ bằng lời và bằng code.",
+    "code": "Ra quyết định; tích hợp",
+    "evidence": "Phiếu 3 lượt + điều kiện chuyển",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-5-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 5,
+    "title": "Chung kết · trọng tài và khóa bản thi",
+    "content": "- Đổi vai trọng tài, luyện chấm vật chạm mép và tình huống chạy lại.\n- Hiệu chỉnh trong thời gian chuẩn bị, cách ly và khóa bản thi.",
+    "goal": "- Chấm đúng 5 tình huống khó do giáo viên dựng.\n- Bản thi đã khóa phiên bản.",
+    "code": "Quản lý phiên bản",
+    "evidence": "Phiếu chấm tình huống + file bản thi",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-5-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   },
+   {
+    "field": 5,
+    "title": "Chung kết · thi 3 lượt và phân tích sau trận",
+    "content": "- Thi 3 lượt trên bố trí chung; xếp hạng theo lượt cao nhất → lượt nhì → thời gian.\n- Phân tích chênh lệch điểm với đội xếp trên; đề xuất cải tiến cho mùa giải thật.",
+    "goal": "- Bàn giao 3 phiếu trận, mã thi và thời gian.\n- Bài phân tích có ít nhất một quyết định ảnh hưởng thứ hạng.",
+    "code": "Phân tích sau trận",
+    "evidence": "Bảng xếp hạng + bài phân tích",
+    "practice": [
+     {
+      "href": "/robolab?mission=mindx-online-5-Elementary",
+      "label": "Sân 3D"
+     }
+    ]
+   }
+  ]
+ },
+ "boards": [
+  {
+   "name": "Biển Xanh Phú Quốc",
+   "url": "https://docs.google.com/document/d/15nltmT-97dPb4BNRM4DU0Zqf9cXoeeDx785vcx-5_kI/edit",
+   "groups": [
+    {
+     "label": "Phân loại rác",
+     "detail": "Mỗi khối rác hoàn toàn trong thùng cùng màu: xanh dương vào thùng Nhựa, vàng vào thùng Kim loại. Nằm một phần trong thùng cùng màu được 10 điểm. Nằm trong thùng khác màu được 5 điểm.",
+     "max": 80
+    },
+    {
+     "label": "Thả phao",
+     "detail": "Mỗi phao hoàn toàn trong một vùng PHAO. Nằm một phần được 10 điểm. Mỗi vùng chỉ tính một phao.",
+     "max": 40
+    },
+    {
+     "label": "Cứu rùa biển",
+     "detail": "Rùa biển hoàn toàn trong Bãi rùa đẻ trứng. Nằm một phần được 20 điểm.",
+     "max": 40
+    },
+    {
+     "label": "Về bến an toàn",
+     "detail": "Robot đứng yên, hình chiếu hoàn toàn trong Bến xuất phát. Chỉ tính khi đội đã có điểm ở ít nhất một nhiệm vụ khác.",
+     "max": 20
+    },
+    {
+     "label": "Thưởng",
+     "detail": "Không chạm vào robot trong suốt lượt thi.",
+     "max": 20
+    }
+   ]
+  },
+  {
+   "name": "Đầm Sen Quê Em",
+   "url": "https://docs.google.com/document/d/1u6H_WS6QtmGiu9srHk1VP1PABU6nOv5OozK2z4zN1Do/edit",
+   "groups": [
+    {
+     "label": "Hái và phân loại sen",
+     "detail": "Mỗi gương sen hoàn toàn trong ô Hạt sen (xanh lá), hoặc mỗi hoa sen hoàn toàn trong ô Hoa sen (hồng). Nằm một phần trong đúng ô được 10 điểm. Nằm ở ô sai được 5 điểm.",
+     "max": 80
+    },
+    {
+     "label": "Thả cá giống",
+     "detail": "Mỗi cá giống hoàn toàn trong một ô Thả cá. Nằm một phần được 10 điểm. Mỗi ô chỉ tính một con.",
+     "max": 40
+    },
+    {
+     "label": "Đưa thuyền về bến",
+     "detail": "Thuyền hoàn toàn trong Bến thuyền. Nằm một phần được 20 điểm.",
+     "max": 40
+    },
+    {
+     "label": "Về bến an toàn",
+     "detail": "Robot đứng yên, hình chiếu hoàn toàn trong Bến xuất phát. Chỉ tính khi đội đã có điểm ở ít nhất một nhiệm vụ khác.",
+     "max": 20
+    },
+    {
+     "label": "Thưởng",
+     "detail": "Không chạm vào robot trong suốt lượt thi.",
+     "max": 20
+    }
+   ]
+  },
+  {
+   "name": "Đồng Muối Quê Hương",
+   "url": "https://docs.google.com/document/d/1j2qHuLnSwDlQbNw3tAEa86LUtMly4Kw7P1fFRvqO02o/edit",
+   "groups": [
+    {
+     "label": "Gom muối về kho",
+     "detail": "Mỗi khối muối hoàn toàn trong Kho muối. Nằm một phần được 10 điểm.",
+     "max": 80
+    },
+    {
+     "label": "Dẫn nước vào ruộng",
+     "detail": "Mỗi bình nước hoàn toàn trong một ô Ruộng. Nằm một phần được 10 điểm. Mỗi ô chỉ tính một bình.",
+     "max": 40
+    },
+    {
+     "label": "Mang nón cho diêm dân",
+     "detail": "Nón lá hoàn toàn trong khu Diêm dân. Nằm một phần được 20 điểm.",
+     "max": 40
+    },
+    {
+     "label": "Về bến an toàn",
+     "detail": "Robot đứng yên, hình chiếu hoàn toàn trong Bến xuất phát. Chỉ tính khi đội đã có điểm ở ít nhất một nhiệm vụ khác.",
+     "max": 20
+    },
+    {
+     "label": "Thưởng",
+     "detail": "Không chạm vào robot trong suốt lượt thi.",
+     "max": 20
+    }
+   ]
+  },
+  {
+   "name": "Mùa Nước Nổi Miền Tây",
+   "url": "https://docs.google.com/document/d/1uinpKUlibH33HGJ8fcy1y5rvRAtsXaZc5TnuJP9gSzg/edit",
+   "groups": [
+    {
+     "label": "Thu trái cây",
+     "detail": "Mỗi trái cây hoàn toàn trong ô bến cùng màu ở chợ nổi. Nằm một phần trong ô cùng màu được 8 điểm. Nằm ở ô khác màu không được điểm.",
+     "max": 90
+    },
+    {
+     "label": "Đắp đê bao",
+     "detail": "Mỗi bao cát hoàn toàn trong một ô Đê. Nằm một phần được 7 điểm. Mỗi ô Đê chỉ tính một bao cát.",
+     "max": 45
+    },
+    {
+     "label": "Gom bó lúa",
+     "detail": "Mỗi bó lúa hoàn toàn trong Sân phơi lúa. Nằm một phần được 10 điểm.",
+     "max": 40
+    },
+    {
+     "label": "Về bến an toàn",
+     "detail": "Robot đứng yên, hình chiếu hoàn toàn trong Bến xuất phát. Chỉ tính khi đội đã có điểm ở ít nhất một nhiệm vụ khác.",
+     "max": 15
+    },
+    {
+     "label": "Thưởng",
+     "detail": "Không chạm vào robot trong suốt lượt thi.",
+     "max": 10
+    }
+   ]
+  },
+  {
+   "name": "Cảng Biển Thông Minh",
+   "url": "https://docs.google.com/document/d/1utuum9D79tl5e2nHTckY6zqUA_PYWGaczGRHnqLfhuw/edit",
+   "groups": [
+    {
+     "label": "Xếp container",
+     "detail": "Mỗi container hoàn toàn trong hầm tàu cùng màu. Nằm một phần trong hầm cùng màu được 8 điểm. Nằm ở hầm khác màu không được điểm.",
+     "max": 90
+    },
+    {
+     "label": "Xuất hàng",
+     "detail": "Mỗi kiện hàng hoàn toàn trong Bãi xe tải. Nằm một phần được 10 điểm.",
+     "max": 40
+    },
+    {
+     "label": "Chắn dầu tràn",
+     "detail": "Mỗi phao hoàn toàn trong một Vùng dầu. Nằm một phần được 10 điểm. Mỗi vùng chỉ tính một phao.",
+     "max": 40
+    },
+    {
+     "label": "Về bến an toàn",
+     "detail": "Robot đứng yên, hình chiếu hoàn toàn trong Bến xuất phát. Chỉ tính khi đội đã có điểm ở ít nhất một nhiệm vụ khác.",
+     "max": 15
+    },
+    {
+     "label": "Thưởng",
+     "detail": "Không chạm vào robot trong suốt lượt thi.",
+     "max": 15
+    }
+   ]
+  },
+  {
+   "name": "Mùa Cà Phê Tây Nguyên",
+   "url": "https://docs.google.com/document/d/1uV3KFTMf1JEk6wKrOgdL33YY0AyzmnBMW_AmrKWOF1w/edit",
+   "groups": [
+    {
+     "label": "Phân loại quả",
+     "detail": "Mỗi quả đỏ hoàn toàn trong Giàn phơi, hoặc mỗi quả xanh hoàn toàn trong Khu ủ quả xanh. Nằm một phần trong đúng khu được 8 điểm. Nằm ở khu sai không được điểm.",
+     "max": 90
+    },
+    {
+     "label": "Chở bao về nhà máy",
+     "detail": "Mỗi bao cà phê hoàn toàn trong Nhà máy rang xay. Nằm một phần được 7 điểm.",
+     "max": 45
+    },
+    {
+     "label": "Tưới nước",
+     "detail": "Mỗi bình nước hoàn toàn trong một ô Tưới. Nằm một phần được 7 điểm. Mỗi ô chỉ tính một bình.",
+     "max": 30
+    },
+    {
+     "label": "Về bến an toàn",
+     "detail": "Robot đứng yên, hình chiếu hoàn toàn trong Bến xuất phát. Chỉ tính khi đội đã có điểm ở ít nhất một nhiệm vụ khác.",
+     "max": 20
+    },
+    {
+     "label": "Thưởng",
+     "detail": "Không chạm vào robot trong suốt lượt thi.",
+     "max": 15
+    }
+   ]
+  }
+ ]
+}

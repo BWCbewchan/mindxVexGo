@@ -58,6 +58,18 @@ export default function Training(){
     }catch{setNotice('Could not restore saved fields. You can still use the practice fields.');}
   };
   useEffect(()=>{refresh();setInteractive(true);},[]);
+  useEffect(()=>{
+    const id=new URLSearchParams(location.search).get('syllabus');
+    if(!id || !/^[0-5]$/.test(id))return;
+    const controller=new AbortController();
+    fetch('/online-fields/'+id+'.json',{signal:controller.signal}).then(async response=>{
+      if(!response.ok)throw Error();
+      const field=await response.json();
+      if(!validField(field))throw Error();
+      setSelected({id:'syllabus-'+id,level:'Thi đấu',description:'Luyện trên sa bàn của khóa Robotics Online. Trọng tài ghi điểm theo luật của đề.',field:{...field,image:'/online-fields/'+id+'.webp'}});
+    }).catch(()=>{if(!controller.signal.aborted)setNotice('Không tải được sa bàn của buổi học.');});
+    return ()=>controller.abort();
+  },[]);
   function addField(field:Field,startEditing=false){
     if(custom.length>=8){setNotice('Your library holds up to 8 custom fields. You can still import a field inside Your practice field.');return;}
     const lesson:Lesson={id:'field-'+crypto.randomUUID(),level:'YOUR FIELD',description:'Program your robot to reach the target without hitting a wall.',field,custom:true};
@@ -71,7 +83,7 @@ export default function Training(){
     if(!confirm('Remove this custom field from the library? Export it first if you need a backup.'))return;
     try{const next=custom.filter(l=>l.id!==id);localStorage.setItem('mindx-training-library',JSON.stringify(next.map(l=>({...l,field:{...l.field,image:undefined}}))));localStorage.removeItem('mindx-training-field:'+id);setCustom(next);}catch{setNotice('Could not update the field library.');}
   }
-  if(selected)return <TrainingWorkspace key={selected.id} lesson={selected} onBack={()=>{setSelected(null);refresh();}}/>;
+  if(selected)return <TrainingWorkspace key={selected.id} lesson={selected} onBack={()=>{if(selected.id.startsWith('syllabus-')){location.assign('/online');return;}setSelected(null);refresh();}}/>;
   const visibleLessons=[...lessons,...custom].filter(l=>(!resourcesOnly||!!solutions[l.id])&&(difficulty==='ALL'||(difficulty==='YOUR FIELD'?l.custom:l.level.includes(difficulty)))&&((saved[l.id]||l.field).name+' '+l.description+' '+(l.focus||'')).toLowerCase().includes(query.toLowerCase().trim()));
   return <main className="training-page training-gallery">
     <header className="training-header"><Link href="/" className="training-brand official-brand"><MindxLogo/><span>/ TRAINING</span></Link><span className="training-badge">VIRTUAL ROBOT · NO BRAIN REQUIRED</span><Link href="/studio">Physical robot studio ↗</Link></header>

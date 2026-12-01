@@ -1,0 +1,671 @@
+{
+ "worldName": "custom",
+ "options": {
+  "imageURL": "textures/maps/mindX/mindx-online-3.webp",
+  "groundType": "box",
+  "length": 100,
+  "width": 100,
+  "uScale": 1,
+  "vScale": 1,
+  "imageScale": 1.68714,
+  "timer": "down",
+  "timerDuration": 120,
+  "timerEnd": "stopRobot",
+  "wall": true,
+  "wallHeight": 7.7,
+  "wallThickness": 4.5,
+  "wallColor": "#1A1A1A",
+  "groundFriction": 1,
+  "wallFriction": 0.1,
+  "groundRestitution": 0,
+  "wallRestitution": 0.1,
+  "restartAnimationOnRun": false,
+  "startPos": "center",
+  "startPosXYZStr": "",
+  "startRotStr": "",
+  "startPosXYZ": [
+   -103.1,
+   -42.15,
+   0
+  ],
+  "startRot": 90,
+  "arenaStartPosXYZ": null,
+  "arenaStartRot": null,
+  "objects": [
+   {
+    "type": "box",
+    "position": [
+     -69.1,
+     3.15,
+     2.0
+    ],
+    "rotationMode": "degrees",
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "animationMode": "none",
+    "animationKeys": [],
+    "size": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "modelURL": "",
+    "modelScale": 10,
+    "modelAnimation": "None",
+    "color": "#D7332F",
+    "imageType": "repeat",
+    "imageURL": "",
+    "uScale": 1,
+    "vScale": 1,
+    "physicsOptions": {
+     "mass": 60,
+     "friction": 0.5
+    },
+    "magnetic": true,
+    "laserDetection": null,
+    "ultrasonicDetection": null,
+    "receiveShadows": false,
+    "castShadows": true,
+    "isPickable": true
+   },
+   {
+    "type": "box",
+    "position": [
+     -53.1,
+     3.15,
+     2.0
+    ],
+    "rotationMode": "degrees",
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "animationMode": "none",
+    "animationKeys": [],
+    "size": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "modelURL": "",
+    "modelScale": 10,
+    "modelAnimation": "None",
+    "color": "#F2C230",
+    "imageType": "repeat",
+    "imageURL": "",
+    "uScale": 1,
+    "vScale": 1,
+    "physicsOptions": {
+     "mass": 60,
+     "friction": 0.5
+    },
+    "magnetic": true,
+    "laserDetection": null,
+    "ultrasonicDetection": null,
+    "receiveShadows": false,
+    "castShadows": true,
+    "isPickable": true
+   },
+   {
+    "type": "box",
+    "position": [
+     -37.1,
+     3.15,
+     2.0
+    ],
+    "rotationMode": "degrees",
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "animationMode": "none",
+    "animationKeys": [],
+    "size": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "modelURL": "",
+    "modelScale": 10,
+    "modelAnimation": "None",
+    "color": "#2E9B55",
+    "imageType": "repeat",
+    "imageURL": "",
+    "uScale": 1,
+    "vScale": 1,
+    "physicsOptions": {
+     "mass": 60,
+     "friction": 0.5
+    },
+    "magnetic": true,
+    "laserDetection": null,
+    "ultrasonicDetection": null,
+    "receiveShadows": false,
+    "castShadows": true,
+    "isPickable": true
+   },
+   {
+    "type": "box",
+    "position": [
+     -69.1,
+     -14.85,
+     2.0
+    ],
+    "rotationMode": "degrees",
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "animationMode": "none",
+    "animationKeys": [],
+    "size": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "modelURL": "",
+    "modelScale": 10,
+    "modelAnimation": "None",
+    "color": "#2F6FD0",
+    "imageType": "repeat",
+    "imageURL": "",
+    "uScale": 1,
+    "vScale": 1,
+    "physicsOptions": {
+     "mass": 60,
+     "friction": 0.5
+    },
+    "magnetic": true,
+    "laserDetection": null,
+    "ultrasonicDetection": null,
+    "receiveShadows": false,
+    "castShadows": true,
+    "isPickable": true
+   },
+   {
+    "type": "box",
+    "position": [
+     -53.1,
+     -14.85,
+     2.0
+    ],
+    "rotationMode": "degrees",
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "animationMode": "none",
+    "animationKeys": [],
+    "size": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "modelURL": "",
+    "modelScale": 10,
+    "modelAnimation": "None",
+    "color": "#D7332F",
+    "imageType": "repeat",
+    "imageURL": "",
+    "uScale": 1,
+    "vScale": 1,
+    "physicsOptions": {
+     "mass": 60,
+     "friction": 0.5
+    },
+    "magnetic": true,
+    "laserDetection": null,
+    "ultrasonicDetection": null,
+    "receiveShadows": false,
+    "castShadows": true,
+    "isPickable": true
+   },
+   {
+    "type": "box",
+    "position": [
+     -37.1,
+     -14.85,
+     2.0
+    ],
+    "rotationMode": "degrees",
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "animationMode": "none",
+    "animationKeys": [],
+    "size": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "modelURL": "",
+    "modelScale": 10,
+    "modelAnimation": "None",
+    "color": "#2E9B55",
+    "imageType": "repeat",
+    "imageURL": "",
+    "uScale": 1,
+    "vScale": 1,
+    "physicsOptions": {
+     "mass": 60,
+     "friction": 0.5
+    },
+    "magnetic": true,
+    "laserDetection": null,
+    "ultrasonicDetection": null,
+    "receiveShadows": false,
+    "castShadows": true,
+    "isPickable": true
+   },
+   {
+    "type": "compound",
+    "objects": [
+     {
+      "type": "box",
+      "position": [
+       -5.9,
+       -43.55,
+       2.25
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       4.5,
+       4.5,
+       4.5
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#8C7B6B",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": {
+       "mass": 60,
+       "friction": 0.5
+      },
+      "magnetic": true,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     },
+     {
+      "type": "box",
+      "position": [
+       0,
+       0,
+       2.55
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       1.575,
+       1.575,
+       0.6
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#62564B",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": "fixed",
+      "magnetic": false,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     }
+    ]
+   },
+   {
+    "type": "compound",
+    "objects": [
+     {
+      "type": "box",
+      "position": [
+       1.1,
+       -43.55,
+       2.25
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       4.5,
+       4.5,
+       4.5
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#8C7B6B",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": {
+       "mass": 60,
+       "friction": 0.5
+      },
+      "magnetic": true,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     },
+     {
+      "type": "box",
+      "position": [
+       0,
+       0,
+       2.55
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       1.575,
+       1.575,
+       0.6
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#62564B",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": "fixed",
+      "magnetic": false,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     }
+    ]
+   },
+   {
+    "type": "compound",
+    "objects": [
+     {
+      "type": "box",
+      "position": [
+       8.1,
+       -43.55,
+       2.25
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       4.5,
+       4.5,
+       4.5
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#8C7B6B",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": {
+       "mass": 60,
+       "friction": 0.5
+      },
+      "magnetic": true,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     },
+     {
+      "type": "box",
+      "position": [
+       0,
+       0,
+       2.55
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       1.575,
+       1.575,
+       0.6
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#62564B",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": "fixed",
+      "magnetic": false,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     }
+    ]
+   },
+   {
+    "type": "compound",
+    "objects": [
+     {
+      "type": "box",
+      "position": [
+       55.4,
+       -16.35,
+       2.0
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       6.0,
+       6.0,
+       4.0
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#E2B23C",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": {
+       "mass": 90,
+       "friction": 0.5
+      },
+      "magnetic": true,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     },
+     {
+      "type": "box",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       6.1,
+       6.1,
+       0.5
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#8A5A34",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": "fixed",
+      "magnetic": false,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     }
+    ]
+   },
+   {
+    "type": "compound",
+    "objects": [
+     {
+      "type": "box",
+      "position": [
+       68.4,
+       -42.35,
+       2.0
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       6.0,
+       6.0,
+       4.0
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#E2B23C",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": {
+       "mass": 90,
+       "friction": 0.5
+      },
+      "magnetic": true,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     },
+     {
+      "type": "box",
+      "position": [
+       0,
+       0,
+       0
+      ],
+      "rotationMode": "degrees",
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "animationMode": "none",
+      "animationKeys": [],
+      "size": [
+       6.1,
+       6.1,
+       0.5
+      ],
+      "modelURL": "",
+      "modelScale": 10,
+      "modelAnimation": "None",
+      "color": "#8A5A34",
+      "imageType": "repeat",
+      "imageURL": "",
+      "uScale": 1,
+      "vScale": 1,
+      "physicsOptions": "fixed",
+      "magnetic": false,
+      "laserDetection": null,
+      "ultrasonicDetection": null,
+      "receiveShadows": false,
+      "castShadows": true,
+      "isPickable": true
+     }
+    ]
+   }
+  ]
+ }
+}
