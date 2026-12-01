@@ -205,6 +205,7 @@ function match(concept: string, row: string) {
   const c = concept.toLowerCase(), r = row.toLowerCase();
   if (/if|điều kiện|quyết định/.test(c)) return r.startsWith('điều kiện');
   if (/lặp|loop|repeat/.test(c)) return r.startsWith('vòng lặp');
+  if (/khoảng cách/.test(c)) return r.startsWith('khoảng cách');
   if (/màu|cảm biến/.test(c)) return r.startsWith('cảm biến');
   if (/giờ|thời gian|timeout|đếm/.test(c)) return r.startsWith('đợi');
   if (/di chuyển|căn hướng|hướng|chặng/.test(c)) return r.startsWith('đi thẳng') || r.startsWith('rẽ');

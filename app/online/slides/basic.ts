@@ -9,6 +9,8 @@ export type Deck = {
   title: string; objective: string; canDo: string[];
   question: string; scenario: string; image: string; practice: string;
   steps: string[]; program: Op[]; buildMinutes: number;
+  /** VEX robots in RoboCode have one Eye/Optical sensor: single-sensor version of a two-sensor program. */
+  programVex?: Op[];
   discuss: string[]; challenge: string; challengeMinutes: number;
   share: string; concept: { term: string; text: string }; reflect: string; evidence: string;
 };
@@ -110,7 +112,8 @@ export const basicDecks: Deck[] = [
     scenario: 'Đường đua có khúc cua gắt. Robot một cảm biến hay văng ra ngoài. Đội cần nâng cấp robot để về đích nhanh nhất.',
     image: shot('practice-line-simple'), practice: lab('practice-line-sharp'),
     steps: ['Hoàn thiện dò line một cảm biến trên đường cong đơn giản.', 'Lập bảng: trái trắng/phải trắng, trái đen/phải trắng…', 'Viết chương trình hai cảm biến theo bảng.', 'Chỉnh tốc độ, thử khúc cua gắt.'],
-    program: [start(), forever(when(dark('left'), [left(10)], { elifs: [{ cond: dark('right'), body: [right(10)] }], else: [drive(2)] }))], buildMinutes: 18,
+    program: [start(), forever(when(dark('left'), [left(10)], { elifs: [{ cond: dark('right'), body: [right(10)] }], else: [drive(2)] }))],
+    programVex: [start(), forever(when(dark('one'), [left(10)], { else: [right(10)] }))], buildMinutes: 18,
     discuss: ['Trường hợp cả hai cảm biến cùng thấy đen nghĩa là gì?', 'Tăng tốc độ thì robot có còn bám vạch không?', 'Thời gian về đích của em là bao nhiêu?'],
     challenge: 'Về đích khúc cua gắt dưới 40 giây mà không rời vạch.', challengeMinutes: 10,
     share: 'Chia sẻ bảng quyết định và thời gian tốt nhất của em.',
@@ -124,7 +127,8 @@ export const basicDecks: Deck[] = [
     scenario: 'Robot giao hàng phải rẽ vào ngã thứ hai để tới nhà khách. Trên đường có đoạn vạch bị mờ, đứt quãng.',
     image: shot('practice-line-gaps1'), practice: lab('practice-line-gaps1'),
     steps: ['Khi mất vạch: đi thẳng thêm một đoạn ngắn để tìm lại.', 'Mở sân Ngã rẽ 1: khi cả hai cảm biến thấy đen là gặp ngã.', 'Tạo biến “số ngã”, tăng 1 mỗi lần gặp ngã.', 'Khi số ngã = 2 thì rẽ.'],
-    program: [start(), set('crossings', 0), forever(when(dark('both'), [change('crossings', 1), drive(3), when(isVar('crossings', 2), [right(90)])], { else: [call('follow line')] }))], buildMinutes: 18,
+    program: [start(), set('crossings', 0), forever(when(dark('both'), [change('crossings', 1), drive(3), when(isVar('crossings', 2), [right(90)])], { else: [call('follow line')] }))],
+    programVex: [start(), set('crossings', 0), until(isVar('crossings', 2), driveOn(), waitUntil(dark('one')), change('crossings', 1), drive(3)), right(90)], buildMinutes: 18,
     discuss: ['Robot có đếm một ngã thành hai lần không? Vì sao?', 'Biến khác gì một con số viết sẵn?', 'Muốn rẽ ngã thứ 3, em sửa ở đâu?'],
     challenge: 'Vượt Vạch đứt 1 rồi sang Ngã rẽ 2, rẽ đúng ngã theo đề.', challengeMinutes: 10,
     share: 'Chỉ ra biến trong chương trình và giải thích nó thay đổi lúc nào.',

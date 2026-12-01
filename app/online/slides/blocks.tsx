@@ -5,6 +5,7 @@
  */
 import type { PlatformId } from '../model';
 import vexBlocks from './vex-blocks.json';
+import robocodeBlocks from './robocode-blocks.json';
 
 export type Side = 'left' | 'right' | 'both' | 'front';
 export type Cond =
@@ -63,8 +64,12 @@ const dd = (x: string) => `[${x}]`;   // dropdown field
 const num = (x: number | string) => `(${x})`; // number slot
 const bool = (x: string) => `‹${x}›`; // hexagonal boolean slot
 
-// VEX IQ device names as configured in the mindX robot; VEX GO Code Base has one Eye sensor.
-const IQ = { left: 'LeftOptical', right: 'RightOptical', front: 'FrontDistance', claw: 'ClawMotor' } as const;
+/** RoboCode (/blocky) wording first: it is the editor students use. Falls back to VEXcode templates. */
+const RC = robocodeBlocks as Record<string, string>;
+function R(key: string, args: (string | number)[], fallback: string): string {
+  const tpl = RC[key] ?? fallback;
+  return tpl.replace(/%(\d)/g, (_, n) => { const v = args[Number(n) - 1]; return v === undefined ? '' : String(v); }).replace(/\s+([?▶])/g, ' $1').replace(/\s+/g, ' ').trim();
+}
 const lego = { red: 'red', blue: 'blue', green: 'green', yellow: 'yellow' } as Record<string, string>;
 
 function cond(p: PlatformId, c: Cond): string {
@@ -75,19 +80,15 @@ function cond(p: PlatformId, c: Cond): string {
     case 'color': return bool(`(C) is color [${lego[c.color]}]?`);
     case 'var': return bool(`(${c.name}) = (${c.eq})`);
   }
+  // RoboCode VEX robots carry one Eye (GO) / one Optical (IQ) sensor and one distance sensor.
   const iq = p === 'vexiq';
-  const bright = (side: 'left' | 'right') => iq ? T(p, 'sensing_optical_brightness', [dd(IQ[side])], '%1 brightness in %') : T(p, 'sensing_eye_brightness', [], 'eye brightness in %');
+  const detects = (colour: string) => bool(iq ? R('vex_iq_optical_color', [dd(colour)], 'Optical detects %1 ?') : R('vex_eye_detects', [dd(colour)], 'eye detects %1 ?'));
+  const found = () => bool(iq ? R('vex_iq_distance_found', [], 'Distance found an object?') : R('vex_distance_found', [], 'distance found an object?'));
   switch (c.t) {
-    case 'dark':
-      if (c.side === 'both') return iq ? T(p, 'operator_and', [bool(`(${bright('left')}) < (30)`), bool(`(${bright('right')}) < (30)`)], '%1 and %2') : bool(`(${bright('left')}) < (30)`);
-      return bool(`(${bright(c.side === 'right' ? 'right' : 'left')}) < (30)`);
-    case 'near': return iq ? bool(`(${T(p, 'sensing_distance_from', [dd(IQ.front), dd('mm')], '%1 distance in %2')}) < (${c.cm * 10})`) : bool(T(p, 'sensing_eye_found_object', [], 'eye found an object?'));
-    case 'free': {
-      if (!iq) return bool(T(p, 'operator_not', [bool(T(p, 'sensing_eye_found_object', [], 'eye found an object?'))], 'not %1'));
-      const dev = c.side === 'right' ? 'RightDistance' : c.side === 'left' ? 'LeftDistance' : IQ.front;
-      return bool(T(p, 'operator_not', [bool(T(p, 'sensing_distance_found_object', [dd(dev)], '%1 found an object?'))], 'not %1'));
-    }
-    case 'color': return bool(iq ? T(p, 'sensing_color_detects_color', [dd(IQ.left), dd(c.color)], '%1 detects %2?') : T(p, 'sensing_eye_detect', [dd(c.color === 'yellow' ? 'red' : c.color)], 'eye detects %1?'));
+    case 'dark': return detects('black');
+    case 'near': return bool(`(${iq ? R('vex_iq_distance_object', [], 'Distance object distance in mm') : R('vex_distance', [], 'distance in mm')}) < (${c.cm * 10})`);
+    case 'free': return bool(`not ${found()}`);
+    case 'color': return detects(c.color);
     case 'var': return bool(`(${c.name}) = (${c.eq})`);
   }
 }
@@ -98,17 +99,17 @@ function line(p: PlatformId, o: Op): Line {
   const iq = p === 'vexiq';
   switch (o.op) {
     case 'start': return { text: T(p, 'events_when_started', [], 'when started'), cat: 'event', kind: 'hat' };
-    case 'drive': return { text: T(p, 'drivetrain_drive_for', [dd(o.back ? 'reverse' : 'forward'), num(typeof o.cm === 'number' ? o.cm * 10 : o.cm), dd('mm')], 'drive %1 for %2 %3'), cat: 'motion', kind: 'stack' };
-    case 'driveOn': return { text: T(p, 'drivetrain_drive', [dd('forward')], 'drive %1'), cat: 'motion', kind: 'stack' };
-    case 'turn': return { text: T(p, 'drivetrain_turn_for', [dd(o.dir), num(o.deg)], 'turn %1 for %2 degrees'), cat: 'motion', kind: 'stack' };
-    case 'stop': return { text: T(p, 'drivetrain_stop_driving', [], 'stop driving'), cat: 'motion', kind: 'stack' };
-    case 'heading': return { text: T(p, 'drivetrain_turn_to_heading', [num(o.deg)], 'turn to heading %1 degrees'), cat: 'motion', kind: 'stack' };
-    case 'wait': return { text: T(p, 'control_wait', [num(o.s)], 'wait %1 seconds'), cat: 'control', kind: 'stack' };
-    case 'waitUntil': return { text: T(p, 'control_wait_until', [cond(p, o.cond)], 'wait until %1'), cat: 'control', kind: 'stack' };
+    case 'drive': return { text: R('vex_drive_for', [dd(o.back ? 'reverse' : 'forward'), num(typeof o.cm === 'number' ? o.cm * 10 : o.cm), dd('mm')], 'drive %1 for %2 %3 ▶'), cat: 'motion', kind: 'stack' };
+    case 'driveOn': return { text: R('vex_drive', [dd('forward')], 'drive %1'), cat: 'motion', kind: 'stack' };
+    case 'turn': return { text: R('vex_turn_for', [dd(o.dir), num(o.deg)], 'turn %1 for %2 degrees ▶'), cat: 'motion', kind: 'stack' };
+    case 'stop': return { text: R('vex_stop_driving', [], 'stop driving'), cat: 'motion', kind: 'stack' };
+    case 'heading': return { text: R('vex_turn_to_heading', [num(o.deg)], 'turn to heading %1 degrees ▶'), cat: 'motion', kind: 'stack' };
+    case 'wait': return { text: R('vex_wait', [num(o.s)], 'wait %1 seconds'), cat: 'control', kind: 'stack' };
+    case 'waitUntil': return { text: R('vex_wait_until', [cond(p, o.cond)], 'wait until %1'), cat: 'control', kind: 'stack' };
     case 'pen': return { text: `move pen ${dd(o.down ? 'down' : 'up')}`, cat: 'looks', kind: 'stack' };
-    case 'sound': return { text: iq ? T(p, 'sounds_play_sound', [dd('tada')], 'play sound %1') : `play sound ${dd('tada')}`, cat: 'looks', kind: 'stack' };
-    case 'magnet': return iq ? { text: T(p, 'motion_spin_for', [dd(IQ.claw), dd(o.on ? 'close' : 'open'), num(90), dd('degrees')], 'spin %1 %2 for %3 %4'), cat: 'magnet', kind: 'stack' }
-      : { text: T(p, 'magnet_energize', [dd('Magnet'), dd(o.on ? VEX.go_magnet_boost ?? 'boost' : VEX.go_magnet_drop ?? 'drop')], 'energize %1 to %2'), cat: 'magnet', kind: 'stack' };
+    case 'sound': return { text: R('vex_print', ['“Done!”'], 'print %1 on Brain'), cat: 'looks', kind: 'stack' };
+    case 'magnet': return iq ? { text: R('robot_spin_motor_for', [dd('Motor1'), dd(o.on ? 'forward' : 'reverse'), num(90), dd('degrees')], 'spin %1 %2 for %3 %4'), cat: 'magnet', kind: 'stack' }
+      : { text: R('vex_energize_magnet', [dd(o.on ? 'boost' : 'drop')], 'energize magnet to %1'), cat: 'magnet', kind: 'stack' };
     case 'set': return { text: T(p, 'variables_set_variable_to', [dd(o.name), num(o.value)], 'set %1 to %2'), cat: 'variable', kind: 'stack' };
     case 'change': return { text: T(p, 'variables_change_variable_by', [dd(o.name), num(o.by)], 'change %1 by %2'), cat: 'variable', kind: 'stack' };
     case 'call': return { text: `${o.name}${o.args?.length ? ' ' + o.args.map(a => num(typeof a === 'object' ? a.cm * 10 : a)).join(' ') : ''}`, cat: 'myblock', kind: 'stack' };
@@ -141,10 +142,10 @@ function Node({ p, o }: { p: PlatformId; o: Op }) {
   const c = COLOR[p];
   if (o.op === 'forever' || o.op === 'repeat' || o.op === 'until' || o.op === 'if' || o.op === 'define') {
     const isDef = o.op === 'define';
-    const head = o.op === 'forever' ? T(p, 'control_forever', [], 'forever') : o.op === 'repeat' ? T(p, 'control_repeat', [num(o.n)], 'repeat %1') : o.op === 'until' ? T(p, 'control_repeat_until', [cond(p, o.cond)], 'repeat until %1') : o.op === 'if' ? T(p, 'control_if_then', [cond(p, o.cond)], 'if %1 then') : `define ${o.name}${o.params?.length ? ' ' + o.params.map(x => `(${x})`).join(' ') : ''}`;
+    const head = o.op === 'forever' ? R('vex_forever', [], 'forever') : o.op === 'repeat' ? R('vex_repeat', [num(o.n)], 'repeat %1') : o.op === 'until' ? R('vex_repeat_until', [cond(p, o.cond)], 'repeat until %1') : o.op === 'if' ? `${RC.CONTROLS_IF_MSG_IF ?? 'if'} ${cond(p, o.cond)}${p === 'lego' ? ' then' : ''}` : `define ${o.name}${o.params?.length ? ' ' + o.params.map(x => `(${x})`).join(' ') : ''}`;
     const col = isDef ? c.myblock : c.control;
     const sections: { label?: string; body: Op[] }[] = [{ body: o.body }];
-    if (o.op === 'if') { o.elifs?.forEach(e => sections.push({ label: T(p, 'control_if_then_else_if', [cond(p, e.cond)], 'else if %1 then'), body: e.body })); if (o.else) sections.push({ label: T(p, 'control_if_then_else', [], 'else'), body: o.else }); }
+    if (o.op === 'if') { o.elifs?.forEach(e => sections.push({ label: `${RC.CONTROLS_IF_MSG_ELSEIF ?? 'else if'} ${cond(p, e.cond)}`, body: e.body })); if (o.else) sections.push({ label: RC.CONTROLS_IF_MSG_ELSE ?? 'else', body: o.else }); }
     return <div className={'bk-c' + (isDef ? ' bk-def' : '')} style={{ ['--bc' as string]: col }}>
       <div className="bk-head">{head}</div>
       {sections.map((s, i) => <div key={i}>
