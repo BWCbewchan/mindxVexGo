@@ -3,22 +3,18 @@
  * Khởi động (0-2) → Khám phá (3-4) → Nâng cao (5-6) → Tổng kết (7-9).
  * Program blocks use a neutral wording; the presenter shows platform-specific commands in the Câu lệnh panel.
  */
-export type Block = { kind: 'event' | 'motion' | 'control' | 'sensor' | 'pen' | 'variable' | 'function'; text: string };
+import { B, type Op } from './blocks';
+
 export type Deck = {
   title: string; objective: string; canDo: string[];
   question: string; scenario: string; image: string; practice: string;
-  steps: string[]; program: Block[]; buildMinutes: number;
+  steps: string[]; program: Op[]; buildMinutes: number;
   discuss: string[]; challenge: string; challengeMinutes: number;
   share: string; concept: { term: string; text: string }; reflect: string; evidence: string;
 };
 
-const e = (text: string): Block => ({ kind: 'event', text });
-const m = (text: string): Block => ({ kind: 'motion', text });
-const c = (text: string): Block => ({ kind: 'control', text });
-const s = (text: string): Block => ({ kind: 'sensor', text });
-const p = (text: string): Block => ({ kind: 'pen', text });
-const v = (text: string): Block => ({ kind: 'variable', text });
-const f = (text: string): Block => ({ kind: 'function', text });
+const { start, drive, driveOn, right, left, stop, heading, wait, waitUntil, forever, repeat, until, pen, sound, magnet, set, change, define, call, dark, near, free, color, isVar } = B;
+const when = B.if;
 const shot = (id: string) => `/online-slides/${id}.webp`;
 const lab = (id: string) => `/robolab?mission=${id}`;
 
@@ -30,7 +26,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Robot đứng ở vạch Start của đường thẳng dài 10 m. Ban giám khảo muốn robot tự đi đúng 50 cm rồi dừng lại, không ai được chạm vào.',
     image: shot('practice-gyro-straight'), practice: lab('practice-gyro-straight'),
     steps: ['Mở thẻ Luyện → sân Gyro · Đi thẳng.', 'Bấm biểu tượng joystick, lái thử robot tiến, lùi, quay.', 'Sang thẻ Blocks, kéo khối bắt đầu và khối đi thẳng.', 'Chạy chương trình, quan sát thước đo trên sân.'],
-    program: [e('Khi bắt đầu'), m('Đi thẳng 50 cm'), m('Dừng')], buildMinutes: 15,
+    program: [start(), drive(50), stop()], buildMinutes: 15,
     discuss: ['Robot dừng ở đâu so với mốc 50 cm?', 'Lái bằng joystick và chạy chương trình khác nhau thế nào?', 'Nếu muốn robot đi 1 m, em sửa chỗ nào?'],
     challenge: 'Cho robot đi 50 cm, chờ 1 giây rồi lùi về đúng vạch Start.', challengeMinutes: 10,
     share: 'Đọc to chương trình của em theo thứ tự từng khối. Robot về vạch Start lệch bao nhiêu?',
@@ -44,7 +40,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Robot giao thư phải đi tới hộp thư cách 60 cm, quay đầu lại và trở về đúng vị trí xuất phát để nhận thư tiếp.',
     image: shot('practice-gyro-straight'), practice: lab('practice-gyro-straight'),
     steps: ['Viết chương trình đi tới mốc 60 cm.', 'Thêm khối rẽ 180 độ.', 'Cho robot đi 60 cm về chỗ cũ.', 'Dùng thước trên sân đo sai lệch, ghi vào bảng.'],
-    program: [e('Khi bắt đầu'), m('Đi thẳng 60 cm'), m('Rẽ phải 180°'), m('Đi thẳng 60 cm')], buildMinutes: 15,
+    program: [start(), drive(60), right(180), drive(60)], buildMinutes: 15,
     discuss: ['Robot về lệch bao nhiêu cm? Lệch sang trái hay phải?', 'Thử đi theo giây thay cho cm: kết quả có giống nhau mỗi lần không?', 'Em chỉnh số nào để robot về đúng hơn?'],
     challenge: 'Robot đi hình chữ L: tiến 40 cm, rẽ phải 90°, tiến 30 cm, rồi quay về điểm đầu bằng đường cũ.', challengeMinutes: 12,
     share: 'Trình bày bảng 3 lần chạy của em: số liệu đã đổi và sai lệch giảm thế nào.',
@@ -58,7 +54,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Hoạ sĩ robot cần vẽ một hình vuông cạnh 30 cm làm khung tranh, rồi vẽ thêm tam giác và lục giác để trang trí.',
     image: shot('practice-gyro-square'), practice: lab('practice-gyro-square'),
     steps: ['Hạ bút, viết 8 khối vẽ hình vuông.', 'Tìm phần lặp lại, thay bằng vòng lặp 4 lần.', 'Đổi số lần lặp và góc rẽ để vẽ tam giác.', 'Thử lục giác: 6 cạnh, rẽ bao nhiêu độ?'],
-    program: [e('Khi bắt đầu'), p('Hạ bút'), c('Lặp lại 4 lần'), m('  Đi thẳng 30 cm'), m('  Rẽ phải 90°'), p('Nhấc bút')], buildMinutes: 15,
+    program: [start(), pen(true), repeat(4, drive(30), right(90)), pen(false)], buildMinutes: 15,
     discuss: ['Hai chương trình vẽ hình vuông, cái nào dễ sửa hơn? Vì sao?', 'Góc rẽ của tam giác, ngũ giác, lục giác là bao nhiêu?', 'Quy luật chung là gì?'],
     challenge: 'Vẽ ngôi nhà: hình vuông làm thân, tam giác làm mái, mỗi phần một màu bút.', challengeMinutes: 12,
     share: 'Cho cả lớp xem hình vẽ và chỉ ra vòng lặp trong chương trình của em.',
@@ -72,7 +68,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Xưởng gạch hoa cần robot vẽ mẫu bông hoa gồm 6 hình vuông xoay quanh một tâm. Mỗi khách hàng lại muốn số cánh khác nhau.',
     image: shot('practice-gyro-square'), practice: lab('practice-gyro-square'),
     steps: ['Tạo khối mới “vẽ đa giác” với 2 tham số: số cạnh, độ dài.', 'Gọi khối để vẽ tam giác, hình vuông, lục giác.', 'Lồng vòng lặp: vẽ hình vuông rồi xoay 60°, lặp 6 lần.', 'Đổi số cánh hoa bằng cách đổi tham số.'],
-    program: [f('Định nghĩa vẽ đa giác (n, d)'), c('  Lặp lại n lần'), m('    Đi thẳng d cm'), m('    Rẽ phải 360/n °'), e('Khi bắt đầu'), c('Lặp lại 6 lần'), f('  vẽ đa giác (4, 20)'), m('  Rẽ phải 60°')], buildMinutes: 18,
+    program: [define('draw polygon', ['sides', 'length'], repeat('sides', drive('length'), right('360 / sides'))), start(), pen(true), repeat(6, call('draw polygon', 4, { cm: 20 }), right(60))], buildMinutes: 18,
     discuss: ['Khối tự tạo giúp chương trình ngắn hơn thế nào?', 'Muốn hoa 8 cánh, em đổi những số nào?', 'Vòng lặp trong và vòng lặp ngoài làm nhiệm vụ gì?'],
     challenge: 'Thiết kế hoa văn của riêng em, dùng ít nhất một khối tự tạo và một vòng lặp lồng nhau.', challengeMinutes: 12,
     share: 'Giới thiệu hoa văn và tên khối tự tạo của em. Bạn khác có dùng lại được khối đó không?',
@@ -86,7 +82,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Robot thám hiểm được thả xuống với hướng ngẫu nhiên. Nhiệm vụ là quay về hướng Bắc và đi thẳng tới trạm.',
     image: shot('practice-gyro-randomDirection'), practice: lab('practice-gyro-randomDirection'),
     steps: ['Mở bảng cảm biến, xoay robot và xem góc gyro thay đổi.', 'Dùng lệnh quay tới hướng 0°.', 'Thêm khối đi thẳng tới trạm.', 'Chạy 3 lần với hướng xuất phát khác nhau.'],
-    program: [e('Khi bắt đầu'), s('Quay tới hướng 0°'), m('Đi thẳng 80 cm')], buildMinutes: 15,
+    program: [start(), heading(0), drive(80)], buildMinutes: 15,
     discuss: ['Nếu dùng “rẽ phải 90°”, robot có luôn hướng về Bắc không?', 'Gyro đo cái gì?', 'Trên điện thoại, cảm biến nào giống gyro?'],
     challenge: 'Robot đi hình vuông bằng lệnh quay tới hướng 0°, 90°, 180°, 270° thay vì rẽ 90°.', challengeMinutes: 10,
     share: 'So sánh hình vuông vẽ bằng “rẽ 90°” và bằng “quay tới hướng”: cái nào khép kín hơn?',
@@ -100,7 +96,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Xe buýt robot phải dừng đúng vạch đen ở trạm để đón khách, không được chạy quá trạm.',
     image: shot('practice-line-simple'), practice: lab('practice-line-simple'),
     steps: ['Đặt robot trên nền trắng, ghi giá trị cảm biến.', 'Đặt robot trên vạch đen, ghi giá trị.', 'Chọn ngưỡng ở giữa hai giá trị.', 'Viết: chạy tới khi cảm biến nhỏ hơn ngưỡng thì dừng, phát còi.'],
-    program: [e('Khi bắt đầu'), m('Bắt đầu đi thẳng'), c('Đợi đến khi'), s('  độ sáng < ngưỡng'), m('Dừng'), m('Phát âm thanh')], buildMinutes: 15,
+    program: [start(), driveOn(), waitUntil(dark('one')), stop(), sound()], buildMinutes: 15,
     discuss: ['Ngưỡng của em là bao nhiêu? Vì sao chọn số đó?', 'Robot chạy nhanh thì có dừng đúng vạch không?', 'Bạn khác chọn ngưỡng khác, ai đúng?'],
     challenge: 'Dò line một cảm biến: thấy đen thì lái trái, thấy trắng thì lái phải, lặp mãi.', challengeMinutes: 12,
     share: 'Cho xem robot dò line của em đi được bao xa trước khi rời vạch.',
@@ -114,7 +110,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Đường đua có khúc cua gắt. Robot một cảm biến hay văng ra ngoài. Đội cần nâng cấp robot để về đích nhanh nhất.',
     image: shot('practice-line-simple'), practice: lab('practice-line-sharp'),
     steps: ['Hoàn thiện dò line một cảm biến trên đường cong đơn giản.', 'Lập bảng: trái trắng/phải trắng, trái đen/phải trắng…', 'Viết chương trình hai cảm biến theo bảng.', 'Chỉnh tốc độ, thử khúc cua gắt.'],
-    program: [e('Khi bắt đầu'), c('Lặp mãi'), c('  Nếu trái thấy đen'), m('    Rẽ trái nhẹ'), c('  Nếu phải thấy đen'), m('    Rẽ phải nhẹ'), c('  Ngược lại'), m('    Đi thẳng')], buildMinutes: 18,
+    program: [start(), forever(when(dark('left'), [left(10)], { elifs: [{ cond: dark('right'), body: [right(10)] }], else: [drive(2)] }))], buildMinutes: 18,
     discuss: ['Trường hợp cả hai cảm biến cùng thấy đen nghĩa là gì?', 'Tăng tốc độ thì robot có còn bám vạch không?', 'Thời gian về đích của em là bao nhiêu?'],
     challenge: 'Về đích khúc cua gắt dưới 40 giây mà không rời vạch.', challengeMinutes: 10,
     share: 'Chia sẻ bảng quyết định và thời gian tốt nhất của em.',
@@ -128,7 +124,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Robot giao hàng phải rẽ vào ngã thứ hai để tới nhà khách. Trên đường có đoạn vạch bị mờ, đứt quãng.',
     image: shot('practice-line-gaps1'), practice: lab('practice-line-gaps1'),
     steps: ['Khi mất vạch: đi thẳng thêm một đoạn ngắn để tìm lại.', 'Mở sân Ngã rẽ 1: khi cả hai cảm biến thấy đen là gặp ngã.', 'Tạo biến “số ngã”, tăng 1 mỗi lần gặp ngã.', 'Khi số ngã = 2 thì rẽ.'],
-    program: [v('Đặt số ngã = 0'), c('Lặp mãi'), c('  Nếu cả hai thấy đen'), v('    Tăng số ngã thêm 1'), c('    Nếu số ngã = 2'), m('      Rẽ phải 90°'), c('  Ngược lại'), f('    dò line')], buildMinutes: 18,
+    program: [start(), set('crossings', 0), forever(when(dark('both'), [change('crossings', 1), drive(3), when(isVar('crossings', 2), [right(90)])], { else: [call('follow line')] }))], buildMinutes: 18,
     discuss: ['Robot có đếm một ngã thành hai lần không? Vì sao?', 'Biến khác gì một con số viết sẵn?', 'Muốn rẽ ngã thứ 3, em sửa ở đâu?'],
     challenge: 'Vượt Vạch đứt 1 rồi sang Ngã rẽ 2, rẽ đúng ngã theo đề.', challengeMinutes: 10,
     share: 'Chỉ ra biến trong chương trình và giải thích nó thay đổi lúc nào.',
@@ -142,7 +138,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Robot vận chuyển trong nhà máy đi theo vạch. Thỉnh thoảng có thùng hàng chắn đường, robot phải vòng qua mà không đâm vào.',
     image: shot('practice-line-obstacles1'), practice: lab('practice-line-obstacles1'),
     steps: ['Đọc khoảng cách trên bảng cảm biến khi đưa robot lại gần vật.', 'Dừng khi khoảng cách < 10 cm.', 'Viết hàm né: rẽ, đi vòng, rẽ lại, tìm vạch.', 'Ghép vào chương trình dò line.'],
-    program: [c('Lặp mãi'), c('  Nếu khoảng cách < 10 cm'), f('    né vật cản'), c('  Ngược lại'), f('    dò line'), f('né vật cản:'), m('  Rẽ trái 90° · đi 20 cm'), m('  Rẽ phải 90° · đi tới khi gặp vạch')], buildMinutes: 18,
+    program: [start(), forever(when(near(10), [call('avoid obstacle')], { else: [call('follow line')] })), define('avoid obstacle', [], left(90), drive(20), right(90), driveOn(), waitUntil(dark('one')))], buildMinutes: 18,
     discuss: ['Robot dừng cách vật bao nhiêu cm?', 'Vì sao nên tách phần né vật thành hàm riêng?', 'Vật cản to hơn thì em sửa gì?'],
     challenge: 'Vượt Vật cản 2 với hai vật cản liên tiếp.', challengeMinutes: 12,
     share: 'Chiếu lượt né vật thành công và giải thích hàm né của em.',
@@ -156,7 +152,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Robot cứu hộ vào một toà nhà nhiều hành lang. Không có bản đồ, robot phải tự tìm lối ra.',
     image: shot('practice-maze'), practice: lab('practice-maze'),
     steps: ['Thử quy tắc bàn tay phải trên mê cung giấy.', 'Viết 4 bước: phải trống thì rẽ phải; trước trống thì đi; trái trống thì rẽ trái; còn lại quay đầu.', 'Chuyển thành khối lệnh.', 'Chạy và đo thời gian thoát.'],
-    program: [c('Lặp mãi'), c('  Nếu bên phải trống'), m('    Rẽ phải · đi 1 ô'), c('  Nếu phía trước trống'), m('    Đi 1 ô'), c('  Nếu bên trái trống'), m('    Rẽ trái · đi 1 ô'), m('  Ngược lại: quay đầu')], buildMinutes: 20,
+    program: [start(), forever(when(free('right'), [right(90), drive(25)], { elifs: [{ cond: free('front'), body: [drive(25)] }, { cond: free('left'), body: [left(90), drive(25)] }], else: [right(180)] }))], buildMinutes: 20,
     discuss: ['Thứ tự kiểm tra phải – trước – trái có quan trọng không?', 'Bám tường trái có nhanh hơn không?', 'Mê cung nào làm quy tắc này thất bại?'],
     challenge: 'So sánh bám tường phải và bám tường trái: đếm số ô và thời gian.', challengeMinutes: 10,
     share: 'Vẽ sơ đồ thuật toán lên bảng và cho biết thời gian thoát của em.',
@@ -170,7 +166,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Báo động cháy ở tiệm tạp hóa trong khu phố! Robot cứu hỏa phải tìm đúng đám cháy theo màu, tới gần và phun nước.',
     image: shot('practice-fire-grocers'), practice: lab('practice-fire-grocers'),
     steps: ['Đọc đề, gạch chân các việc robot phải làm.', 'Viết hàm “đi tới tiệm” theo vạch.', 'Viết hàm “tìm lửa” bằng cảm biến màu.', 'Viết hàm “dập lửa”, ghép lại và chạy.'],
-    program: [e('Khi bắt đầu'), f('đi tới tiệm'), f('tìm lửa'), f('dập lửa'), f('quay về trạm')], buildMinutes: 20,
+    program: [start(), call('go to store'), call('find fire'), call('put out fire'), call('return to station')], buildMinutes: 20,
     discuss: ['Hàm nào khó nhất? Vì sao?', 'Nếu đám cháy đổi chỗ, hàm nào phải sửa?', 'Chia chặng giúp gỡ lỗi dễ hơn thế nào?'],
     challenge: 'Đổi vị trí đám cháy và chạy lại: chỉ được sửa một hàm.', challengeMinutes: 10,
     share: 'Đọc danh sách hàm của em như đọc kế hoạch cứu hỏa.',
@@ -184,7 +180,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Nhà kho lớn bốc cháy, đường vào có hàng hoá chắn lối. Đội cứu hỏa chỉ có 2 phút trước khi lửa lan rộng.',
     image: shot('practice-fire-warehouse'), practice: lab('practice-fire-warehouse'),
     steps: ['Vẽ tuyến đường robot sẽ đi trên ảnh sân.', 'Tái sử dụng hàm từ buổi trước.', 'Chạy, mỗi lần lỗi ghi: hiện tượng – nguyên nhân – cách sửa.', 'Bật đồng hồ 2 phút cho lượt cuối.'],
-    program: [e('Khi bắt đầu'), f('dò line tới cửa kho'), s('Quay tới hướng 90°'), f('né hàng hoá'), f('tìm lửa'), f('dập lửa')], buildMinutes: 22,
+    program: [start(), call('follow line to door'), heading(90), call('avoid goods'), call('find fire'), call('put out fire')], buildMinutes: 22,
     discuss: ['Lỗi nào lặp lại nhiều nhất?', 'Nhật ký giúp em sửa nhanh hơn không?', 'Cảm biến nào quan trọng nhất ở sân này?'],
     challenge: 'Hoàn thành nhiệm vụ trong 2 phút ở 2 lần chạy liên tiếp.', challengeMinutes: 10,
     share: 'Đọc 3 dòng nhật ký lỗi đắt giá nhất của em.',
@@ -198,7 +194,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Giải sumo robot của lớp! Trong vòng tròn có các khối đối thủ. Robot phải đẩy hết ra ngoài mà không tự rơi khỏi vòng.',
     image: shot('practice-sumo-fixedDummies'), practice: lab('practice-sumo-fixedDummies'),
     steps: ['Quay tại chỗ cho tới khi cảm biến khoảng cách thấy đối thủ.', 'Lao tới đẩy.', 'Khi cảm biến màu thấy viền đỏ thì lùi và quay.', 'Lặp lại tới khi hết đối thủ.'],
-    program: [c('Lặp mãi'), c('  Nếu thấy viền đỏ'), m('    Lùi 10 cm · quay 120°'), c('  Nếu khoảng cách < 40 cm'), m('    Lao tới'), c('  Ngược lại'), m('    Quay tìm')], buildMinutes: 20,
+    program: [start(), forever(when(dark('one'), [drive(10, true), right(120)], { elifs: [{ cond: near(40), body: [drive(15)] }], else: [right(15)] }))], buildMinutes: 20,
     discuss: ['Điều kiện nào phải kiểm tra trước? Vì sao?', 'Robot có lúc tự rơi khỏi vòng không?', 'Đối thủ di chuyển thì chiến thuật có còn hiệu quả?'],
     challenge: 'Nâng cấp lên sân Đối thủ ngẫu nhiên, đấu 3 lượt.', challengeMinutes: 12,
     share: 'Báo kết quả 3 lượt và một thay đổi giúp robot thắng.',
@@ -212,7 +208,7 @@ export const basicDecks: Deck[] = [
     scenario: 'Biển Xanh Phú Quốc đầy rác nhựa và lon kim loại. Robot của em có 2 phút để đưa rác về đúng thùng tái chế rồi về bến an toàn.',
     image: '/online-fields/0.webp', practice: lab('mindx-online-0-Elementary'),
     steps: ['Mở thẻ Luật thi, tìm bến xuất phát, ô RÁC, thùng Nhựa và Kim loại.', 'Viết chương trình lấy 1 khối rác và giao vào đúng thùng.', 'Thêm đoạn về bến trước khi hết giờ.', 'Chạy lượt 2:00, giáo viên chấm bằng thẻ Chấm điểm.'],
-    program: [e('Khi bắt đầu'), f('đi tới ô rác'), s('Đọc màu rác'), c('Nếu xanh dương → thùng Nhựa'), c('Ngược lại → thùng Kim loại'), f('về bến')], buildMinutes: 25,
+    program: [start(), call('go to trash'), magnet(true), when(color('blue'), [call('go to plastic bin')], { else: [call('go to metal bin')] }), magnet(false), call('return to base')], buildMinutes: 25,
     discuss: ['Lượt của em được bao nhiêu điểm? Mất điểm ở đâu?', 'Vì sao về bến chỉ được tính khi đã có điểm nhiệm vụ?', 'Nếu chạm robot thì mất gì?'],
     challenge: 'Giao thêm khối rác thứ hai và vẫn về bến kịp 2 phút.', challengeMinutes: 10,
     share: 'Trình bày 1 phút: dự án em tự hào nhất trong khóa Basic và vì sao.',

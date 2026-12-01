@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { basicDecks, type Block, type Deck } from '../slides/basic';
+import { basicDecks, type Deck } from '../slides/basic';
+import { BlockProgram } from '../slides/blocks';
 import { platforms, loadPlatform, type PlatformId } from '../model';
 import './present.css';
 
@@ -12,7 +13,6 @@ const PHASES = [
 ];
 const TOTAL = 10;
 const phaseOf = (i: number) => PHASES.find(p => p.slides.includes(i))!;
-const BLOCK: Record<Block['kind'], string> = { event: '#E8A317', motion: '#3B82D6', control: '#E07B39', sensor: '#1F9E8F', pen: '#4CAF50', variable: '#8E5BD6', function: '#D6589B' };
 
 export default function Present() {
   const [lesson, setLesson] = useState(0);
@@ -62,8 +62,8 @@ export default function Present() {
       </div>)}
     </nav>
 
-    <main className="pr-stage" aria-live="polite">
-      <Slide deck={deck} index={slide} lesson={lesson} />
+    <main className={'pr-stage' + (panel.timer || panel.code || panel.field ? ' has-panels' : '')} aria-live="polite">
+      <Slide deck={deck} index={slide} lesson={lesson} platform={platform} />
       <aside className="pr-panels">
         {panel.timer && <Timer key={`${lesson}-${slide}`} minutes={minutes} onClose={() => setPanel(p => ({ ...p, timer: false }))} />}
         {panel.code && <div className="pr-panel pr-code">
@@ -96,14 +96,7 @@ export default function Present() {
   </div>;
 }
 
-function Program({ blocks }: { blocks: Block[] }) {
-  return <div className="pr-program" aria-label="Chương trình mẫu">
-    {blocks.map((b, i) => { const depth = b.text.match(/^ */)![0].length / 2;
-      return <div key={i} className="pr-block" style={{ background: BLOCK[b.kind], marginLeft: depth * 28 }}>{b.text.trim()}</div>; })}
-  </div>;
-}
-
-function Slide({ deck, index, lesson }: { deck: Deck; index: number; lesson: number }) {
+function Slide({ deck, index, lesson, platform }: { deck: Deck; index: number; lesson: number; platform: PlatformId }) {
   const next = basicDecks[lesson + 1];
   switch (index) {
     case 0: return <div className="pr-split">
@@ -120,7 +113,7 @@ function Slide({ deck, index, lesson }: { deck: Deck; index: number; lesson: num
     </div>;
     case 3: return <div className="pr-split">
       <div className="pr-card pr-text"><p className="pr-kicker">Thực hành</p><ol className="pr-steps">{deck.steps.map(t => <li key={t}>{t}</li>)}</ol></div>
-      <div className="pr-right"><p className="pr-kicker">Chương trình gợi ý</p><Program blocks={deck.program} /><p className="pr-note">Bấm “Câu lệnh” để xem tên khối trên nền tảng của lớp.</p></div>
+      <div className="pr-right"><p className="pr-kicker">Chương trình gợi ý · {platforms.find(p => p.id === platform)!.editor}</p><BlockProgram program={deck.program} platform={platform} /><p className="pr-note">{platform === 'lego' ? 'Khối lệnh kiểu SPIKE (word blocks); kiểm tra lại tên cổng cảm biến trên robot thật.' : 'Chữ khối lấy từ kho lệnh VEXcode có sẵn trong nền tảng.'}</p></div>
     </div>;
     case 4: return <div className="pr-split">
       <div className="pr-left"><p className="pr-kicker">Cùng thảo luận</p><ul className="pr-questions">{deck.discuss.map(t => <li key={t}>{t}</li>)}</ul></div>
