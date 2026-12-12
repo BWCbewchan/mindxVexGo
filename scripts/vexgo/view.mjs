@@ -56,6 +56,17 @@ const box=new THREE.Box3();root.children.forEach(o=>{if(!focus||focus.includes(o
 const c=box.getCenter(new THREE.Vector3()),size=Math.max(box.getSize(new THREE.Vector3()).length(),.02);
 const cam=new THREE.PerspectiveCamera(30,900/760,.0005,50);const a=${az}*Math.PI/180,e=${el}*Math.PI/180;
 cam.position.set(c.x+Math.sin(a)*Math.cos(e)*size*1.9,c.y+Math.sin(e)*size*1.9,c.z+Math.cos(a)*Math.cos(e)*size*1.9);cam.lookAt(c);
+if(${clean}){
+ // Catalog CAD can use metallic materials without an environment map. Use a
+ // matte illustration finish and camera-relative key light for readable backs.
+ root.traverse(mesh=>{
+  if(!mesh.isMesh)return;
+  for(const material of [].concat(mesh.material)){
+   if(material.isMeshStandardMaterial){material.metalness=0;material.roughness=.75;}
+  }
+ });
+ d.position.copy(new THREE.Vector3(.45,.8,1).applyQuaternion(cam.quaternion));
+}
 r.render(s,cam);
 const g=document.getElementById('o').getContext('2d');g.font='bold 12px Arial';g.textAlign='center';
 const toCam=cam.position.clone();

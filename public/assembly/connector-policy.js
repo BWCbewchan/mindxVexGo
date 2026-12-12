@@ -3,7 +3,7 @@
 import {PLATFORM_ID} from './platform.js';
 import {partSource} from './part-source.js';
 export function compatibleReferences(a,b,skuA,skuB){
- if(!a||!b||a.kind===b.kind)return false;
+ if(!a||!b||a.internalFace||b.internalFace||a.kind===b.kind)return false;
  if(a.excludedPartSkus?.includes(skuB)||b.excludedPartSkus?.includes(skuA))return false;
  const sourceA=partSource(PLATFORM_ID,skuA),sourceB=partSource(PLATFORM_ID,skuB);skuA=sourceA.id;skuB=sourceB.id;
  // Collared shafts drive the motor with their short tip; wheels belong on
@@ -41,10 +41,13 @@ export function insertionLimit(a,b,previous=0){
  const depths=[a.depth,b.depth].filter(value=>Number.isFinite(value)&&value>=0);
  return depths.length?Math.max(...depths):Math.max(0,previous);
 }
+const iqLongPins=new Set(['061','062','086','087','089','090'].map(code=>'228-2500-'+code));
 export function recommendedInsertionDepth(a,b,skuA,skuB){
  skuA=partSource(PLATFORM_ID,skuA).id;skuB=partSource(PLATFORM_ID,skuB).id;
  const limit=insertionLimit(a,b);
  const pin=a.kind==='pin'?a:b.kind==='pin'?b:null;
+ // Seat the moving IQ pin to its collar. A moving beam can still use either station.
+ if(a.kind==='pin'&&a.maxDepth>a.depth&&iqLongPins.has(skuA))return limit;
  const wheel=['228-2500-1383','228-2500-1384'].includes(skuA)||['228-2500-1383','228-2500-1384'].includes(skuB);
  if(wheel&&pin?.maxDepth&&!pin.profile)return Math.max(0,limit-.3);
  if(a.profile||b.profile){const hole=a.kind==='hole'?a:b;return Math.max(0,hole.id!=='motor-output'?(wheel?Math.max(0,limit-.3):Math.min(limit,hole.depth)):limit);}

@@ -1,0 +1,572 @@
+{
+ "version": 1,
+ "platform": "vexiq",
+ "title": "Pallet có thùng",
+ "hideCables": true,
+ "parts": [
+  {
+   "id": "4633a15a-51bf-4605-afb3-4f53a23518ad",
+   "sku": "228-2500-025",
+   "kind": "body",
+   "label": "2x10 Beam",
+   "position": [
+    0,
+    15.875,
+    -12.7
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g0"
+  },
+  {
+   "id": "b0516388-1892-4a81-bb7e-b60269cb32e5",
+   "sku": "228-2500-025",
+   "kind": "body",
+   "label": "2x10 Beam",
+   "position": [
+    0,
+    15.875,
+    12.7
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "7493d73e-516a-4cf8-9999-18870edb7b87",
+    "sourceRef": "7",
+    "targetRef": "8",
+    "depth": 4.549999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bd79e6f8-908e-4187-8a08-8a66e59e706f",
+   "sku": "228-2500-147",
+   "kind": "body",
+   "label": "3x3 30 Degree Angle Beam",
+   "position": [
+    -44.45,
+    3.175,
+    -6.35
+   ],
+   "rotation": [
+    180,
+    90,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "5af9366e-c912-4d9f-906d-4038b16532cf",
+    "sourceRef": "5",
+    "targetRef": "1",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dc646183-da68-4acf-b4c5-20c8b9ea3eaf",
+   "sku": "228-2500-147",
+   "kind": "body",
+   "label": "3x3 30 Degree Angle Beam",
+   "position": [
+    -44.45,
+    9.525,
+    -6.35
+   ],
+   "rotation": [
+    180,
+    90,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "5af9366e-c912-4d9f-906d-4038b16532cf",
+    "sourceRef": "6",
+    "targetRef": "8",
+    "depth": 10.899999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5af9366e-c912-4d9f-906d-4038b16532cf",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    -44.45,
+    12.7,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "4633a15a-51bf-4605-afb3-4f53a23518ad",
+    "sourceRef": "8",
+    "targetRef": "8",
+    "depth": 4.549999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7493d73e-516a-4cf8-9999-18870edb7b87",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    -44.45,
+    12.7,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "bd79e6f8-908e-4187-8a08-8a66e59e706f",
+    "sourceRef": "1",
+    "targetRef": "7",
+    "depth": 4.550000000000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "34049028-357d-4939-a984-665c9aa87309",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    -44.45,
+    12.7,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "bd79e6f8-908e-4187-8a08-8a66e59e706f",
+    "sourceRef": "1",
+    "targetRef": "9",
+    "depth": 4.550000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "1772eeab-bd1d-4a3a-8841-7e446a79f54c",
+   "sku": "228-2500-147",
+   "kind": "body",
+   "label": "3x3 30 Degree Angle Beam",
+   "position": [
+    44.45,
+    3.175,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "c197d4ba-69f6-463e-8ffd-6530b77354a8",
+    "sourceRef": "6",
+    "targetRef": "1",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "adb060fe-c71a-4447-8974-d09f8a9ed827",
+   "sku": "228-2500-147",
+   "kind": "body",
+   "label": "3x3 30 Degree Angle Beam",
+   "position": [
+    44.45,
+    9.525,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "c197d4ba-69f6-463e-8ffd-6530b77354a8",
+    "sourceRef": "5",
+    "targetRef": "8",
+    "depth": 10.899999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c197d4ba-69f6-463e-8ffd-6530b77354a8",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    44.45,
+    12.7,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "4633a15a-51bf-4605-afb3-4f53a23518ad",
+    "sourceRef": "8",
+    "targetRef": "50",
+    "depth": 4.549999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4944ddf6-3735-465d-8918-a546e9d252b4",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    44.45,
+    12.7,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "1772eeab-bd1d-4a3a-8841-7e446a79f54c",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6fe7ebb6-5dc4-4e8f-9e1e-dc4c30703c90",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    44.45,
+    12.7,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "1772eeab-bd1d-4a3a-8841-7e446a79f54c",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7b7553f0-41a1-4810-9d43-0f5754e8f803",
+   "sku": "228-2500-040",
+   "kind": "body",
+   "label": "4x4 Plate",
+   "position": [
+    0,
+    44.45,
+    28.575
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "9628d2a0-39d4-4a43-b0fd-ca28a4687278",
+    "sourceRef": "4",
+    "targetRef": "24",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "aa1108dd-f5df-4501-b7d1-cc9bbed161f4",
+   "sku": "228-2500-126",
+   "kind": "body",
+   "label": "Large Chassis Corner Connector",
+   "position": [
+    25.4,
+    25.4,
+    25.4
+   ],
+   "rotation": [
+    0,
+    0,
+    -90
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "52138ea9-01ba-466b-8359-13fec272e2d8",
+    "sourceRef": "8",
+    "targetRef": "6",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "52138ea9-01ba-466b-8359-13fec272e2d8",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    19.05,
+    19.05,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "b0516388-1892-4a81-bb7e-b60269cb32e5",
+    "sourceRef": "1",
+    "targetRef": "40",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bb03ed12-e2f1-4aa5-ad68-94945c8f5189",
+   "sku": "228-2500-040",
+   "kind": "body",
+   "label": "4x4 Plate",
+   "position": [
+    28.575,
+    44.45,
+    0
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "c13b8496-faa3-4b24-add9-e72c423822d3",
+    "sourceRef": "46",
+    "targetRef": "16",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c13b8496-faa3-4b24-add9-e72c423822d3",
+   "sku": "228-2500-126",
+   "kind": "body",
+   "label": "Large Chassis Corner Connector",
+   "position": [
+    25.4,
+    25.4,
+    -25.4
+   ],
+   "rotation": [
+    -90,
+    90,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "54ec2a6f-9c62-4232-a346-4db98f6d3f36",
+    "sourceRef": "24",
+    "targetRef": "4",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "54ec2a6f-9c62-4232-a346-4db98f6d3f36",
+   "sku": "228-2500-040",
+   "kind": "body",
+   "label": "4x4 Plate",
+   "position": [
+    0,
+    44.45,
+    -28.575
+   ],
+   "rotation": [
+    90,
+    0,
+    -180
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "36c89f46-15cb-44ec-ad11-103e6d45d239",
+    "sourceRef": "32",
+    "targetRef": "12",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "36c89f46-15cb-44ec-ad11-103e6d45d239",
+   "sku": "228-2500-126",
+   "kind": "body",
+   "label": "Large Chassis Corner Connector",
+   "position": [
+    -25.4,
+    25.4,
+    -25.4
+   ],
+   "rotation": [
+    180,
+    0,
+    90
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "be1f97e4-4470-4f15-98c2-66e65c82bcad",
+    "sourceRef": "8",
+    "targetRef": "6",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "be1f97e4-4470-4f15-98c2-66e65c82bcad",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -19.05,
+    19.05,
+    -19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "4633a15a-51bf-4605-afb3-4f53a23518ad",
+    "sourceRef": "1",
+    "targetRef": "21",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "de6f4fa1-3258-46e7-a34a-92a90b1ed35c",
+   "sku": "228-2500-040",
+   "kind": "body",
+   "label": "4x4 Plate",
+   "position": [
+    -28.575,
+    44.45,
+    0
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "36c89f46-15cb-44ec-ad11-103e6d45d239",
+    "sourceRef": "4",
+    "targetRef": "24",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "9628d2a0-39d4-4a43-b0fd-ca28a4687278",
+   "sku": "228-2500-126",
+   "kind": "body",
+   "label": "Large Chassis Corner Connector",
+   "position": [
+    -25.4,
+    25.4,
+    25.4
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "de6f4fa1-3258-46e7-a34a-92a90b1ed35c",
+    "sourceRef": "16",
+    "targetRef": "46",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  }
+ ],
+ "groups": [
+  {
+   "id": "g0",
+   "name": "Mặt pallet"
+  },
+  {
+   "id": "g1",
+   "name": "Chân trái"
+  },
+  {
+   "id": "g2",
+   "name": "Chân phải"
+  },
+  {
+   "id": "g3",
+   "name": "Thùng hàng"
+  }
+ ],
+ "steps": [],
+ "guidePreferences": {
+  "mode": "groups"
+ }
+}

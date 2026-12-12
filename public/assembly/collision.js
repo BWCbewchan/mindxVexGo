@@ -126,14 +126,20 @@ const trimmed=new WeakMap();
 function withoutSeatedTips(mesh,part,other,references,lateralTolerance){
  const inverse=mesh.matrixWorld.clone().invert(),scale=inverse.getMaxScaleOnAxis(),zones=[];
  for(const ref of attachmentReferences(references[part.sku]||[])){
-  if(ref.kind!=='pin'||ref.profile)continue;
+  if(ref.kind!=='pin'||(ref.profile&&ref.profile!=='square-drive'))continue;
   const pin=worldReference(part,ref);
-  const seated=(references[other.sku]||[]).some(hole=>{
-   if(!compatibleReferences(ref,hole,part.sku,other.sku))return false;
+  let seatedDepth=0;
+  for(const hole of references[other.sku]||[]){
+   if(!compatibleReferences(ref,hole,part.sku,other.sku))continue;
    const h=worldReference(other,hole),d=h.point.clone().sub(pin.point),depth=-d.dot(pin.normal);
-   return pin.normal.dot(h.normal)<-.999&&depth>.1&&depth<=insertionLimit(ref,hole)+.15&&d.addScaledVector(pin.normal,depth).length()<=lateralTolerance;
-  });
-  if(seated)zones.push({tip:pin.point.multiplyScalar(.001).applyMatrix4(inverse),normal:pin.normal.transformDirection(inverse),radius:(ref.radius+.16)*.001*scale,depth:(ref.depth+.2)*.001*scale});
+   if(pin.normal.dot(h.normal)<-.999&&depth>.1&&depth<=insertionLimit(ref,hole)+.15&&d.addScaledVector(pin.normal,depth).length()<=lateralTolerance){
+    seatedDepth=Math.max(seatedDepth,Math.min(ref.maxDepth??ref.depth??depth,depth));
+   }
+  }
+  if(seatedDepth>0){
+   const r=(ref.radius??(ref.width?ref.width*.75:2.3))+.2;
+   zones.push({tip:pin.point.multiplyScalar(.001).applyMatrix4(inverse),normal:pin.normal.transformDirection(inverse),radius:r*.001*scale,depth:(seatedDepth+.25)*.001*scale});
+  }
  }
  if(!zones.length)return mesh;
  const key=JSON.stringify(zones.map(z=>[...z.tip.toArray(),...z.normal.toArray(),z.radius,z.depth].map(v=>Math.round(v*1e7))));
@@ -156,6 +162,9 @@ export function partContact(a,b,ma,mb,references={},lateralTolerance=.15){
  const contact=meshContact(ma,mb);if(!contact)return null;
  if(chainSprocketContact(a,b))return 'joint';
  if(!seatedConnectorContact(a,b,references,lateralTolerance))return contact;
+ const isGoBattery=p=>p.sku==='269-6686-000'||p.sku==='vexgo__269-6686-000';
+ const isCollar=p=>p.sku==='228-2500-143'||p.sku==='vexgo__228-2500-143';
+ if(isGoBattery(a)||isGoBattery(b)||isCollar(a)||isCollar(b))return 'joint';
  if(contact==='penetration'){
   const first=withoutSeatedTips(ma,a,b,references,lateralTolerance),second=withoutSeatedTips(mb,b,a,references,lateralTolerance);
   if(meshContact(first,second)==='penetration')return 'penetration';

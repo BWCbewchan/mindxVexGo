@@ -7,7 +7,7 @@ import {markerWorldSize,screenPoint as projectMarker} from './attachment-indicat
 import * as THREE from 'three';
 import {nearestMate,worldReference,matingPose,linkedPoses,insideSnapReleaseZone,SNAP_DISTANCE_MM} from './mating.js?v=physical-snap-112';
 export async function installDirectTools(api){
- const refs=api.references||(await(await fetch(assetUrl('connectors.json?v=compatibility-27'), {cache:'no-store'})).json()).parts,$=id=>document.getElementById(id);
+ const refs=api.references||(await(await fetch(assetUrl('connectors.json?v=iq-pin-28'), {cache:'no-store'})).json()).parts,$=id=>document.getElementById(id);
  let drag=null,pendingMove=null,candidate=null,ghost=null,transformIds=null,transformContext=null,lastPreview=0;
  const selectionBoxes=new Map(),ghostParts=new Map(),targetPoints=[];
  const targetGeometry=new THREE.SphereGeometry(.0018,12,8);

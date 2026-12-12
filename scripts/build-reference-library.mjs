@@ -87,5 +87,31 @@ for(const m of index){m.subassemblyCount=descendants(m).size;m.listed=!m.parents
 const order={robot:0,small:1,part:2};
 index.sort((a,b)=>order[a.kind]-order[b.kind]||a.course.localeCompare(b.course)||a.title.localeCompare(b.title,'vi'));
 index.unshift({"slug": "go-competition-base", "title": "GO Competition Base", "platform": "vexgo", "kind": "robot", "course": "go-competition", "courseName": "VEX GO thi đấu", "note": "Khung xe thi đấu VEX GO với hai motor. Mở bản sao để xem bốn cụm lắp và tạo hướng dẫn từng bước.", "parts": 58, "electronics": 5, "source": "Assembly", "picture": "/library/reference/go-competition-base.jpg", "children": [], "parents": [], "subassemblyCount": 0, "listed": true});
+index.unshift({"slug":"go-competition-base-2-0","title":"GO Competition Base 2.0","platform":"vexgo","kind":"robot","course":"go-competition","courseName":"VEX GO thi đấu","note":"Xe thi đấu VEX GO với hai động cơ, bánh giữa, puly cam và cảm biến mắt. Mở bản sao để khám phá 7 cụm lắp.","parts":74,"electronics":5,"source":"Assembly","picture":"/library/reference/go-competition-base-2-0.jpg","children":[],"parents":[],"subassemblyCount":0,"listed":true});
+const drifters = ['iq-drifter-car-omni', 'iq-drifter-car-rubber'].map(slug => {
+ const model = JSON.parse(fs.readFileSync(path.join(OUT, slug + '.json'), 'utf8'));
+ return {
+  slug, title: model.title, platform: 'vexiq', kind: 'robot', course: 'semii', courseName: 'Khoá SEMII',
+  note: 'Buổi 2 · Thông điệp Robot. Xe có một động cơ lái trước và hai động cơ dẫn động bánh sau. Bản dựng tham khảo, cần kiểm tra độ khớp trước khi lắp thật.',
+  parts: model.parts.length, electronics: model.parts.filter(p => ['228-2560','228-6480','228-7045'].includes(p.sku)).length,
+  source: 'Drifter Car · Dave Parker, OneKitProjects.com (2023)', picture: '/library/reference/' + slug + '.jpg',
+  children: [], parents: [], subassemblyCount: 0, listed: true
+ };
+});
+index.unshift(...drifters);
+index.unshift({"slug":"iq-mini-forklift","title":"Mini Forklift · Vượt chướng ngại vật","platform":"vexiq","kind":"robot","course":"semii","courseName":"Khoá SEMII","note":"Buổi 3 · Vượt chướng ngại vật. Xe nâng bốn bánh, hai càng và cảm biến khoảng cách phía trước. Bản dựng tham khảo có điều chỉnh trục và giá đỡ. Cần kiểm tra bằng bộ thật.","parts":141,"electronics":6,"source":"Mini Skid Steer + Mini Forklift · Dave Parker, OneKitProjects.com (2023)","picture":"/library/reference/iq-mini-forklift.jpg","children":[],"parents":[],"subassemblyCount":0,"listed":true});
+const pallets = ['iq-pallet-box', 'iq-pallet-flat'].map(slug => {
+ const model = JSON.parse(fs.readFileSync(path.join(OUT, slug + '.json'), 'utf8'));
+ return {
+  slug, title: model.title, platform: 'vexiq', kind: 'small', course: 'semii', courseName: 'Khoá SEMII',
+  note: 'Buổi 3 · Vượt chướng ngại vật. Dùng với Mini Forklift. ' + (slug === 'iq-pallet-box' ? 'Thùng bốn mặt để đựng các chi tiết rời.' : 'Đặt hàng lên mặt phẳng và căn giữa hai càng trước khi nâng.'),
+  parts: model.parts.length, electronics: 0, source: 'Pallets for Mini Forklift · Dave Parker, OneKitProjects.com (2023)',
+  picture: '/library/reference/' + slug + '.jpg', children: [], parents: [], subassemblyCount: 0, listed: true
+ };
+});
+index.splice(index.findIndex(m => m.slug === 'iq-mini-forklift') + 1, 0, ...pallets);
+index.unshift({"slug":"iq-smart-delivery","title":"Giao hàng thông minh","platform":"vexiq","kind":"robot","course":"semii","courseName":"Khoá SEMII","note":"Buổi 5 · Giao hàng thông minh. Xe bốn động cơ với tay nâng và kẹp hai bên. Bản dựng tham khảo còn cảnh báo cấn chi tiết, cần kiểm tra trước khi lắp thật.","parts":193,"electronics":6,"source":"SEMII · Buổi 5 · Giao hàng thông minh","picture":"/library/reference/iq-smart-delivery.jpg","children":[],"parents":[],"subassemblyCount":0,"listed":true});
+index.unshift({"slug":"iq-industrial-arm","title":"Robot công nghiệp","platform":"vexiq","kind":"robot","course":"semii","courseName":"Khoá SEMII","note":"Buổi 6 · Robot công nghiệp. Bản thử nghiệm 2, chưa kiểm chứng chuyển động, còn 30 cảnh báo cấn CAD. Không dùng làm hướng dẫn lắp thật.","parts":144,"electronics":5,"source":"SEMII · Buổi 6 · Robot công nghiệp","picture":"/library/reference/iq-industrial-arm-v2.jpg","children":[],"parents":[],"subassemblyCount":0,"listed":true});
+index.unshift({"slug":"iq-armbot-gen2","title":"Armbot IQ · Gen 2","platform":"vexiq","kind":"robot","course":"semii","courseName":"Khoá SEMII","note":"Armbot IQ chuyển sang bộ Gen 2 228-7755. Bản tham khảo, dùng bánh răng làm chân đế. Còn 13 cảnh báo cấn CAD, chưa kiểm thử với bộ thật.","parts":164,"electronics":6,"source":"VEX Robotics · Armbot IQ 228-4444-751 Rev 4 · Gen 2 adaptation","picture":"/library/reference/iq-armbot-gen2.jpg","children":[],"parents":[],"subassemblyCount":0,"listed":true});
 fs.writeFileSync(path.join(OUT,'index.json'),JSON.stringify({generated:'scripts/build-reference-library.mjs',models:index},null,1)+'\n','utf8');
 console.log(`${index.length} models -> ${OUT}`);

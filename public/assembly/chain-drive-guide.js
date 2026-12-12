@@ -5,6 +5,7 @@ import {seatedConnections,jointMetrics} from './assembly-review.js';
 // modeled as a rigid pin insertion or dozens of unsupported floating links.
 export function generateChainDriveGuide(parts,options,generate){
  const drives=chainDriveGroups(parts);if(!drives.length)return null;const chainIds=new Set(drives.flatMap(d=>d.ids)),core=parts.filter(p=>!chainIds.has(p.id));let base=generate(core,options);
+ if(!base.ready&&options.groupPhases)return base;
  if(!base.ready){
   if(!base.blockers.some(b=>/separate mechanical|separate .*assembl/.test(b)))return base;
   const byId=new Map(core.map(p=>[p.id,p])),refs=options.references||{},edges=seatedConnections(core,refs),links=new Map(core.map(p=>[p.id,new Set()]));for(const p of core){const t=byId.get(p.mate?.target),a=refs[p.sku]?.find(r=>r.id===p.mate?.sourceRef),b=refs[t?.sku]?.find(r=>r.id===p.mate?.targetRef);if(t&&jointMetrics(p,t,a,b).valid)edges.push({part:p.id,target:t.id});}for(const c of edges){links.get(c.part)?.add(c.target);links.get(c.target)?.add(c.part);}const seen=new Set(),components=[],owner=new Map();for(const p of core){if(seen.has(p.id))continue;const ids=[p.id];seen.add(p.id);for(const id of ids)for(const next of links.get(id))if(!seen.has(next)){seen.add(next);ids.push(next);}const index=components.length;components.push(ids);ids.forEach(id=>owner.set(id,index));}
@@ -30,6 +31,12 @@ export function generateChainDriveGuide(parts,options,generate){
    note:'Chuẩn bị '+added.length+' mắt xích, quấn quanh hai nhông theo hình rồi bấm hai đầu xích lại. Kiểm tra độ chùng và quay nhông bằng tay để kiểm tra xích chạy đều.',
    added:added.map(p=>({id:p.id,sku:p.sku,name:options.nameFor(p)})),requires:drive.gears,joint:null,type:'chain-drive',view:'auto'
   };
+  if(base.groupPhases){
+   // Preparation frames are local to each folder. Wrap only on the assembled frame.
+   next=base.steps.length;
+   step.groupPhase='join';
+   step.groupId=added[0].groupId;
+  }
   if(!wraps.has(next))wraps.set(next,[]);
   wraps.get(next).push(step);
  }
@@ -37,6 +44,10 @@ export function generateChainDriveGuide(parts,options,generate){
  ordered.push(...(wraps.get(base.steps.length)||[]));
  const full=[...base.steps.at(-1).parts,...parts.filter(p=>chainIds.has(p.id))],included=new Set();
  const steps=ordered.map(step=>{
+  if(base.groupPhases&&step.type!=='chain-drive'){
+   for(const part of step.parts)included.add(part.id);
+   return step;
+  }
   step.added.forEach(p=>included.add(p.id));
   return {...step,parts:full.filter(p=>included.has(p.id)).map(p=>structuredClone(p))};
  });

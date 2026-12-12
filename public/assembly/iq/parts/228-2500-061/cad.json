@@ -143,6 +143,7 @@
         -0.0
       ],
       "radius": 2.1,
+      "maxDepth": 10.9,
       "depth": 4.55,
       "kind": "pin",
       "id": "8"

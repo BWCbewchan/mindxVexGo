@@ -37,3 +37,14 @@ export function describeReference(ref,travel){
  if(ref.profile==='lego-cross')return `Trục chữ thập · dài ${Math.round(travel)} mm`;
  return travel>8?`Chốt dài · ${travel.toFixed(1)} mm`:`Đầu chốt · ${travel.toFixed(1)} mm`;
 }
+
+// For insertion from one end, only the space before the nearest obstruction
+// is reachable. Measure the leading face relative to the selected bore.
+export function reachableDepth(start,limit,candidate,occupied){
+ let stop=limit;
+ for(const [near,far] of occupied){
+  if(far<=.05||near>=limit)continue;
+  stop=Math.min(stop,near+start-candidate[1]);
+ }
+ return Math.floor(stop*100+.001)/100;
+}

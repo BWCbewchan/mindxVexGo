@@ -84,7 +84,18 @@ export function generateIQGuide(input,{references={},nameFor=p=>p.label||p.sku,i
   // student would have to take a half apart). Keep the plan that needs fewer
   // such steps; ties keep the VEX-style 2X halves.
   const forced=g=>g?.ready?g.steps.filter(s=>s.pathConflict==='forced').length:Infinity;
-  if(modular?.modules?.twinSides&&forced(modular)){const alt=generateIQGuide(parts,{...options,noHalves:true});if(forced(alt)<forced(modular)&&!globalThis.__keepHalves)return alt;}
+  if(modular?.modules?.twinSides&&forced(modular)){
+   // Replan from the first obstructing pair, preserving the safe prefix.
+   const blocked=new Set(modular.steps.filter(s=>s.pathConflict==='forced')
+    .flatMap(s=>[...s.insertion.blockedBy,...s.added.map(p=>p.id)]));
+   const cut=modular.steps.findIndex(s=>s.mirrored&&s.added.some(p=>blocked.has(p.id)));
+   if(cut>0){
+    const prefix=modularPlan(true,blocked);
+    if(prefix?.ready&&!forced(prefix))return prefix;
+   }
+   const alt=generateIQGuide(parts,{...options,noHalves:true});
+   if(forced(alt)<forced(modular))return alt;
+  }
   if(modular)return modular;
  }
  // Only snapshots are re-rooted. The document and all authored CAD poses stay intact.
@@ -93,7 +104,7 @@ export function generateIQGuide(input,{references={},nameFor=p=>p.label||p.sku,i
  // Step part entries; pins and shafts carry their true length for the 1:1
  // ruler that VEX manuals print next to them.
  function entry(p){const row={id:p.id,sku:p.sku,name:nameFor(p)};if(p.kind==='pin'||p.kind==='shaft'){const length=span(p)[0];if(length>0&&length<230)row.lengthMM=Math.round(length*10)/10;}return row;}
- function modularPlan(useHalves=true){
+ function modularPlan(useHalves=true,deferred=null){
   const sizeOf=p=>span(p)[0];
   // E3: Brain module = Brain + parts held only by it (its pins, the small
   // connectors on those pins) — the mounting brackets stay in the module.
@@ -150,10 +161,25 @@ export function generateIQGuide(input,{references={},nameFor=p=>p.label||p.sku,i
   };
   if(halves){
    const halfRows=parts.filter(p=>halves.half.has(p.id)),plan=sub(halfRows);
+   if(deferred){
+    const kept=new Set();
+    plan.steps=plan.steps.filter(step=>{
+     if(step.added.some(p=>deferred.has(p.id)||deferred.has(halves.partner.get(p.id))))return false;
+     if(step.joint&&!kept.has(step.joint.target)&&!step.added.some(p=>p.id===step.joint.target))return false;
+     if(step.requires?.some(id=>!kept.has(id)&&!step.added.some(p=>p.id===id)))return false;
+     step.added.forEach(p=>kept.add(p.id));
+     return true;
+    });
+    if(!kept.size)return null;
+    halves.half=kept;
+    halves.twin=new Set([...kept].map(id=>halves.partner.get(id)));
+   }
    const ok=take(plan,0,step=>{
     const twins=step.added.map(item=>halves.partner.get(item.id)).filter(Boolean).map(id=>byId.get(id));
     return {...step,added:[...step.added,...twins.map(entry)],
-     title:step.title+' · làm 2 bên',note:step.note+(' Làm 2 cụm như vậy (cụm thứ hai đối xứng).'),mirrored:true,twinIds:twins.map(p=>p.id),verifiedInModule:true,grouped:true,
+     title:step.title+' · làm 2 bên',note:step.note+' Thực hiện ở cả hai bên. Số lượng trên hình là tổng cho hai bên.',
+     twinSupport:halves.partner.get(step.joint?.target),
+     twinContacts:twins.flatMap(p=>links.get(p.id).filter(c=>halves.twin.has(c.target))),mirrored:true,twinIds:twins.map(p=>p.id),verifiedInModule:true,grouped:true,
      moduleIds:[...halves.half,...halves.twin]};
    });
    if(!ok)return null;

@@ -118,7 +118,8 @@ export function createGuideRenderer(){
      }
     }
    }
-   const markerLocations=[],landingAnchors=new Map();
+   const markerLocations=[],landingAnchors=new Map(),landingDirections=new Map();
+   const supports=new Set([target?.id,step.twinSupport]);
    let chainClosing=false,markerGeometry,markerMaterial;
    const markHole=(location,anchor)=>{
     if(step.type==='chain-drive'&&!chainClosing)return;
@@ -138,14 +139,17 @@ export function createGuideRenderer(){
     const rows=new Map(step.parts.map(row=>[row.id,row]));
     const placed=new Set();
     function landing(movingId,fixedId,refId){
-     if(!addedSet.has(movingId)||movingId===target.id||movingId===fixedId)return;
-     if(addedSet.has(fixedId)&&fixedId!==target.id)return;
+     if(!addedSet.has(movingId)||supports.has(movingId)||movingId===fixedId)return;
+     if(addedSet.has(fixedId)&&!supports.has(fixedId))return;
      const fixed=rows.get(fixedId)||(fixedId===target.id?target:null);
      if(!fixed)return;
      const landingRef=references[fixed.sku]?.find(r=>r.id===refId);
      const key=JSON.stringify([fixedId,refId]);
      if(!landingRef||placed.has(key))return;
-     placed.add(key);markHole(worldReference(fixed,landingRef).point.multiplyScalar(.001),key);
+     const landingSocket=worldReference(fixed,landingRef);
+     placed.add(key);
+     if(step.twinIds?.includes(movingId))landingDirections.set(key,{movingId,normal:landingSocket.normal});
+     markHole(landingSocket.point.multiplyScalar(.001),key);
     }
     function contact(c){
      landing(c.part,c.target,c.targetRef);
@@ -155,6 +159,7 @@ export function createGuideRenderer(){
     if(ref.kind==="pin")for(const match of seatedPinMatches(part,step.parts,references))landing(part.id,match.target,match.targetRef);
     for(const c of options.contacts||[])contact(c);
     for(const c of step.pinJoints||[])contact(c);
+    for(const c of step.twinContacts||[])contact(c);
     for(const c of step.insertion?.contacts||[])contact(c);
     for(const row of step.parts)if(row.mate)contact({...row.mate,part:row.id});
    }
@@ -236,13 +241,16 @@ export function createGuideRenderer(){
     let obstructed=false;
     if(!step.insertionBlocked&&!referenceObject&&!step.insertion){
      const ray=new THREE.Raycaster(point.clone().addScaledVector(axis,.001),axis,.001,offset);
-     const obstacles=[...copies].filter(([id])=>!addedSet.has(id)&&id!==target.id).map(([,obj])=>obj);
+     const obstacles=[...copies].filter(([id])=>!addedSet.has(id)&&!supports.has(id)).map(([,obj])=>obj);
      obstructed=ray.intersectObjects(bodyMeshes(obstacles),false).length>0;
     }
     if(step.insertionBlocked||obstructed){
      return {assembled,detail:captureDetail(visibleBounds(group),direction,900,650),seatedDetail:true,framing,assembledFrame,get detailFrame(){return detailFrame;}};
     }
     const pinDirections=new Map(),pinPaths=[];
+    for(const {movingId,normal} of landingDirections.values()){
+     if(!pinDirections.has(movingId))pinDirections.set(movingId,normal);
+    }
     for(const c of step.pinJoints||[]){
      const ref=references[target.sku]?.find(r=>r.id===c.targetRef);
      if(!ref)continue;
@@ -250,9 +258,12 @@ export function createGuideRenderer(){
      pinDirections.set(c.part,socket.normal);
      pinPaths.push({location:socket.point.multiplyScalar(.001),direction:socket.normal});
     }
-    for(const [id,obj] of copies)if(addedSet.has(id)&&id!==target.id)obj.position.addScaledVector(pinDirections.get(id)||axis,offset);group.updateMatrixWorld(true);
+    for(const [id,obj] of copies)if(addedSet.has(id)&&!supports.has(id))obj.position.addScaledVector(pinDirections.get(id)||axis,offset);group.updateMatrixWorld(true);
     const arrowPoints=markerLocations.length?markerLocations:[point];
-    if(offset>0)for(const {location,direction} of (pinPaths.length?pinPaths:arrowPoints.map(location=>({location,direction:axis})))){
+    if(offset>0)for(const {location,direction} of (pinPaths.length&&!step.mirrored?pinPaths:arrowPoints.map(location=>{
+     const landing=landingDirections.get(landingAnchors.get(location));
+     return {location,direction:pinDirections.get(landing?.movingId)||pinPaths.find(path=>path.location.distanceToSquared(location)<1e-10)?.direction||axis};
+    }))){
      const tip=location.clone().addScaledVector(direction,offset);
      const geometry=new THREE.BufferGeometry().setFromPoints([location,tip]);
      const material=new THREE.LineBasicMaterial({color:0xd51692,depthTest:true,depthWrite:false});

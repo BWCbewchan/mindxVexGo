@@ -45,3 +45,19 @@ nav.app-optionsbar{flex:none;flex-wrap:wrap;min-height:40px;padding:4px 12px;gap
 .studio-inspector #objects span{overflow-wrap:anywhere}.studio-inspector .student-guide-step{background:#353a41;border-color:#555d67;border-radius:5px}.studio-inspector .student-guide-step p{color:#c2ccd7;font-size:11px}
 .studio-inspector #guide-export,.studio-inspector #guide-repair{width:100%;padding:10px;font-size:12px}.studio-inspector #guide-repair-status:empty{display:none}.studio-inspector #groups:empty:after{color:#aeb9c6}
 .studio-inspector #guide-export{position:sticky;top:0;z-index:2;margin:0 0 12px;box-shadow:0 3px 8px #0003}
+
+@media screen and (min-width: 1001px) and (max-width: 1550px) {
+ .app-optionsbar .tool-shortcut { display: none; }
+ .app-optionsbar button { padding-inline: 6px; }
+}
+@media screen and (min-width: 1001px) and (max-width: 1199px) {
+ .app-optionsbar .tool-label { display: none; }
+}
+.studio-inspector #guide-order-mode {
+ background: #252a30;
+ color: #f1f5f9;
+ border: 1px solid #718096;
+ width: 100%;
+ min-height: 34px;
+ color-scheme: dark;
+}

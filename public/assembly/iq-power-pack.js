@@ -26,3 +26,15 @@ export function seatedIQPowerPack(a,b){
  return new Vector3(...pose.position).distanceTo(new Vector3(...battery.position))<=.15&&
   orientation(pose).angleTo(orientation(battery))<=MathUtils.degToRad(.25);
 }
+
+export function seatedBatteryLinks(parts){
+ const brains=parts.filter(p=>p.groupId&&partSku(p)===IQ_POWER_PACK_BRAIN);
+ const links=[];
+ for(const battery of parts){
+  if(!battery.groupId||partSku(battery)!==IQ_POWER_PACK_BATTERY)continue;
+  const brain=brains.find(p=>seatedIQPowerPack(p,battery));
+  if(brain)links.push({part:battery.id,target:brain.id});
+ }
+ return links;
+}
+function partSku(part){return part.sku.replace(/^vexiq__/,'');}

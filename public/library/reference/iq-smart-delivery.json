@@ -1,0 +1,4863 @@
+{
+ "version": 1,
+ "platform": "vexiq",
+ "title": "Giao hàng thông minh",
+ "hideCables": true,
+ "parts": [
+  {
+   "id": "917baef0-e739-4e89-8324-4286b9583e3c",
+   "sku": "228-2500-1253",
+   "kind": "body",
+   "label": "Triple 2x Wide, 2x2 Corner Connector",
+   "position": [
+    -57.15,
+    19.131,
+    -31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    180
+   ],
+   "groupId": "g0"
+  },
+  {
+   "id": "aa30ae25-1552-4663-a1b4-1c0383a19866",
+   "sku": "228-2500-1253",
+   "kind": "body",
+   "label": "Triple 2x Wide, 2x2 Corner Connector",
+   "position": [
+    -57.15,
+    44.531,
+    -44.45
+   ],
+   "rotation": [
+    -180,
+    0,
+    180
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "785c9f8c-b977-4349-a481-236d2f33a100",
+    "sourceRef": "32",
+    "targetRef": "63",
+    "depth": 4.54999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a3e4bb28-ab7f-44b2-b3a3-fa6e4b530eaa",
+   "sku": "228-2500-1253",
+   "kind": "body",
+   "label": "Triple 2x Wide, 2x2 Corner Connector",
+   "position": [
+    -19.05,
+    44.531,
+    -31.75
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "785c9f8c-b977-4349-a481-236d2f33a100",
+    "sourceRef": "32",
+    "targetRef": "46",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dcc55ee0-c591-4fcd-b3b1-f6e58641ac08",
+   "sku": "228-2500-1253",
+   "kind": "body",
+   "label": "Triple 2x Wide, 2x2 Corner Connector",
+   "position": [
+    69.85,
+    44.531,
+    -31.75
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "785c9f8c-b977-4349-a481-236d2f33a100",
+    "sourceRef": "52",
+    "targetRef": "3",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3ff85248-3055-428d-9634-c50d165fbb87",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    38.181,
+    -50.8
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "aa30ae25-1552-4663-a1b4-1c0383a19866",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "cd489667-2245-49e8-b0e6-249bd656add3",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -69.85,
+    25.481,
+    -50.8
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "aa30ae25-1552-4663-a1b4-1c0383a19866",
+    "sourceRef": "1",
+    "targetRef": "12",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+   "sku": "228-2500-026",
+   "kind": "body",
+   "label": "2x12 Beam",
+   "position": [
+    0,
+    31.831,
+    -53.975
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "dcc55ee0-c591-4fcd-b3b1-f6e58641ac08",
+    "sourceRef": "68",
+    "targetRef": "60",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "703cda3f-ae1b-4c28-98c4-5b592dc2c0dc",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -69.85,
+    38.181,
+    -57.15
+   ],
+   "rotation": [
+    90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "6",
+    "targetRef": "4",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "623feaa2-a6f7-47f3-a79b-499090e0f2d2",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    25.481,
+    -57.15
+   ],
+   "rotation": [
+    90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "6",
+    "targetRef": "9",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "131f9086-1670-4287-bcf6-61ea615b38f2",
+   "sku": "228-2500-017",
+   "kind": "body",
+   "label": "2x2 Beam",
+   "position": [
+    -63.5,
+    31.831,
+    -60.325
+   ],
+   "rotation": [
+    90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "13515a9c-34ef-430f-9c73-cb0d2f000bff",
+    "sourceRef": "6",
+    "targetRef": "square-pin-walls-1",
+    "depth": 30.988000000000014,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f018ace2-3d70-445a-aa11-35dbce4006d3",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    38.181,
+    -57.15
+   ],
+   "rotation": [
+    90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "6",
+    "targetRef": "58",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "1452f7c2-f389-4d1e-9b1d-332b86c0625c",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    31.75,
+    25.481,
+    -57.15
+   ],
+   "rotation": [
+    90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "6",
+    "targetRef": "51",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a29a2595-5112-48bd-bd98-ec0a15c2607b",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    25.481,
+    -50.8
+   ],
+   "rotation": [
+    90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "1",
+    "targetRef": "55",
+    "depth": 4.54999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6818da15-36f4-4226-97a4-e9b32895b153",
+   "sku": "228-2560",
+   "kind": "motor",
+   "label": "Smart Motor",
+   "position": [
+    28.575,
+    31.831,
+    -50.671446
+   ],
+   "rotation": [
+    0,
+    0,
+    -180
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "25c2054e-edfe-426c-8028-2df925da5fca",
+    "sourceRef": "15",
+    "targetRef": "6",
+    "depth": 4.546446000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "60569548-81bf-40fb-aad0-76ceeea58e69",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    19.05,
+    38.181,
+    -50.8
+   ],
+   "rotation": [
+    90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "1",
+    "targetRef": "44",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "25c2054e-edfe-426c-8028-2df925da5fca",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    19.05,
+    25.481,
+    -50.8
+   ],
+   "rotation": [
+    90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "1",
+    "targetRef": "43",
+    "depth": 4.54999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "785c9f8c-b977-4349-a481-236d2f33a100",
+   "sku": "228-2500-026",
+   "kind": "body",
+   "label": "2x12 Beam",
+   "position": [
+    0,
+    47.706,
+    -38.1
+   ],
+   "rotation": [
+    0,
+    0,
+    180
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "917baef0-e739-4e89-8324-4286b9583e3c",
+    "sourceRef": "70",
+    "targetRef": "37",
+    "depth": 4.54999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "13515a9c-34ef-430f-9c73-cb0d2f000bff",
+   "sku": "228-2500-2225",
+   "kind": "shaft",
+   "label": "5x Pitch Capped Shaft",
+   "position": [
+    -63.5,
+    31.831,
+    -27.305
+   ],
+   "rotation": [
+    90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "aa30ae25-1552-4663-a1b4-1c0383a19866",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "5",
+    "depth": 43.68800000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "eccb4006-0406-444e-86e8-336efe83ce9e",
+   "sku": "228-2500-114",
+   "kind": "retainer",
+   "label": "0.25x Pitch Spacer",
+   "position": [
+    -63.5,
+    31.831,
+    -64.566268
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "13515a9c-34ef-430f-9c73-cb0d2f000bff",
+    "sourceRef": "1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 26.04823200000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "9af891b6-a0d7-4de3-b2cf-234bb2edc314",
+   "sku": "228-2536",
+   "kind": "wheel",
+   "label": "200mm Travel Omni-Directional Wheel",
+   "position": [
+    -63.5,
+    31.831,
+    -83.1
+   ],
+   "rotation": [
+    180,
+    0,
+    0.000001
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "13515a9c-34ef-430f-9c73-cb0d2f000bff",
+    "sourceRef": "39",
+    "targetRef": "square-pin-walls-1",
+    "depth": 13.64100000000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "898ff7fa-4a1f-4583-be90-b5a027cce982",
+   "sku": "228-2500-168",
+   "kind": "retainer",
+   "label": "Rubber Shaft Collar v1",
+   "position": [
+    -58.5855,
+    30.41102,
+    -80.470688
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "13515a9c-34ef-430f-9c73-cb0d2f000bff",
+    "sourceRef": "3",
+    "targetRef": "square-pin-walls-1",
+    "depth": 3.548232000000013,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b38a1357-37dc-4265-97a2-aa9cf50c424c",
+   "sku": "228-2500-214",
+   "kind": "gear",
+   "label": "36 Tooth Gear",
+   "position": [
+    38.1,
+    31.831,
+    -66.671446
+   ],
+   "rotation": [
+    90,
+    75.895526,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "b65bd792-962b-4bd0-b073-dec96c4b7cfd",
+    "sourceRef": "9",
+    "targetRef": "square-pin-walls-1",
+    "depth": 6.349999999999994,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bdf9b1cf-5db0-49c0-be14-5d9dcdc21327",
+   "sku": "228-2500-2223",
+   "kind": "shaft",
+   "label": "4x Pitch Capped Shaft",
+   "position": [
+    63.5,
+    31.831,
+    -58.039
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "51d1ee85-a4e3-4f49-abd1-ad1cb1daa188",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "29",
+    "depth": 49.022000000000006,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "51d1ee85-a4e3-4f49-abd1-ad1cb1daa188",
+   "sku": "228-2500-023",
+   "kind": "body",
+   "label": "2x8 Beam",
+   "position": [
+    50.8,
+    31.831,
+    -60.325
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "f018ace2-3d70-445a-aa11-35dbce4006d3",
+    "sourceRef": "20",
+    "targetRef": "1",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f8c058c3-5293-4133-a512-53139c375aa2",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    12.7,
+    31.831,
+    -57.15
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "6",
+    "targetRef": "42",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "10134bba-69f6-4ffa-a296-5ee9921794b6",
+   "sku": "228-2500-213",
+   "kind": "gear",
+   "label": "12 Tooth Gear",
+   "position": [
+    63.5,
+    31.831,
+    -66.671446
+   ],
+   "rotation": [
+    90,
+    -45,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "bdf9b1cf-5db0-49c0-be14-5d9dcdc21327",
+    "sourceRef": "2",
+    "targetRef": "square-pin-walls-1",
+    "depth": 38.103554,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b65bd792-962b-4bd0-b073-dec96c4b7cfd",
+   "sku": "228-2500-2234",
+   "kind": "shaft",
+   "label": "2x Pitch Motor Shaft",
+   "position": [
+    38.1,
+    31.831,
+    -47.621446
+   ],
+   "rotation": [
+    90,
+    -14.104474,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "53",
+    "depth": 23.618446,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "1a8ecf0a-fc4d-47e3-b432-2f5986a2e8b5",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    95.25,
+    25.481,
+    -69.85
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "51d1ee85-a4e3-4f49-abd1-ad1cb1daa188",
+    "sourceRef": "1",
+    "targetRef": "45",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "fd7aeb67-9963-4dfb-801d-272f9b072d13",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    6.35,
+    25.481,
+    -69.85
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "51d1ee85-a4e3-4f49-abd1-ad1cb1daa188",
+    "sourceRef": "1",
+    "targetRef": "3",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "63cf9a90-cb37-452f-8e3b-a02a26a95b4f",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    95.25,
+    38.181,
+    -69.85
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "51d1ee85-a4e3-4f49-abd1-ad1cb1daa188",
+    "sourceRef": "1",
+    "targetRef": "46",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a3fe0801-a346-430b-a0ad-318d8d1229a5",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    6.35,
+    38.181,
+    -69.85
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "51d1ee85-a4e3-4f49-abd1-ad1cb1daa188",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a32e8ac4-6120-4f1c-a039-5bfb8d957818",
+   "sku": "228-2500-023",
+   "kind": "body",
+   "label": "2x8 Beam",
+   "position": [
+    50.8,
+    31.831,
+    -73.025
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "b65bd792-962b-4bd0-b073-dec96c4b7cfd",
+    "sourceRef": "18",
+    "targetRef": "square-pin-walls-1",
+    "depth": 4.5684459999999945,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5930006b-066e-42c0-97c8-30fa512943b0",
+   "sku": "228-2500-114",
+   "kind": "retainer",
+   "label": "0.25x Pitch Spacer",
+   "position": [
+    63.5,
+    31.831,
+    -77.671446
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "bdf9b1cf-5db0-49c0-be14-5d9dcdc21327",
+    "sourceRef": "1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 30.97705400000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a135bf7e-bdb7-4de7-81b8-75fa7d738435",
+   "sku": "iq-200mm-travel-wheel",
+   "kind": "wheel",
+   "label": "200mm Travel Wheel (Tire + 44mm Hub)",
+   "position": [
+    63.5,
+    31.831,
+    -82.671446
+   ],
+   "rotation": [
+    90,
+    0,
+    180
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "bdf9b1cf-5db0-49c0-be14-5d9dcdc21327",
+    "sourceRef": "7",
+    "targetRef": "square-pin-walls-1",
+    "depth": 27.564554,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "041213b6-e6e8-436a-bad4-fd21411c16cf",
+   "sku": "228-2500-168",
+   "kind": "retainer",
+   "label": "Rubber Shaft Collar v1",
+   "position": [
+    68.4145,
+    33.25098,
+    -94.671446
+   ],
+   "rotation": [
+    -180,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "bdf9b1cf-5db0-49c0-be14-5d9dcdc21327",
+    "sourceRef": "1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 18.39763400000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c1b9ef21-8ca4-4f76-b4c9-16372d1cec15",
+   "sku": "228-2500-026",
+   "kind": "body",
+   "label": "2x12 Beam",
+   "position": [
+    0,
+    15.956,
+    -38.1
+   ],
+   "rotation": [
+    -180,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "917baef0-e739-4e89-8324-4286b9583e3c",
+    "sourceRef": "1",
+    "targetRef": "52",
+    "depth": 4.549999999999995,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a600e588-69c9-46e6-a4ac-322aa774f8b0",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    31.75,
+    38.181,
+    -50.8
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "0604be7a-08a9-4ee5-b365-b034d32a58fd",
+    "sourceRef": "1",
+    "targetRef": "50",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5b402d2b-6e75-4379-80af-1041d93e8b46",
+   "sku": "228-2500-1253",
+   "kind": "body",
+   "label": "Triple 2x Wide, 2x2 Corner Connector",
+   "position": [
+    -57.15,
+    44.531,
+    31.75
+   ],
+   "rotation": [
+    -180,
+    0,
+    180
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "3df31594-6b27-4028-877e-46a2722465fe",
+    "sourceRef": "52",
+    "targetRef": "4",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "48865ccd-ddd8-4673-9d02-7cf1b686c21c",
+   "sku": "228-2500-1253",
+   "kind": "body",
+   "label": "Triple 2x Wide, 2x2 Corner Connector",
+   "position": [
+    -57.15,
+    19.131,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    -180
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "3df31594-6b27-4028-877e-46a2722465fe",
+    "sourceRef": "37",
+    "targetRef": "3",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3549d9e0-25a3-4485-afa6-21a936f05411",
+   "sku": "228-2500-1253",
+   "kind": "body",
+   "label": "Triple 2x Wide, 2x2 Corner Connector",
+   "position": [
+    -19.05,
+    19.131,
+    31.75
+   ],
+   "rotation": [
+    -180,
+    90,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "3df31594-6b27-4028-877e-46a2722465fe",
+    "sourceRef": "17",
+    "targetRef": "28",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ef4cb4b2-e545-4164-8c10-5ef94ea199ce",
+   "sku": "228-2500-1253",
+   "kind": "body",
+   "label": "Triple 2x Wide, 2x2 Corner Connector",
+   "position": [
+    69.85,
+    19.131,
+    31.75
+   ],
+   "rotation": [
+    -180,
+    90,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "3df31594-6b27-4028-877e-46a2722465fe",
+    "sourceRef": "37",
+    "targetRef": "69",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f20ac9a9-b803-4f58-acff-03f350322e29",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    25.481,
+    50.8
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "48865ccd-ddd8-4673-9d02-7cf1b686c21c",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "1f590f7e-6d58-4651-a947-86a2e84fdba0",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -69.85,
+    38.181,
+    50.8
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "48865ccd-ddd8-4673-9d02-7cf1b686c21c",
+    "sourceRef": "1",
+    "targetRef": "12",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+   "sku": "228-2500-026",
+   "kind": "body",
+   "label": "2x12 Beam",
+   "position": [
+    0,
+    31.831,
+    53.975
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "ef4cb4b2-e545-4164-8c10-5ef94ea199ce",
+    "sourceRef": "67",
+    "targetRef": "59",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b03a5a03-c32d-43ab-aa56-c96e1ced0a6f",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -69.85,
+    25.481,
+    57.15
+   ],
+   "rotation": [
+    -90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "6",
+    "targetRef": "4",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "126d306d-b2ab-4829-bfb1-0ba152669a99",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    38.181,
+    57.15
+   ],
+   "rotation": [
+    -90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "6",
+    "targetRef": "9",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bb33b1b3-f88d-4a54-9e6c-9f274e6e9806",
+   "sku": "228-2500-017",
+   "kind": "body",
+   "label": "2x2 Beam",
+   "position": [
+    -63.5,
+    31.831,
+    60.325
+   ],
+   "rotation": [
+    -90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "d0b49c65-96c5-424e-8e10-d132d38b0d69",
+    "sourceRef": "6",
+    "targetRef": "square-pin-walls-1",
+    "depth": 30.988000000000014,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d46c2d19-f5e2-4233-9273-76cf809509b2",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    25.481,
+    57.15
+   ],
+   "rotation": [
+    -90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "6",
+    "targetRef": "58",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "28402655-eb05-411b-957c-6c8afd57ef2b",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    31.75,
+    38.181,
+    57.15
+   ],
+   "rotation": [
+    -90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "6",
+    "targetRef": "51",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2de77efc-ba7d-4962-9a23-afae3c00dbb4",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    38.181,
+    50.8
+   ],
+   "rotation": [
+    -90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "1",
+    "targetRef": "55",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "94bfc701-ea56-4692-a186-b6ca0129bb51",
+   "sku": "228-2560",
+   "kind": "motor",
+   "label": "Smart Motor",
+   "position": [
+    28.575,
+    31.831,
+    50.671446
+   ],
+   "rotation": [
+    -180,
+    0,
+    180
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "2d8f1fe0-1328-4827-8a30-8fb5516fa4f9",
+    "sourceRef": "13",
+    "targetRef": "6",
+    "depth": 4.546446000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2d8f1fe0-1328-4827-8a30-8fb5516fa4f9",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    19.05,
+    25.481,
+    50.8
+   ],
+   "rotation": [
+    -90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "1",
+    "targetRef": "44",
+    "depth": 4.54999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "0e51e123-f923-4dc0-9019-d0c2a8e1840a",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    19.05,
+    38.181,
+    50.8
+   ],
+   "rotation": [
+    -90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "1",
+    "targetRef": "43",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "77eaefa0-06c0-41a1-80a2-ba0bdc4461a8",
+   "sku": "228-2500-026",
+   "kind": "body",
+   "label": "2x12 Beam",
+   "position": [
+    0,
+    15.956,
+    38.1
+   ],
+   "rotation": [
+    -180,
+    0,
+    180
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "48865ccd-ddd8-4673-9d02-7cf1b686c21c",
+    "sourceRef": "63",
+    "targetRef": "32",
+    "depth": 4.54999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d0b49c65-96c5-424e-8e10-d132d38b0d69",
+   "sku": "228-2500-2225",
+   "kind": "shaft",
+   "label": "5x Pitch Capped Shaft",
+   "position": [
+    -63.5,
+    31.831,
+    27.305
+   ],
+   "rotation": [
+    -90,
+    -0.000001,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "48865ccd-ddd8-4673-9d02-7cf1b686c21c",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "5",
+    "depth": 43.68800000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "35b3bae5-20aa-4830-8e3f-210d6ebf3732",
+   "sku": "228-2500-114",
+   "kind": "retainer",
+   "label": "0.25x Pitch Spacer",
+   "position": [
+    -63.5,
+    31.831,
+    64.566268
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "d0b49c65-96c5-424e-8e10-d132d38b0d69",
+    "sourceRef": "1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 26.04823200000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ac7c9e9c-3330-4c73-b0a0-4d8b78b60ead",
+   "sku": "228-2536",
+   "kind": "wheel",
+   "label": "200mm Travel Omni-Directional Wheel",
+   "position": [
+    -63.5,
+    31.831,
+    83.1
+   ],
+   "rotation": [
+    0,
+    0,
+    0.000001
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "d0b49c65-96c5-424e-8e10-d132d38b0d69",
+    "sourceRef": "39",
+    "targetRef": "square-pin-walls-1",
+    "depth": 13.64100000000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bed2e63a-a2de-493a-89c6-988d0731c7d2",
+   "sku": "228-2500-168",
+   "kind": "retainer",
+   "label": "Rubber Shaft Collar v1",
+   "position": [
+    -58.5855,
+    33.25098,
+    80.470688
+   ],
+   "rotation": [
+    -180,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "d0b49c65-96c5-424e-8e10-d132d38b0d69",
+    "sourceRef": "3",
+    "targetRef": "square-pin-walls-1",
+    "depth": 3.548232000000013,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "06259b6f-da46-44a2-b1c9-a66e662c95ac",
+   "sku": "228-2500-214",
+   "kind": "gear",
+   "label": "36 Tooth Gear",
+   "position": [
+    38.1,
+    31.831,
+    66.671446
+   ],
+   "rotation": [
+    -90,
+    75.895526,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "7192753a-eecc-46eb-a372-4e480bd3fae5",
+    "sourceRef": "9",
+    "targetRef": "square-pin-walls-1",
+    "depth": 6.349999999999994,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6c409ac6-204d-4cda-a33a-099dbaf501cf",
+   "sku": "228-2500-2223",
+   "kind": "shaft",
+   "label": "4x Pitch Capped Shaft",
+   "position": [
+    63.5,
+    31.831,
+    58.039
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "43390373-c648-4111-bfc6-d00576a8d956",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "29",
+    "depth": 49.022000000000006,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "43390373-c648-4111-bfc6-d00576a8d956",
+   "sku": "228-2500-023",
+   "kind": "body",
+   "label": "2x8 Beam",
+   "position": [
+    50.8,
+    31.831,
+    60.325
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "28402655-eb05-411b-957c-6c8afd57ef2b",
+    "sourceRef": "13",
+    "targetRef": "1",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6310b9fd-c0eb-491b-8612-cbef54bcd8c9",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    12.7,
+    31.831,
+    57.15
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "6",
+    "targetRef": "42",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7c3e2a03-1bb5-4563-8781-eb7adcbaa7c5",
+   "sku": "228-2500-213",
+   "kind": "gear",
+   "label": "12 Tooth Gear",
+   "position": [
+    63.5,
+    31.831,
+    66.671446
+   ],
+   "rotation": [
+    -90,
+    -45,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "6c409ac6-204d-4cda-a33a-099dbaf501cf",
+    "sourceRef": "2",
+    "targetRef": "square-pin-walls-1",
+    "depth": 38.103554,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7192753a-eecc-46eb-a372-4e480bd3fae5",
+   "sku": "228-2500-2234",
+   "kind": "shaft",
+   "label": "2x Pitch Motor Shaft",
+   "position": [
+    38.1,
+    31.831,
+    47.621446
+   ],
+   "rotation": [
+    -90,
+    -14.104474,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "53",
+    "depth": 23.618446,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a30cc193-d002-4c35-b534-65466d5f33b8",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    95.25,
+    38.181,
+    69.85
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "43390373-c648-4111-bfc6-d00576a8d956",
+    "sourceRef": "1",
+    "targetRef": "45",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7aa27b16-cc47-44c2-949d-bb38e97fabc8",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    6.35,
+    38.181,
+    69.85
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "43390373-c648-4111-bfc6-d00576a8d956",
+    "sourceRef": "1",
+    "targetRef": "3",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "825aa0c3-1e33-4b81-a074-fc37199c603d",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    95.25,
+    25.481,
+    69.85
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "43390373-c648-4111-bfc6-d00576a8d956",
+    "sourceRef": "1",
+    "targetRef": "46",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8fbf9830-4c59-4048-b788-851dc586ba14",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    6.35,
+    25.481,
+    69.85
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "43390373-c648-4111-bfc6-d00576a8d956",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "376a53af-bd3b-40d9-8c83-3f02cf6bf4b1",
+   "sku": "228-2500-023",
+   "kind": "body",
+   "label": "2x8 Beam",
+   "position": [
+    50.8,
+    31.831,
+    73.025
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "7192753a-eecc-46eb-a372-4e480bd3fae5",
+    "sourceRef": "18",
+    "targetRef": "square-pin-walls-1",
+    "depth": 4.5684459999999945,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4d535c9a-a858-435a-9e72-62e0bc2e1ec7",
+   "sku": "228-2500-114",
+   "kind": "retainer",
+   "label": "0.25x Pitch Spacer",
+   "position": [
+    63.5,
+    31.831,
+    77.671446
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "6c409ac6-204d-4cda-a33a-099dbaf501cf",
+    "sourceRef": "1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 30.97705400000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2d8fd120-b801-47d2-8dd4-3fe8c463d4b3",
+   "sku": "iq-200mm-travel-wheel",
+   "kind": "wheel",
+   "label": "200mm Travel Wheel (Tire + 44mm Hub)",
+   "position": [
+    63.5,
+    31.831,
+    82.671446
+   ],
+   "rotation": [
+    -90,
+    0,
+    -180
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "6c409ac6-204d-4cda-a33a-099dbaf501cf",
+    "sourceRef": "7",
+    "targetRef": "square-pin-walls-1",
+    "depth": 27.564554,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8b4b1a75-c40d-4295-810c-23354110739a",
+   "sku": "228-2500-168",
+   "kind": "retainer",
+   "label": "Rubber Shaft Collar v1",
+   "position": [
+    68.4145,
+    30.41102,
+    94.671446
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "6c409ac6-204d-4cda-a33a-099dbaf501cf",
+    "sourceRef": "1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 18.39763400000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3df31594-6b27-4028-877e-46a2722465fe",
+   "sku": "228-2500-026",
+   "kind": "body",
+   "label": "2x12 Beam",
+   "position": [
+    0,
+    47.706,
+    38.1
+   ],
+   "rotation": [
+    180,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "86c6e5ef-421d-4cca-b39e-0c6f315f3865",
+    "sourceRef": "61",
+    "targetRef": "1",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a7b9f95f-bba3-468e-bef8-88675a5cb27e",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    31.75,
+    25.481,
+    50.8
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "b68d1d41-ed3d-4556-806d-6d0a3a4e67ad",
+    "sourceRef": "6",
+    "targetRef": "50",
+    "depth": 4.54999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "0b230a57-5f1a-4463-9d96-1bd5ef220c21",
+   "sku": "228-2500-023",
+   "kind": "body",
+   "label": "2x8 Beam",
+   "position": [
+    -50.8,
+    54.056,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "2db8439b-4a8f-4ba7-9b8f-24ddb9e65bde",
+    "sourceRef": "44",
+    "targetRef": "6",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2db8439b-4a8f-4ba7-9b8f-24ddb9e65bde",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -44.45,
+    50.881,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "785c9f8c-b977-4349-a481-236d2f33a100",
+    "sourceRef": "1",
+    "targetRef": "55",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "aeaac338-e1b2-48bd-9ac4-4e94255dc779",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    50.881,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "785c9f8c-b977-4349-a481-236d2f33a100",
+    "sourceRef": "1",
+    "targetRef": "61",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "92a147b2-3596-462a-9fe5-7cdf87b9b0aa",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -44.45,
+    50.881,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "0b230a57-5f1a-4463-9d96-1bd5ef220c21",
+    "sourceRef": "6",
+    "targetRef": "2",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "20a304e6-89af-4b04-a8d4-6dc790577ff8",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    50.881,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "0b230a57-5f1a-4463-9d96-1bd5ef220c21",
+    "sourceRef": "6",
+    "targetRef": "1",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "70ca3511-623f-4154-b67b-1c66460a81dd",
+   "sku": "228-2500-023",
+   "kind": "body",
+   "label": "2x8 Beam",
+   "position": [
+    50.8,
+    54.056,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "51e2f259-9b87-49c3-8afc-1d23b9c566b9",
+    "sourceRef": "44",
+    "targetRef": "6",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c1e19304-22f9-42d7-9674-3bfc4d16b609",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    50.881,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "785c9f8c-b977-4349-a481-236d2f33a100",
+    "sourceRef": "1",
+    "targetRef": "13",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "51e2f259-9b87-49c3-8afc-1d23b9c566b9",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    57.15,
+    50.881,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "785c9f8c-b977-4349-a481-236d2f33a100",
+    "sourceRef": "1",
+    "targetRef": "7",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "aa469cb1-d452-4169-bdb6-f359661d8a3d",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    50.881,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "70ca3511-623f-4154-b67b-1c66460a81dd",
+    "sourceRef": "6",
+    "targetRef": "1",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "86c6e5ef-421d-4cca-b39e-0c6f315f3865",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    57.15,
+    50.881,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "70ca3511-623f-4154-b67b-1c66460a81dd",
+    "sourceRef": "6",
+    "targetRef": "2",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a729b407-cf09-4215-a8aa-a4c118dd5f68",
+   "sku": "228-2500-044",
+   "kind": "body",
+   "label": "4x10 Plate",
+   "position": [
+    0,
+    82.631,
+    -34.925
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "d046fc32-1b7b-4c42-8baa-af49c671cbc4",
+    "sourceRef": "133",
+    "targetRef": "1",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f4e85b87-6979-49b1-a266-31cd9b65bfdf",
+   "sku": "228-2500-134",
+   "kind": "body",
+   "label": "2x Wide, 2x2 Corner Connector",
+   "position": [
+    -44.45,
+    57.231,
+    -31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    180
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "0b230a57-5f1a-4463-9d96-1bd5ef220c21",
+    "sourceRef": "40",
+    "targetRef": "39",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7e9041af-cc3c-4a8b-b3f2-a112f470e993",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -44.45,
+    63.581,
+    -31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "f4e85b87-6979-49b1-a266-31cd9b65bfdf",
+    "sourceRef": "6",
+    "targetRef": "3",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c9102787-d6bf-44cf-b0af-5c3dbdb3e09a",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -44.45,
+    76.281,
+    -31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "f4e85b87-6979-49b1-a266-31cd9b65bfdf",
+    "sourceRef": "6",
+    "targetRef": "1",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "941ca8f6-32ad-472c-bc11-a9e920b1b562",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    63.581,
+    -31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "f4e85b87-6979-49b1-a266-31cd9b65bfdf",
+    "sourceRef": "6",
+    "targetRef": "11",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7f9b6752-b5d7-4918-b9f1-73a37b502c21",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    76.281,
+    -31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "f4e85b87-6979-49b1-a266-31cd9b65bfdf",
+    "sourceRef": "6",
+    "targetRef": "9",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7ea068ff-f96a-41ef-9155-d53fd919395b",
+   "sku": "228-2500-134",
+   "kind": "body",
+   "label": "2x Wide, 2x2 Corner Connector",
+   "position": [
+    57.15,
+    57.231,
+    -31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    180
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "70ca3511-623f-4154-b67b-1c66460a81dd",
+    "sourceRef": "40",
+    "targetRef": "39",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f5c7cdfb-12b4-4601-98ed-080510bed0a5",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    63.581,
+    -31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "7ea068ff-f96a-41ef-9155-d53fd919395b",
+    "sourceRef": "6",
+    "targetRef": "11",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "35b8dcf4-f198-4126-8237-24fc54653bfa",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    76.281,
+    -31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "7ea068ff-f96a-41ef-9155-d53fd919395b",
+    "sourceRef": "6",
+    "targetRef": "9",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "02dedfb1-96f3-4bd6-a138-274471b7aab7",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    57.15,
+    63.581,
+    -31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "7ea068ff-f96a-41ef-9155-d53fd919395b",
+    "sourceRef": "6",
+    "targetRef": "3",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d046fc32-1b7b-4c42-8baa-af49c671cbc4",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    57.15,
+    76.281,
+    -31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "7ea068ff-f96a-41ef-9155-d53fd919395b",
+    "sourceRef": "6",
+    "targetRef": "1",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5c137002-9cde-4047-95d5-d3343f1da03a",
+   "sku": "228-2500-044",
+   "kind": "body",
+   "label": "4x10 Plate",
+   "position": [
+    0,
+    82.631,
+    34.925
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "4b911ea2-7a2d-4883-be15-34bbda15ec03",
+    "sourceRef": "115",
+    "targetRef": "6",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b84e1940-e686-483b-a785-e39397ec7bae",
+   "sku": "228-2500-134",
+   "kind": "body",
+   "label": "2x Wide, 2x2 Corner Connector",
+   "position": [
+    -57.15,
+    57.231,
+    31.75
+   ],
+   "rotation": [
+    180,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "0b230a57-5f1a-4463-9d96-1bd5ef220c21",
+    "sourceRef": "40",
+    "targetRef": "10",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d503777e-16b1-4fe9-b77c-31709c877eb4",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -44.45,
+    63.581,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "b84e1940-e686-483b-a785-e39397ec7bae",
+    "sourceRef": "1",
+    "targetRef": "11",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "375cbd14-e104-4bdf-9040-d05b9b73f315",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -44.45,
+    76.281,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "b84e1940-e686-483b-a785-e39397ec7bae",
+    "sourceRef": "1",
+    "targetRef": "9",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b6d71258-906e-411b-bbd6-41a6d96278ef",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    63.581,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "b84e1940-e686-483b-a785-e39397ec7bae",
+    "sourceRef": "1",
+    "targetRef": "3",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "afd5c497-1c48-4730-b77f-cd62555b0fc2",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -57.15,
+    76.281,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "b84e1940-e686-483b-a785-e39397ec7bae",
+    "sourceRef": "1",
+    "targetRef": "1",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "36179d99-3512-4656-a7fd-009cffaeeb67",
+   "sku": "228-2500-134",
+   "kind": "body",
+   "label": "2x Wide, 2x2 Corner Connector",
+   "position": [
+    44.45,
+    57.231,
+    31.75
+   ],
+   "rotation": [
+    180,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "70ca3511-623f-4154-b67b-1c66460a81dd",
+    "sourceRef": "24",
+    "targetRef": "9",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "730f8261-a0f9-421b-8e7a-203e4b06cff5",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    63.581,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "36179d99-3512-4656-a7fd-009cffaeeb67",
+    "sourceRef": "1",
+    "targetRef": "3",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4b911ea2-7a2d-4883-be15-34bbda15ec03",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    44.45,
+    76.281,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "36179d99-3512-4656-a7fd-009cffaeeb67",
+    "sourceRef": "1",
+    "targetRef": "1",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ab33727d-bf41-4783-9cb8-b82eb614f634",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    57.15,
+    63.581,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "36179d99-3512-4656-a7fd-009cffaeeb67",
+    "sourceRef": "1",
+    "targetRef": "11",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6fb0b0f1-6746-41b7-9bb8-41b7b17c2646",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    57.15,
+    76.281,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g3",
+   "mate": {
+    "target": "36179d99-3512-4656-a7fd-009cffaeeb67",
+    "sourceRef": "1",
+    "targetRef": "9",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "86fe326b-9b8d-4928-aa64-8464b6e3572f",
+   "sku": "228-2560",
+   "kind": "motor",
+   "label": "Smart Motor",
+   "position": [
+    22.225,
+    95.331,
+    31.625
+   ],
+   "rotation": [
+    180,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "2b539d4d-0689-4892-91f6-b92019bb031c",
+    "sourceRef": "3",
+    "targetRef": "1",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4bea5c4e-9235-43ce-91b4-76431a2ace24",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    6.35,
+    88.981,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "5c137002-9cde-4047-95d5-d3343f1da03a",
+    "sourceRef": "6",
+    "targetRef": "72",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2b539d4d-0689-4892-91f6-b92019bb031c",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    6.35,
+    101.681,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "5c137002-9cde-4047-95d5-d3343f1da03a",
+    "sourceRef": "6",
+    "targetRef": "71",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "71f8ee35-4da1-4959-8bf7-bcef84db87e7",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    19.05,
+    88.981,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "5c137002-9cde-4047-95d5-d3343f1da03a",
+    "sourceRef": "6",
+    "targetRef": "86",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7fb1f8d8-dd38-4a5e-8e31-f0c589bd0a94",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    19.05,
+    101.681,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "5c137002-9cde-4047-95d5-d3343f1da03a",
+    "sourceRef": "6",
+    "targetRef": "85",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bb8fa820-e9b2-4599-8dba-8117d6cd44ee",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    31.75,
+    88.981,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "5c137002-9cde-4047-95d5-d3343f1da03a",
+    "sourceRef": "6",
+    "targetRef": "100",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3e143f49-3791-4886-878c-50314ef77cf2",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    31.75,
+    101.681,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "5c137002-9cde-4047-95d5-d3343f1da03a",
+    "sourceRef": "6",
+    "targetRef": "99",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "0bc438d5-a0e0-4764-ab36-ddd014f7ac0e",
+   "sku": "228-2500-2236",
+   "kind": "shaft",
+   "label": "3x Pitch Motor Shaft",
+   "position": [
+    12.7,
+    95.331,
+    31.75
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "86fe326b-9b8d-4928-aa64-8464b6e3572f",
+    "sourceRef": "square-pin-walls-2",
+    "targetRef": "motor-output",
+    "depth": 2.2860000000000014,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b9769c70-ad10-4930-bd1d-327b7ea90f1f",
+   "sku": "228-2500-227",
+   "kind": "gear",
+   "label": "24 Tooth Gear",
+   "position": [
+    12.7,
+    95.331,
+    41.275
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "0bc438d5-a0e0-4764-ab36-ddd014f7ac0e",
+    "sourceRef": "1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 34.035999999999994,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "fd1d6bb5-aec9-4fa6-92fb-20545416d129",
+   "sku": "228-2500-168",
+   "kind": "retainer",
+   "label": "Rubber Shaft Collar v1",
+   "position": [
+    14.11998,
+    100.2455,
+    50.72558
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "0bc438d5-a0e0-4764-ab36-ddd014f7ac0e",
+    "sourceRef": "1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 27.418499999999995,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4afe4db2-abc3-4416-8608-7d38dc029858",
+   "sku": "228-2500-228",
+   "kind": "gear",
+   "label": "48 Tooth Gear",
+   "position": [
+    -25.4,
+    95.331,
+    -41.275
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "d7b362bf-bffd-4800-a66e-2000c7231592",
+    "sourceRef": "13",
+    "targetRef": "square-pin-walls-1",
+    "depth": 9.524999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d7b362bf-bffd-4800-a66e-2000c7231592",
+   "sku": "228-2500-117",
+   "kind": "shaft",
+   "label": "2x Pitch Shaft",
+   "position": [
+    -25.4,
+    95.331,
+    -41.275
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "a729b407-cf09-4215-a8aa-a4c118dd5f68",
+    "sourceRef": "square-pin-walls-2",
+    "targetRef": "37",
+    "depth": 7.747,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "129e4ed3-7f3e-45c4-a446-8598dadaa1f6",
+   "sku": "228-2500-228",
+   "kind": "gear",
+   "label": "48 Tooth Gear",
+   "position": [
+    -25.4,
+    95.331,
+    41.275
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "65cf0ab4-7931-41ee-b99d-747e32688348",
+    "sourceRef": "13",
+    "targetRef": "square-pin-walls-1",
+    "depth": 9.524999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "65cf0ab4-7931-41ee-b99d-747e32688348",
+   "sku": "228-2500-117",
+   "kind": "shaft",
+   "label": "2x Pitch Shaft",
+   "position": [
+    -25.4,
+    95.331,
+    41.275
+   ],
+   "rotation": [
+    90,
+    0,
+    0
+   ],
+   "groupId": "g4",
+   "mate": {
+    "target": "5c137002-9cde-4047-95d5-d3343f1da03a",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "40",
+    "depth": 7.746999999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "390b6bb1-bbd4-480c-8ef9-4547fc6c96c2",
+   "sku": "228-6480",
+   "kind": "electronic",
+   "label": "Robot Brain (2nd generation)",
+   "position": [
+    -49.947864,
+    180.999269,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    102
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "84274431-de13-48e6-9506-013e326c84f5",
+    "sourceRef": "29",
+    "targetRef": "6",
+    "depth": 4.5330999999999975,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "518b96ef-5f37-49cd-8312-d3e6620de43b",
+   "sku": "228-7045",
+   "kind": "electronic",
+   "label": "Robot Battery (2nd generation)",
+   "position": [
+    -49.241734,
+    225.774529,
+    0
+   ],
+   "rotation": [
+    -90,
+    78,
+    0
+   ],
+   "groupId": "g5"
+  },
+  {
+   "id": "d67e21c3-cebb-4573-ae15-7c007f2a3fa1",
+   "sku": "228-2500-007",
+   "kind": "body",
+   "label": "1x8 Beam",
+   "position": [
+    -43.883349,
+    182.288322,
+    -41.275
+   ],
+   "rotation": [
+    -90,
+    78,
+    -180
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "63c186a8-e0a1-45e0-b554-0deb3ec48a0c",
+    "sourceRef": "9",
+    "targetRef": "6",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b77ac55c-0e99-46dc-be94-49783b42dcd6",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -37.282153,
+    151.232135,
+    -38.1
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "d67e21c3-cebb-4573-ae15-7c007f2a3fa1",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "92b8eebf-6105-486f-b549-9f9b0252b42a",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -42.56311,
+    176.077084,
+    -38.1
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "d67e21c3-cebb-4573-ae15-7c007f2a3fa1",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "89ef4df1-1c3b-4333-be71-681567aeef25",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -47.844067,
+    200.922033,
+    -38.1
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "d67e21c3-cebb-4573-ae15-7c007f2a3fa1",
+    "sourceRef": "1",
+    "targetRef": "14",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "84274431-de13-48e6-9506-013e326c84f5",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -53.125024,
+    225.766983,
+    -38.1
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "d67e21c3-cebb-4573-ae15-7c007f2a3fa1",
+    "sourceRef": "1",
+    "targetRef": "18",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2fb35bb7-b02b-427e-afcc-902b8e01f54f",
+   "sku": "228-2500-009",
+   "kind": "body",
+   "label": "1x10 Beam",
+   "position": [
+    -34.641675,
+    138.809661,
+    -47.625
+   ],
+   "rotation": [
+    -90,
+    78,
+    -180
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "d7b362bf-bffd-4800-a66e-2000c7231592",
+    "sourceRef": "4",
+    "targetRef": "square-pin-walls-1",
+    "depth": 7.746999999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3d88f7cf-1f53-4ca3-bc76-27eb8abcb82b",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -28.040478,
+    107.753475,
+    -44.45
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "2fb35bb7-b02b-427e-afcc-902b8e01f54f",
+    "sourceRef": "1",
+    "targetRef": "6",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "63c186a8-e0a1-45e0-b554-0deb3ec48a0c",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -43.883349,
+    182.288322,
+    -44.45
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "2fb35bb7-b02b-427e-afcc-902b8e01f54f",
+    "sourceRef": "1",
+    "targetRef": "20",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dce51c9a-eecd-4c3a-bc9e-5394b400ed14",
+   "sku": "228-2500-007",
+   "kind": "body",
+   "label": "1x8 Beam",
+   "position": [
+    -43.883349,
+    182.288322,
+    41.275
+   ],
+   "rotation": [
+    -90,
+    78,
+    -180
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "8ceaa457-ad60-4edc-b19b-cfb2a0ef1bd7",
+    "sourceRef": "10",
+    "targetRef": "1",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a0062441-7518-418d-ae52-f7484b63a28e",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -37.282153,
+    151.232135,
+    38.1
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "dce51c9a-eecd-4c3a-bc9e-5394b400ed14",
+    "sourceRef": "6",
+    "targetRef": "3",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2f936d52-ef36-4b81-825b-42bcc9acb33b",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -42.56311,
+    176.077084,
+    38.1
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "dce51c9a-eecd-4c3a-bc9e-5394b400ed14",
+    "sourceRef": "6",
+    "targetRef": "7",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4472757b-0792-4471-a8f2-db24c4a2913b",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -47.844067,
+    200.922033,
+    38.1
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "dce51c9a-eecd-4c3a-bc9e-5394b400ed14",
+    "sourceRef": "6",
+    "targetRef": "13",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "51a772a2-2e1b-4082-ac62-e99b76c80f0f",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -53.125024,
+    225.766983,
+    38.1
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "dce51c9a-eecd-4c3a-bc9e-5394b400ed14",
+    "sourceRef": "6",
+    "targetRef": "17",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "aea17c94-c522-4340-8725-f5aa848a2834",
+   "sku": "228-2500-009",
+   "kind": "body",
+   "label": "1x10 Beam",
+   "position": [
+    -34.641675,
+    138.809661,
+    47.625
+   ],
+   "rotation": [
+    -90,
+    78,
+    -180
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "65cf0ab4-7931-41ee-b99d-747e32688348",
+    "sourceRef": "4",
+    "targetRef": "square-pin-walls-1",
+    "depth": 20.446999999999996,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "08b21e74-52dc-4e9f-aa4c-8f448b894cc5",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -28.040478,
+    107.753475,
+    44.45
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "aea17c94-c522-4340-8725-f5aa848a2834",
+    "sourceRef": "6",
+    "targetRef": "5",
+    "depth": 4.550000000000011,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8ceaa457-ad60-4edc-b19b-cfb2a0ef1bd7",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -43.883349,
+    182.288322,
+    44.45
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g5",
+   "mate": {
+    "target": "aea17c94-c522-4340-8725-f5aa848a2834",
+    "sourceRef": "6",
+    "targetRef": "19",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dcb8b33c-30ef-4ff6-a7b2-5b224ed242eb",
+   "sku": "228-2500-025",
+   "kind": "body",
+   "label": "2x10 Beam",
+   "position": [
+    8.717188,
+    209.698568,
+    -38.1
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g6",
+   "mate": {
+    "target": "d78f42ce-7876-4151-8da1-ccd1e78aa167",
+    "sourceRef": "1",
+    "targetRef": "22",
+    "depth": 4.550000234152244,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d78f42ce-7876-4151-8da1-ccd1e78aa167",
+   "sku": "228-2500-128",
+   "kind": "body",
+   "label": "2x Wide, 1x2 Corner Connector",
+   "position": [
+    -34.101353,
+    197.351275,
+    -44.45
+   ],
+   "rotation": [
+    180,
+    0,
+    168
+   ],
+   "groupId": "g6",
+   "mate": {
+    "target": "82cebbec-ba81-4d39-bee1-7e7668979511",
+    "sourceRef": "5",
+    "targetRef": "8",
+    "depth": 4.550000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "82cebbec-ba81-4d39-bee1-7e7668979511",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    -45.203589,
+    188.499559,
+    -44.45
+   ],
+   "rotation": [
+    -90,
+    -12,
+    0
+   ],
+   "groupId": "g6",
+   "mate": {
+    "target": "d67e21c3-cebb-4573-ae15-7c007f2a3fa1",
+    "sourceRef": "8",
+    "targetRef": "12",
+    "depth": 10.900000000000006,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "24d1ea53-15e5-41d4-80b1-a967a263d80f",
+   "sku": "228-2500-025",
+   "kind": "body",
+   "label": "2x10 Beam",
+   "position": [
+    8.717188,
+    209.698568,
+    38.1
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g6",
+   "mate": {
+    "target": "a4cdd043-ce1e-41e9-a55c-c6ef7f12c98e",
+    "sourceRef": "8",
+    "targetRef": "22",
+    "depth": 4.549999816905588,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a4cdd043-ce1e-41e9-a55c-c6ef7f12c98e",
+   "sku": "228-2500-128",
+   "kind": "body",
+   "label": "2x Wide, 1x2 Corner Connector",
+   "position": [
+    -46.523828,
+    194.710796,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g6",
+   "mate": {
+    "target": "6a5ba74e-9f2c-4c24-b7a8-c2e77b8189d1",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 4.549999999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6a5ba74e-9f2c-4c24-b7a8-c2e77b8189d1",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    -45.203589,
+    188.499559,
+    44.45
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g6",
+   "mate": {
+    "target": "dce51c9a-eecd-4c3a-bc9e-5394b400ed14",
+    "sourceRef": "8",
+    "targetRef": "11",
+    "depth": 10.899999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "92707a96-dec3-4316-ab9c-ba5c7bec7cd6",
+   "sku": "228-2500-025",
+   "kind": "body",
+   "label": "2x10 Beam",
+   "position": [
+    65.008282,
+    189.204296,
+    0
+   ],
+   "rotation": [
+    -90,
+    78,
+    90
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "c998f030-83af-4991-a0df-871f2570865b",
+    "sourceRef": "50",
+    "targetRef": "square-pin-walls-1",
+    "depth": 48.132999384519444,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8b52e851-ac0b-448d-970b-9bd16fe461e6",
+   "sku": "228-2560",
+   "kind": "motor",
+   "label": "Smart Motor",
+   "position": [
+    75.011247,
+    187.956767,
+    12.7
+   ],
+   "rotation": [
+    90,
+    12,
+    0
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "cdf33af1-419a-4a59-9d9d-1899d263a1b2",
+    "sourceRef": "motor-output",
+    "targetRef": "square-pin-walls-2",
+    "depth": 2.2859995744492396,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "945772e3-a7b7-46bc-9539-0fb49a83121e",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    59.457165,
+    184.778438,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "92707a96-dec3-4316-ab9c-ba5c7bec7cd6",
+    "sourceRef": "6",
+    "targetRef": "25",
+    "depth": 4.5499997375086965,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "fad8c007-d8de-477f-ac6a-9da76ff070aa",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    59.457165,
+    184.778438,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "92707a96-dec3-4316-ab9c-ba5c7bec7cd6",
+    "sourceRef": "6",
+    "targetRef": "19",
+    "depth": 4.549999737508696,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "694a9d58-01b1-40eb-a19a-da6246bd10ac",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    71.879639,
+    187.418916,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "92707a96-dec3-4316-ab9c-ba5c7bec7cd6",
+    "sourceRef": "6",
+    "targetRef": "26",
+    "depth": 4.549999384519445,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "aa5af7bb-eafe-4c4c-b2d9-14079da57a86",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    71.879639,
+    187.418916,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "92707a96-dec3-4316-ab9c-ba5c7bec7cd6",
+    "sourceRef": "6",
+    "targetRef": "20",
+    "depth": 4.549999384519442,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "cdf33af1-419a-4a59-9d9d-1899d263a1b2",
+   "sku": "228-2500-2236",
+   "kind": "shaft",
+   "label": "3x Pitch Motor Shaft",
+   "position": [
+    65.668402,
+    186.098677,
+    12.7
+   ],
+   "rotation": [
+    180,
+    0,
+    -12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "22ade2f2-7005-4b45-b922-5bf45198e3e8",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "53",
+    "depth": 14.097000232462754,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "71843c2c-6146-44f6-9539-bdaf0cd2c93a",
+   "sku": "228-2500-2223",
+   "kind": "shaft",
+   "label": "4x Pitch Capped Shaft",
+   "position": [
+    65.668402,
+    186.098677,
+    -12.7
+   ],
+   "rotation": [
+    180,
+    0,
+    -12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "22ade2f2-7005-4b45-b922-5bf45198e3e8",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "81",
+    "depth": 22.73300023246277,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bcce9c6b-403f-435d-864b-50907f0323da",
+   "sku": "228-2500-227",
+   "kind": "gear",
+   "label": "24 Tooth Gear",
+   "position": [
+    62.367804,
+    201.62677,
+    -12.7
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "71843c2c-6146-44f6-9539-bdaf0cd2c93a",
+    "sourceRef": "3",
+    "targetRef": "square-pin-walls-1",
+    "depth": 30.8610001771889,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "20e59903-40b0-4596-b978-16e69b6f75af",
+   "sku": "228-2500-227",
+   "kind": "gear",
+   "label": "24 Tooth Gear",
+   "position": [
+    62.367804,
+    201.62677,
+    12.7
+   ],
+   "rotation": [
+    -1.567914,
+    7.335195,
+    12.100508
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "cdf33af1-419a-4a59-9d9d-1899d263a1b2",
+    "sourceRef": "1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 27.68600017718888,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "22ade2f2-7005-4b45-b922-5bf45198e3e8",
+   "sku": "228-2500-044",
+   "kind": "body",
+   "label": "4x10 Plate",
+   "position": [
+    47.304851,
+    211.408766,
+    0
+   ],
+   "rotation": [
+    -90,
+    78,
+    90
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "7f63f17b-8920-4a21-b62a-f3664aaea8f9",
+    "sourceRef": "104",
+    "targetRef": "1",
+    "depth": 4.549999384519471,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d7094751-9356-4e65-9e11-1e2b2ea380d1",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    28.011019,
+    210.553667,
+    -31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "dcb8b33c-30ef-4ff6-a7b2-5b224ed242eb",
+    "sourceRef": "6",
+    "targetRef": "38",
+    "depth": 4.55000000967779,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7f63f17b-8920-4a21-b62a-f3664aaea8f9",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    40.433494,
+    213.194146,
+    -31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "dcb8b33c-30ef-4ff6-a7b2-5b224ed242eb",
+    "sourceRef": "6",
+    "targetRef": "44",
+    "depth": 4.550000426924445,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f352e7b2-5af8-4551-b907-68a3d1feaef4",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    52.855968,
+    215.834624,
+    -31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "dcb8b33c-30ef-4ff6-a7b2-5b224ed242eb",
+    "sourceRef": "6",
+    "targetRef": "50",
+    "depth": 4.5500000739351645,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "23ef6d4a-c1e0-4805-bff5-710e6160a7e4",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    28.011019,
+    210.553667,
+    31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "24d1ea53-15e5-41d4-80b1-a967a263d80f",
+    "sourceRef": "6",
+    "targetRef": "37",
+    "depth": 4.55000000967779,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "514fd777-4be2-4a94-8cec-8862ea0b5e24",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    40.433494,
+    213.194146,
+    31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "24d1ea53-15e5-41d4-80b1-a967a263d80f",
+    "sourceRef": "6",
+    "targetRef": "43",
+    "depth": 4.550000426924445,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "18da7e2a-62af-4552-8813-06ab40630cbe",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    52.855968,
+    215.834624,
+    31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g7",
+   "mate": {
+    "target": "24d1ea53-15e5-41d4-80b1-a967a263d80f",
+    "sourceRef": "6",
+    "targetRef": "49",
+    "depth": 4.5500000739351645,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c998f030-83af-4991-a0df-871f2570865b",
+   "sku": "228-2500-2223",
+   "kind": "shaft",
+   "label": "4x Pitch Capped Shaft",
+   "position": [
+    71.879639,
+    187.418916,
+    -44.45
+   ],
+   "rotation": [
+    180,
+    0,
+    -12
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "dcb8b33c-30ef-4ff6-a7b2-5b224ed242eb",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "55",
+    "depth": 16.38299986741199,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "23423d57-e89a-4c12-b538-a0fd5d7fcde0",
+   "sku": "228-2500-214",
+   "kind": "gear",
+   "label": "36 Tooth Gear",
+   "position": [
+    68.579041,
+    202.947009,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "c998f030-83af-4991-a0df-871f2570865b",
+    "sourceRef": "square-hole-1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 35.43300017718889,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4ff8bca2-0de0-4f75-ba1a-05d312591198",
+   "sku": "228-2500-021",
+   "kind": "body",
+   "label": "2x6 Beam",
+   "position": [
+    69.89928,
+    196.735772,
+    -69.85
+   ],
+   "rotation": [
+    -90,
+    78,
+    90
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "c998f030-83af-4991-a0df-871f2570865b",
+    "sourceRef": "5",
+    "targetRef": "square-pin-walls-1",
+    "depth": 41.78299986910149,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3071a637-1d1d-4140-8d4d-525eba29ad10",
+   "sku": "228-2500-021",
+   "kind": "body",
+   "label": "2x6 Beam",
+   "position": [
+    67.258802,
+    209.158247,
+    -69.85
+   ],
+   "rotation": [
+    -90,
+    78,
+    90
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "c998f030-83af-4991-a0df-871f2570865b",
+    "sourceRef": "5",
+    "targetRef": "square-pin-walls-1",
+    "depth": 29.08299950712872,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "83b235cb-40d5-44ea-bd22-9f49c140d98c",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    61.707684,
+    204.732389,
+    -50.8
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "23423d57-e89a-4c12-b538-a0fd5d7fcde0",
+    "sourceRef": "8",
+    "targetRef": "3",
+    "depth": 10.90000061548059,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c0fa9de9-0784-4a0c-9202-8c1dfe5b77a5",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    74.130159,
+    207.372867,
+    -50.8
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "23423d57-e89a-4c12-b538-a0fd5d7fcde0",
+    "sourceRef": "8",
+    "targetRef": "15",
+    "depth": 10.900000054579642,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a84a2c83-7254-4bb8-b189-e3bf408ba971",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    61.707684,
+    204.732389,
+    -101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "4ff8bca2-0de0-4f75-ba1a-05d312591198",
+    "sourceRef": "1",
+    "targetRef": "33",
+    "depth": 4.5499996926068205,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6794dde0-9709-4fa7-b5ba-bbea987322f4",
+   "sku": "228-2500-011",
+   "kind": "body",
+   "label": "1x12 Beam",
+   "position": [
+    143.113888,
+    218.78988,
+    -101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "044abfe0-aeab-4898-8172-686dce19919b",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 10.899999861807443,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "044abfe0-aeab-4898-8172-686dce19919b",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    74.130159,
+    207.372867,
+    -101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "4ff8bca2-0de0-4f75-ba1a-05d312591198",
+    "sourceRef": "1",
+    "targetRef": "34",
+    "depth": 4.550000253507794,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e8c13852-d6cb-4d78-9605-4dea65a546a8",
+   "sku": "228-2500-147",
+   "kind": "body",
+   "label": "3x3 30 Degree Angle Beam",
+   "position": [
+    210.117259,
+    239.523749,
+    -101.6
+   ],
+   "rotation": [
+    180,
+    0,
+    168
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "10b15714-33fe-4da0-855b-79e37f0c0ff8",
+    "sourceRef": "7",
+    "targetRef": "6",
+    "depth": 4.550000121914998,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "085454b7-8a18-44cb-b246-cd161f3d388b",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    185.932429,
+    231.137173,
+    -101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "6794dde0-9709-4fa7-b5ba-bbea987322f4",
+    "sourceRef": "1",
+    "targetRef": "22",
+    "depth": 4.55000023415227,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "10b15714-33fe-4da0-855b-79e37f0c0ff8",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    198.354904,
+    233.777652,
+    -101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "6794dde0-9709-4fa7-b5ba-bbea987322f4",
+    "sourceRef": "1",
+    "targetRef": "24",
+    "depth": 4.5499998169056175,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3ef652e9-d280-4a23-845c-8b809ec93116",
+   "sku": "228-2500-134",
+   "kind": "body",
+   "label": "2x Wide, 2x2 Corner Connector",
+   "position": [
+    230.973496,
+    247.202811,
+    -88.9
+   ],
+   "rotation": [
+    6.844912,
+    -29.279723,
+    -166.209964
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "e8c13852-d6cb-4d78-9605-4dea65a546a8",
+    "sourceRef": "40",
+    "targetRef": "4",
+    "depth": 4.54999939885073,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3f88f353-665e-4c0a-b8e9-354a6245b7f5",
+   "sku": "228-2500-040",
+   "kind": "body",
+   "label": "4x4 Plate",
+   "position": [
+    218.295501,
+    257.491745,
+    -83.826108
+   ],
+   "rotation": [
+    90,
+    12,
+    30
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "08ec465d-0d98-4604-b67a-36384ef5eda9",
+    "sourceRef": "31",
+    "targetRef": "6",
+    "depth": 4.550000127871611,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "08ec465d-0d98-4604-b67a-36384ef5eda9",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    226.547638,
+    252.753928,
+    -83.400739
+   ],
+   "rotation": [
+    90,
+    12,
+    30
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "3ef652e9-d280-4a23-845c-8b809ec93116",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.550000108893453,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "845cbe94-9bda-4b56-9376-5ec6746638fb",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    213.148981,
+    262.889681,
+    -89.750739
+   ],
+   "rotation": [
+    90,
+    12,
+    30
+   ],
+   "groupId": "g8",
+   "mate": {
+    "target": "3ef652e9-d280-4a23-845c-8b809ec93116",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 4.550000122033657,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bc9420ab-d51b-47be-9146-4bb1afba3e55",
+   "sku": "228-2500-2223",
+   "kind": "shaft",
+   "label": "4x Pitch Capped Shaft",
+   "position": [
+    71.879639,
+    187.418916,
+    44.45
+   ],
+   "rotation": [
+    180,
+    0,
+    -12
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "24d1ea53-15e5-41d4-80b1-a967a263d80f",
+    "sourceRef": "square-pin-walls-1",
+    "targetRef": "56",
+    "depth": 16.38299986741199,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2eb4e166-eef2-4bed-a337-2227bb48654f",
+   "sku": "228-2500-214",
+   "kind": "gear",
+   "label": "36 Tooth Gear",
+   "position": [
+    68.579041,
+    202.947009,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "bc9420ab-d51b-47be-9146-4bb1afba3e55",
+    "sourceRef": "square-hole-1",
+    "targetRef": "square-pin-walls-1",
+    "depth": 35.43300017718889,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "754d6267-172a-44c5-b2b5-6124fec10dcd",
+   "sku": "228-2500-021",
+   "kind": "body",
+   "label": "2x6 Beam",
+   "position": [
+    69.89928,
+    196.735772,
+    69.85
+   ],
+   "rotation": [
+    -90,
+    78,
+    90
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "bc9420ab-d51b-47be-9146-4bb1afba3e55",
+    "sourceRef": "29",
+    "targetRef": "square-pin-walls-1",
+    "depth": 41.78299986910149,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "9e091711-df46-4601-8f74-39ea4ad81ef7",
+   "sku": "228-2500-021",
+   "kind": "body",
+   "label": "2x6 Beam",
+   "position": [
+    67.258802,
+    209.158247,
+    69.85
+   ],
+   "rotation": [
+    -90,
+    78,
+    90
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "bc9420ab-d51b-47be-9146-4bb1afba3e55",
+    "sourceRef": "29",
+    "targetRef": "square-pin-walls-1",
+    "depth": 29.082999507128722,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "fb9a683a-0a12-4297-962d-df5258da3795",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    61.707684,
+    204.732389,
+    50.8
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "2eb4e166-eef2-4bed-a337-2227bb48654f",
+    "sourceRef": "8",
+    "targetRef": "4",
+    "depth": 10.90000061548059,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a6148d9d-d8c4-4900-a16d-b06577b1524e",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    74.130159,
+    207.372867,
+    50.8
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "2eb4e166-eef2-4bed-a337-2227bb48654f",
+    "sourceRef": "8",
+    "targetRef": "16",
+    "depth": 10.900000054579642,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "aa13d49c-144d-4550-9d3d-40ad6f45ccde",
+   "sku": "228-2500-064",
+   "kind": "body",
+   "label": "0.5x Pitch Standoff",
+   "position": [
+    61.707684,
+    204.732389,
+    101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "754d6267-172a-44c5-b2b5-6124fec10dcd",
+    "sourceRef": "1",
+    "targetRef": "3",
+    "depth": 4.549999692606823,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8be746c1-ce50-4b69-b098-ad9d3b006abc",
+   "sku": "228-2500-011",
+   "kind": "body",
+   "label": "1x12 Beam",
+   "position": [
+    143.113888,
+    218.78988,
+    101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "f2edf2ae-e09a-4990-87bf-435a804a517f",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 10.899999861807443,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f2edf2ae-e09a-4990-87bf-435a804a517f",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    74.130159,
+    207.372867,
+    101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "754d6267-172a-44c5-b2b5-6124fec10dcd",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.550000253507797,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "da9b866e-7a95-4d83-a293-a93351e09129",
+   "sku": "228-2500-147",
+   "kind": "body",
+   "label": "3x3 30 Degree Angle Beam",
+   "position": [
+    210.117259,
+    239.523749,
+    101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    -168
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "aab16e07-dda2-4be2-98d5-9ae23630c43d",
+    "sourceRef": "8",
+    "targetRef": "6",
+    "depth": 4.550000121914998,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "fbff77cf-d95f-4d67-8b2c-76e131e9a8b0",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    185.932429,
+    231.137173,
+    101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "8be746c1-ce50-4b69-b098-ad9d3b006abc",
+    "sourceRef": "1",
+    "targetRef": "22",
+    "depth": 4.55000023415227,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "aab16e07-dda2-4be2-98d5-9ae23630c43d",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    198.354904,
+    233.777652,
+    101.6
+   ],
+   "rotation": [
+    0,
+    0,
+    12
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "8be746c1-ce50-4b69-b098-ad9d3b006abc",
+    "sourceRef": "1",
+    "targetRef": "24",
+    "depth": 4.5499998169056175,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d34394f1-1b26-437f-8b17-ae57adfd4d12",
+   "sku": "228-2500-134",
+   "kind": "body",
+   "label": "2x Wide, 2x2 Corner Connector",
+   "position": [
+    220.215318,
+    244.916089,
+    95.25
+   ],
+   "rotation": [
+    173.155088,
+    -29.279723,
+    -13.790036
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "da9b866e-7a95-4d83-a293-a93351e09129",
+    "sourceRef": "24",
+    "targetRef": "3",
+    "depth": 4.5500000873265645,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2b144908-7019-4930-a5ba-3459a9ffb31e",
+   "sku": "228-2500-040",
+   "kind": "body",
+   "label": "4x4 Plate",
+   "position": [
+    218.295501,
+    257.491745,
+    83.826108
+   ],
+   "rotation": [
+    -90,
+    -12,
+    30
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "b1558c42-d78e-420c-a676-4c503f189152",
+    "sourceRef": "16",
+    "targetRef": "6",
+    "depth": 4.549999828093274,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b1558c42-d78e-420c-a676-4c503f189152",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    215.78946,
+    250.467207,
+    89.750739
+   ],
+   "rotation": [
+    -90,
+    -12,
+    30
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "d34394f1-1b26-437f-8b17-ae57adfd4d12",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.550000212849299,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ec9f5849-d193-4e0a-a44c-fb13263a672d",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    223.90716,
+    265.176403,
+    83.400739
+   ],
+   "rotation": [
+    -90,
+    -12,
+    30
+   ],
+   "groupId": "g9",
+   "mate": {
+    "target": "d34394f1-1b26-437f-8b17-ae57adfd4d12",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 4.550000040300908,
+    "twist": 0,
+    "flip": false
+   }
+  }
+ ],
+ "groups": [
+  {
+   "id": "g0",
+   "name": "Đế trái"
+  },
+  {
+   "id": "g1",
+   "name": "Đế phải"
+  },
+  {
+   "id": "g2",
+   "name": "Giằng khung"
+  },
+  {
+   "id": "g3",
+   "name": "Giá nâng"
+  },
+  {
+   "id": "g4",
+   "name": "Động cơ nâng"
+  },
+  {
+   "id": "g5",
+   "name": "Cụm Brain"
+  },
+  {
+   "id": "g6",
+   "name": "Cầu tay kẹp"
+  },
+  {
+   "id": "g7",
+   "name": "Bộ truyền kẹp"
+  },
+  {
+   "id": "g8",
+   "name": "Tay trái"
+  },
+  {
+   "id": "g9",
+   "name": "Tay phải"
+  }
+ ],
+ "steps": [],
+ "guidePreferences": {
+  "mode": "groups"
+ }
+}

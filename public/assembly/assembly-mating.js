@@ -1,3 +1,4 @@
+import {seatedBatteryLinks} from './iq-power-pack.js';
 import {chainDriveContacts} from './chain-route.js';
 import * as THREE from 'three';
 import {attachmentReferences,referenceRows,matingPose,insideSnapReleaseZone} from './mating.js';
@@ -18,7 +19,7 @@ export function worldRows(parts,references){
 function edgeKey(edge){return [edge.part,edge.sourceRef,edge.target,edge.targetRef].join('|');}
 // Capture at gesture start: topology stays unchanged while a component moves rigidly.
 export function assemblyMatingContext(parts,references){
- const stamp=JSON.stringify(parts.map(p=>[p.id,p.sku,p.position,p.rotation,p.mate])),previous=cache.get(parts);if(previous?.stamp===stamp&&previous.references===references)return previous;
+ const stamp=JSON.stringify(parts.map(p=>[p.id,p.sku,p.position,p.rotation,p.mate,p.groupId])),previous=cache.get(parts);if(previous?.stamp===stamp&&previous.references===references)return previous;
  const byId=new Map(parts.map(p=>[p.id,p])),edges=[],keys=new Set(),links=new Map(parts.map(p=>[p.id,[]]));
  const add=edge=>{const key=edgeKey(edge);if(keys.has(key)||keys.has(edgeKey({part:edge.target,target:edge.part,sourceRef:edge.targetRef,targetRef:edge.sourceRef})))return;keys.add(key);edges.push(edge);links.get(edge.part)?.push(edge);links.get(edge.target)?.push(edge);};
  for(const p of parts){const m=p.mate,target=byId.get(m?.target),a=references[p.sku]?.find(r=>r.id===m?.sourceRef),b=references[target?.sku]?.find(r=>r.id===m?.targetRef);if(m&&target&&jointMetrics(p,target,a,b).valid)add({part:p.id,target:target.id,sourceRef:a.id,targetRef:b.id,depth:m.depth,saved:clone(m)});}
@@ -26,6 +27,11 @@ export function assemblyMatingContext(parts,references){
  // Preserve every acyclic authored edge before using geometric contacts to bridge
  // metadata fragments. A breadth-first walk of all contacts can discard good mates.
  const parent=new Map(parts.map(p=>[p.id,p.id])),treeLinks=new Map(parts.map(p=>[p.id,[]]));const find=id=>{let next=id;while(parent.get(next)!==next)next=parent.get(next);return next;};for(const edge of edges){const a=find(edge.part),b=find(edge.target);if(a===b)continue;parent.set(a,b);treeLinks.get(edge.part).push(edge);treeLinks.get(edge.target).push(edge);}
+ // Battery bay retention joins the moving component without inventing a pin mate.
+ for(const link of seatedBatteryLinks(parts)){
+  links.get(link.part).push(link);
+  links.get(link.target).push(link);
+ }
  const result={stamp,references,byId,links,treeLinks,edges,contacts};cache.set(parts,result);return result;
 }
 export function movingAssemblyIds(parts,references,id,selection=[],context=assemblyMatingContext(parts,references)){

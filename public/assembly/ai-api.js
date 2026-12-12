@@ -58,6 +58,62 @@ export function installAssemblyAPI(app){
   checkFit:()=>app.fitReport(),
   // Read the CAD-checked sequence (as exported), not the metadata-only draft.
   getGuide:async()=>{app.guide();if(app.guide().ready)await app.auditGuide?.();return clone(app.guide());},
+  setGuideSteps:({mode,steps})=>change(()=>{
+   const prefs=clone(app.project().guidePreferences||{});
+   if(mode)prefs.mode=mode;
+   if(Array.isArray(steps)){
+    const order=[],edits={};
+    for(const step of steps){
+     idsChecked(step.partIds);
+     const key=[...step.partIds].sort().join('|');
+     order.push(key);
+     const edit={};
+     if(step.title)edit.title=String(step.title).trim().slice(0,120);
+     if(step.view)edit.view=step.view;
+     if(step.note)edit.note=String(step.note).trim().slice(0,400);
+     if(Object.keys(edit).length)edits[key]=edit;
+    }
+    prefs.order=order;prefs.edits=edits;
+   }
+   return clone(app.setGuidePreferences(prefs));
+  }),
+  renderStepPreview:async({stepIndex,view})=>{if(app.busy())fail('BUSY','Editor is busy');return app.renderStepPreview({stepIndex,view});},
+  runBatch:({commands})=>change(async()=>{
+   const results=[];
+   const resolve=val=>typeof val==='string'&&/^\$\d+$/.test(val)?(results[Number(val.slice(1))]?.id||results[Number(val.slice(1))]?.groupId||val):Array.isArray(val)?val.map(resolve):val&&typeof val==='object'?Object.fromEntries(Object.entries(val).map(([k,v])=>[k,resolve(v)])):val;
+   for(let i=0;i<commands.length;i++){
+    const cmd=commands[i].command,rawArgs=resolve(commands[i].args||{});
+    const check=validateAssemblyCommand(cmd,rawArgs);
+    if(!check.ok)fail(check.errorCode,`Batch[${i}] ${cmd}: ${check.error}`);
+    if(cmd==='addPart'){
+     const entry=app.catalog().find(p=>p.id===rawArgs.sku);if(!entry)fail('UNKNOWN_SKU','Unknown SKU: '+rawArgs.sku);
+     const item={id:crypto.randomUUID(),sku:entry.id,label:entry.name,kind:entry.kind,position:rawArgs.position?vector(rawArgs.position):await app.staging(entry.id),rotation:rawArgs.rotation?vector(rawArgs.rotation):[0,0,0]};
+     const additions=app.withElectronics(item);app.assertAdditions?.(additions);
+     if(app.project().parts.length+additions.length>250)throw Error('Maximum 250 parts');
+     app.project().parts.push(...additions);results.push({id:item.id,addedIds:additions.map(p=>p.id)});
+    }else if(cmd==='attach'){
+     const source=writable(part(rawArgs.id)),target=part(rawArgs.targetId);
+     if(source.id===target.id)fail('CYCLE_REJECTED','Cannot attach to itself');
+     const a=ref(source,rawArgs.sourceRef),b=ref(target,rawArgs.targetRef);
+     if(!compatibleReferences(a,b,source.sku,target.sku))fail('INCOMPATIBLE_CONNECTORS','Incompatible connectors');
+     if(cycle(source,target))fail('CYCLE_REJECTED','Attachment would create a cycle');
+     const depth=rawArgs.depth??recommendedInsertionDepth(a,b,source.sku,target.sku),twist=rawArgs.twist??0;
+     if(!Number.isFinite(depth)||depth<0||depth>insertionLimit(a,b)||!Number.isFinite(twist))throw Error('Invalid insertion depth or angle');
+     releaseChildren(source.id);Object.assign(source,matingPose(source,a,target,b,{depth,twist,references:app.references}));
+     source.mate={target:target.id,sourceRef:a.id,targetRef:b.id,depth,twist,flip:false};delete source.snapBlocked;
+     results.push({id:source.id,mate:clone(source.mate)});
+    }else if(cmd==='setTransform'){
+     const p=writable(part(rawArgs.id));if(rawArgs.position)p.position=vector(rawArgs.position);if(rawArgs.rotation)p.rotation=vector(rawArgs.rotation);
+     releaseChildren(p.id);delete p.mate;results.push({id:p.id});
+    }else if(cmd==='group'){
+     idsChecked(rawArgs.ids);if(rawArgs.ids.length<2)throw Error('Select at least two parts');
+     rawArgs.ids.forEach(id=>writable(part(id)));const gid=crypto.randomUUID();
+     groupSelection(app.project(),rawArgs.ids,{id:gid,name:String(rawArgs.name||'AI group').slice(0,120),visible:true,locked:false});app.clean();
+     results.push({groupId:gid});
+    }else throw Error(`Batch does not support command: ${cmd}`);
+   }
+   return {count:results.length,results};
+  }),
   getConnections:()=>clone(app.review().connections),
   reviewMechanics:()=>clone(app.review().mechanics),
   getInventory:()=>kitInventory(app.project().parts,app.catalog(),app.project().kit||null),

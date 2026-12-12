@@ -5,10 +5,10 @@ import {seatedConnections} from './assembly-review.js';
 import {compatibleReferences,insertionLimit,recommendedInsertionDepth} from './connector-policy.js?v=deep-seat-49';
 import * as THREE from 'three';
 import {matingPose,worldReference,attachmentReferences,nearestMate} from './mating.js?v=fit-tolerance-36';
-import {axialInterval,freeStations,describeReference} from './axis-stations.js';
+import {axialInterval,freeStations,describeReference,reachableDepth} from './axis-stations.js';
 import {markerWorldSize,nearestScreenMarker,screenPoint} from './attachment-indicator.js?v=attach-points-103';
 export async function installQuickAttach(api){
- const allRefs=api.references||(await(await fetch(assetUrl('connectors.json?v=compatibility-27'), {cache:'no-store'})).json()).parts;
+ const allRefs=api.references||(await(await fetch(assetUrl('connectors.json?v=iq-pin-28'), {cache:'no-store'})).json()).parts;
  const references=new Proxy(allRefs,{get:(target,key)=>attachmentReferences(target[key]||[])});
  let points=[],owner=null,state=null,ghost=null,token=0,pending=null;
  const targetMarker=createQuickTargetMarker(api);
@@ -64,25 +64,51 @@ export async function installQuickAttach(api){
  function axis(){const fixed=api.project().parts.find(p=>p.id===state.fixedId),w=worldReference(fixed,state.ref);return {fixed,tip:w.point.multiplyScalar(.001),dir:w.normal.clone().negate()};}
  // Shafts (keyed) and long connector pins accept a part at several depths; standoff bodies do not.
  function slides(){if(state?.ref?.kind!=='pin')return false;const travel=state.ref.maxDepth??state.ref.depth;if(!(travel>8))return false;return !!state.ref.profile||api.catalog.find(p=>p.id===state.fixedSku)?.kind==='pin';}
+ // Intersect the shaft with each mesh in local coordinates. A rotated
+ // beam's world-aligned box can otherwise block an entirely empty shaft.
+ function shaftSpan(object,tip,dir){
+  let near=Infinity,far=-Infinity;
+  object.updateWorldMatrix(true,true);
+  object.traverseVisible(mesh=>{
+   if(!mesh.isMesh||mesh.userData.guideAnnotation)return;
+   const g=mesh.geometry;
+   if(!g.boundingBox)g.computeBoundingBox();
+   const inv=mesh.matrixWorld.clone().invert();
+   const origin=tip.clone().applyMatrix4(inv);
+   const delta=tip.clone().addScaledVector(dir,.001).applyMatrix4(inv).sub(origin);
+   let lo=-Infinity,hi=Infinity;
+   for(const key of ['x','y','z']){
+    const min=g.boundingBox.min[key]-origin[key],max=g.boundingBox.max[key]-origin[key];
+    if(Math.abs(delta[key])<1e-10){if(min>0||max<0)return;continue;}
+    const a=min/delta[key],b=max/delta[key];
+    lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));
+   }
+   if(hi>lo){near=Math.min(near,lo);far=Math.max(far,hi);}
+  });
+  return near<far?[near,far]:null;
+ }
  function computeStations(pick=false){
-  if(!state)return;state.stations=[];state.occupied=0;
+  if(!state)return;state.stations=[];state.occupied=0;state.reachable=null;
   const movingRef=state.matches?.[state.index];
   if(ghost&&movingRef?.kind==='hole'&&slides()){
    const limit=insertionLimit(movingRef,state.ref),start=recommendedInsertionDepth(movingRef,state.ref,state.choice.id,state.fixedSku),{fixed,tip,dir}=axis();
    api.transform(ghost,matingPose({sku:state.choice.id,position:[0,0,0],rotation:[0,0,0]},movingRef,fixed,state.ref,{depth:start,twist:state.twist,references:allRefs}));ghost.updateMatrixWorld(true);
-   const candidate=axialInterval(new THREE.Box3().setFromObject(ghost),tip,dir),ray=new THREE.Ray(tip.clone().addScaledVector(dir,-.0005),dir),hit=new THREE.Vector3(),occupied=[];
-   // Anything the shaft line passes through already takes that stretch of the shaft.
+   const candidate=shaftSpan(ghost,tip,dir)||axialInterval(new THREE.Box3().setFromObject(ghost),tip,dir);
+   const occupied=[];
    for(const part of api.project().parts){
-    if(part.id===fixed.id)continue;const obj=api.objects.get(part.id);if(!obj||obj.visible===false)continue;
-    const box=new THREE.Box3().setFromObject(obj);box.expandByScalar(-.0003);
-    if(box.isEmpty()||!ray.intersectBox(box,hit)||hit.distanceTo(tip)*1000>limit+1)continue;
-    occupied.push(axialInterval(box,tip,dir));
+    if(part.id===fixed.id)continue;
+    const obj=api.objects.get(part.id);
+    if(!obj)continue;
+    const span=shaftSpan(obj,tip,dir);
+    if(span&&span[1]>.05&&span[0]<limit)occupied.push(span);
    }
    state.occupied=occupied.length;
-   if(limit-start>.5)state.stations=freeStations({start,limit,candidate,occupied});
+   state.reachable=reachableDepth(start,limit,candidate,occupied);
+   state.stations=freeStations({start,limit:state.reachable,candidate,occupied});
+   if(state.reachable>=start&&state.reachable-(state.stations.at(-1)??0)>.1)state.stations.push(state.reachable);
   }
   if(pick&&state.stations.length){
-   const want=state.preferDepth;let index=0;
+   const want=state.preferDepth;let index=state.stations.length-1;
    if(Number.isFinite(want)){let best=Infinity;state.stations.forEach((d,i)=>{if(Math.abs(d-want)<best){best=Math.abs(d-want);index=i;}});}
    $('quick-depth').value=state.stations[index].toFixed(2);
   }else if(pick&&slides()&&movingRef?.kind==='hole'){$('quick-error').textContent='Trục này không còn chỗ trống cho chi tiết này. Chọn chi tiết mỏng hơn hoặc trục khác.';$('quick-error').hidden=false;}
@@ -110,7 +136,14 @@ export async function installQuickAttach(api){
   $('quick-structure').textContent=text.join(' · ');$('quick-structure').hidden=false;
  }
  function setStep(n){for(const li of panel.querySelectorAll('.quick-steps li'))if(Number(li.dataset.step)===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');}
- function update(){targetMarker.clearSecondary();if(!state?.choice||!ghost||state.loading)return;const fixed=api.project().parts.find(p=>p.id===state.fixedId);if(!fixed)return close();$('quick-mount').value=String(state.index);$('quick-angle').value=String(state.twist);const movingRef=state.matches[state.index],limit=insertionLimit(movingRef,state.ref),rawDepth=Number($('quick-depth').value);if(!Number.isFinite(rawDepth)){$('quick-apply').disabled=true;return;}const depth=Math.max(0,Math.min(limit,rawDepth));$('quick-depth').min='0';$('quick-depth').max=String(limit);$('quick-depth').value=String(depth);const base={sku:state.choice.id,position:[0,0,0],rotation:[0,0,0]};pending=matingPose(base,movingRef,fixed,state.ref,{depth,twist:state.twist,references:allRefs});api.transform(ghost,pending);const contactPart={...base,...pending,id:'quick-preview'};const fit=api.checkSnap?.([...api.project().parts,contactPart],[contactPart.id],{extraObjects:new Map([[contactPart.id,ghost]])});if(fit&&!fit.ok){pending=null;$('quick-apply').disabled=$('quick-apply-next').disabled=true;$('quick-error').textContent='Thân chi tiết bị cấn hoặc xuyên vào mô hình. Thử mặt lắp, lỗ hoặc độ sâu khác.';$('quick-error').hidden=false;return;}const contacts=seatedConnections([contactPart,...api.project().parts],references).filter(c=>c.part===contactPart.id||c.target===contactPart.id);
+ function update(){targetMarker.clearSecondary();if(!state?.choice||!ghost||state.loading)return;const fixed=api.project().parts.find(p=>p.id===state.fixedId);if(!fixed)return close();$('quick-mount').value=String(state.index);$('quick-angle').value=String(state.twist);const movingRef=state.matches[state.index],limit=insertionLimit(movingRef,state.ref),rawDepth=Number($('quick-depth').value);if(!Number.isFinite(rawDepth)){$('quick-apply').disabled=true;return;}const depth=Math.max(0,Math.min(limit,rawDepth));$('quick-depth').min='0';$('quick-depth').max=String(limit);$('quick-depth').value=String(depth);const base={sku:state.choice.id,position:[0,0,0],rotation:[0,0,0]};pending=matingPose(base,movingRef,fixed,state.ref,{depth,twist:state.twist,references:allRefs});api.transform(ghost,pending);const contactPart={...base,...pending,id:'quick-preview'};if(state.reachable!=null&&depth>state.reachable+.05){
+   pending=null;
+   $('quick-apply').disabled=$('quick-apply-next').disabled=true;
+   $('quick-error').textContent='Chi tiết khác chặn đường lắp. Chọn đầu trục còn lại hoặc tháo chi tiết chặn.';
+   $('quick-error').hidden=false;
+   return;
+  }
+  const fit=api.checkSnap?.([...api.project().parts,contactPart],[contactPart.id],{extraObjects:new Map([[contactPart.id,ghost]])});if(fit&&!fit.ok){pending=null;$('quick-apply').disabled=$('quick-apply-next').disabled=true;$('quick-error').textContent='Thân chi tiết bị cấn hoặc xuyên vào mô hình. Thử mặt lắp, lỗ hoặc độ sâu khác.';$('quick-error').hidden=false;return;}const contacts=seatedConnections([contactPart,...api.project().parts],references).filter(c=>c.part===contactPart.id||c.target===contactPart.id);
  const fixedIds=new Set(contacts.map(c=>c.part===fixed.id?c.sourceRef:c.target===fixed.id?c.targetRef:null));
  targetMarker.showContacts(fixed,(references[fixed.sku]||[]).filter(r=>fixedIds.has(r.id)));
  $('quick-connection-feedback').textContent=contacts.length?`${new Set(contacts.map(c=>c.target+':'+c.targetRef)).size} chốt / đầu trục khớp theo CAD · độ sâu ${depth.toFixed(2)} mm`:'Chưa thấy độ ăn khớp; kiểm tra độ sâu và hướng lắp.';$('quick-apply').disabled=false;$('quick-apply-next').disabled=false;$('quick-description').textContent=`${state.choice.name||state.choice.id} · ${state.choice.id} · ${movingRef.kind==='hole'?'lỗ':'đầu'} ${movingRef.id} · ${state.twist}°`;showStation(depth);setStep(3);api.status('Bản xem trước. Bấm "Gắn vào đây" để giữ chi tiết; × hoặc Esc để hủy.');}

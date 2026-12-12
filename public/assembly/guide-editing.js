@@ -248,8 +248,6 @@ function prepareGuideOrder(guide,order,paths,references){
   // A module prepared on the table (VEX rule A4) is drawn on its own; its last
   // step shows it mounted on the machine.
   if(step.phase===2&&step.moduleIds&&!step.attachModule){const own=new Set(step.moduleIds);step.parts=step.parts.filter(p=>own.has(p.id));step.onTable=true;}
-  // A "2X" step is drawn once, as in VEX manuals: one half, counts for one copy.
-  if(step.mirrored&&step.twinIds?.length){const twin=new Set(step.twinIds);step.parts=step.parts.filter(p=>!twin.has(p.id));}
   // The support is reference geometry for the close-up, never a cumulative part.
   if(order.length&&step.joint&&!included.has(step.joint.target)){
    step.guideSupport=byId.get(step.joint.target);

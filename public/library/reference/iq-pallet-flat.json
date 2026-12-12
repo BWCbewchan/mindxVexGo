@@ -1,0 +1,368 @@
+{
+ "version": 1,
+ "platform": "vexiq",
+ "title": "Pallet phẳng",
+ "hideCables": true,
+ "parts": [
+  {
+   "id": "11191996-a990-4734-a1b6-1f41444f3304",
+   "sku": "228-2500-022",
+   "kind": "body",
+   "label": "2x7 Beam",
+   "position": [
+    0,
+    15.875,
+    -12.7
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g0"
+  },
+  {
+   "id": "b8c41a43-788f-4c4e-8195-fb03cb9bebdb",
+   "sku": "228-2500-022",
+   "kind": "body",
+   "label": "2x7 Beam",
+   "position": [
+    0,
+    15.875,
+    12.7
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g0",
+   "mate": {
+    "target": "d7a9254b-7c09-4bfb-8afe-33f539f348c7",
+    "sourceRef": "2",
+    "targetRef": "8",
+    "depth": 4.549999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "eafa94ec-cdbd-4d40-b8f8-b785f835edb7",
+   "sku": "228-2500-003",
+   "kind": "body",
+   "label": "1x4 Beam",
+   "position": [
+    -38.1,
+    3.175,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "ad24709a-04be-4092-823d-3df44fedcb40",
+    "sourceRef": "2",
+    "targetRef": "1",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "1a05ed89-9b68-4963-ad12-f010f86e10e0",
+   "sku": "228-2500-003",
+   "kind": "body",
+   "label": "1x4 Beam",
+   "position": [
+    -38.1,
+    9.525,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "ad24709a-04be-4092-823d-3df44fedcb40",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 10.899999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ad24709a-04be-4092-823d-3df44fedcb40",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    -38.1,
+    12.7,
+    -19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "11191996-a990-4734-a1b6-1f41444f3304",
+    "sourceRef": "8",
+    "targetRef": "1",
+    "depth": 4.549999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d7a9254b-7c09-4bfb-8afe-33f539f348c7",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    -38.1,
+    12.7,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "eafa94ec-cdbd-4d40-b8f8-b785f835edb7",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ff71c7f3-b660-4a24-bda4-5670b558d1b3",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -38.1,
+    6.35,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "eafa94ec-cdbd-4d40-b8f8-b785f835edb7",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f5d38f6a-1cac-4e28-919b-d80de52e2428",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    -38.1,
+    6.35,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g1",
+   "mate": {
+    "target": "eafa94ec-cdbd-4d40-b8f8-b785f835edb7",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b24c4561-282b-4406-98c7-496bdfec65f8",
+   "sku": "228-2500-003",
+   "kind": "body",
+   "label": "1x4 Beam",
+   "position": [
+    38.1,
+    3.175,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "2c55f0f9-ddd2-4dad-beaa-eee94242cbe9",
+    "sourceRef": "2",
+    "targetRef": "1",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "749ee34f-e89b-48ba-bfa0-b256c8681058",
+   "sku": "228-2500-003",
+   "kind": "body",
+   "label": "1x4 Beam",
+   "position": [
+    38.1,
+    9.525,
+    0
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "2c55f0f9-ddd2-4dad-beaa-eee94242cbe9",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 10.899999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2c55f0f9-ddd2-4dad-beaa-eee94242cbe9",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    38.1,
+    12.7,
+    -19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "11191996-a990-4734-a1b6-1f41444f3304",
+    "sourceRef": "8",
+    "targetRef": "37",
+    "depth": 4.549999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4581ecc4-5648-4491-bdcc-d9e6d27706cd",
+   "sku": "228-2500-061",
+   "kind": "pin",
+   "label": "1x2 Connector Pin",
+   "position": [
+    38.1,
+    12.7,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "b24c4561-282b-4406-98c7-496bdfec65f8",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "0614f7c0-5dc6-4df1-9396-4783c367186b",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    38.1,
+    6.35,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "b24c4561-282b-4406-98c7-496bdfec65f8",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c0834202-e378-46ed-a559-63df3458148c",
+   "sku": "228-2500-060",
+   "kind": "pin",
+   "label": "1x1 Connector Pin",
+   "position": [
+    38.1,
+    6.35,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "groupId": "g2",
+   "mate": {
+    "target": "b24c4561-282b-4406-98c7-496bdfec65f8",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 4.550000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  }
+ ],
+ "groups": [
+  {
+   "id": "g0",
+   "name": "Mặt pallet"
+  },
+  {
+   "id": "g1",
+   "name": "Chân trái"
+  },
+  {
+   "id": "g2",
+   "name": "Chân phải"
+  }
+ ],
+ "steps": [],
+ "guidePreferences": {
+  "mode": "groups"
+ }
+}
