@@ -1,3 +1,25 @@
+import {hubIssues} from './hub-review.js';
+
+// Index pin insertion segments, not just tips. Preserve contact order for Guide.
+function nearbyPins(pins,holes,tolerance){
+ if(pins.length*holes.length<50000)return ()=>pins;
+ const bins=new Map(),cell=16;
+ for(const pin of pins){
+  const length=(pin.ref.maxDepth??pin.ref.depth)+.15;
+  if(!Number.isFinite(length)||length<0||length>512||!(tolerance>=0&&tolerance<=5))return ()=>pins;
+  const end=pin.point.clone().addScaledVector(pin.normal,-length);
+  const lo=pin.point.clone().min(end).addScalar(-tolerance).divideScalar(cell).floor();
+  const hi=pin.point.clone().max(end).addScalar(tolerance).divideScalar(cell).floor();
+  if(![...lo,...hi].every(Number.isSafeInteger)||(hi.x-lo.x+1)*(hi.y-lo.y+1)*(hi.z-lo.z+1)>512)return ()=>pins;
+  for(let x=lo.x;x<=hi.x;x++)for(let y=lo.y;y<=hi.y;y++)for(let z=lo.z;z<=hi.z;z++){
+   const key=x+','+y+','+z;
+   if(!bins.has(key))bins.set(key,[]);
+   bins.get(key).push(pin);
+  }
+ }
+ const empty=[];
+ return ({point:p})=>bins.get(Math.floor(p.x/cell)+','+Math.floor(p.y/cell)+','+Math.floor(p.z/cell))||empty;
+}
 import {seatedBatteryLinks} from './iq-power-pack.js';
 import {chainDriveContacts} from './chain-route.js';
 import {attachmentReferences,worldReference} from './mating.js';
@@ -12,7 +34,8 @@ export function seatedConnections(parts,references,tolerance=.25){
   const item={part,ref,...worldReference(part,ref)};(ref.kind==='pin'?pins:holes).push(item);
  }
  const limitSquared=tolerance*tolerance;
- for(const a of holes)for(const b of pins){
+ const candidates=nearbyPins(pins,holes,tolerance);
+ for(const a of holes)for(const b of candidates(a)){
   if(a.part.id===b.part.id||a.normal.dot(b.normal)>-.999)continue;
   const {x:nx,y:ny,z:nz}=b.normal;
   const dx=a.point.x-b.point.x,dy=a.point.y-b.point.y,dz=a.point.z-b.point.z;
@@ -32,7 +55,7 @@ export function jointMetrics(part,target,a,b){
  return {valid,depth,gap,reason:valid?'Đúng trục khớp CAD.':`Lệch tâm ${gap.toFixed(2)} mm hoặc sai hướng/độ sâu. Đưa về đúng lỗ trước khi nối.`};
 }
 export function reviewMechanics(parts,references,connections=seatedConnections(parts,references)){
- const issues=[],byId=new Map(parts.map(p=>[p.id,p]));
+ const issues=hubIssues(parts,references,connections),byId=new Map(parts.map(p=>[p.id,p]));
  for(const part of parts)if(part.mate){const target=byId.get(part.mate.target),a=references[part.sku]?.find(r=>r.id===part.mate.sourceRef),b=references[target?.sku]?.find(r=>r.id===part.mate.targetRef),metrics=jointMetrics(part,target,a,b);if(!metrics.valid)issues.push({kind:'joint',ids:[part.id,target?.id].filter(Boolean),message:metrics.reason});}
  const wheel=p=>PLATFORM.id==='vexiq'?p?.kind==='wheel':['228-2500-1383','228-2500-1384'].includes(p?.sku),retainer=p=>PLATFORM.id==='vexiq'?p?.kind==='retainer':['228-2500-143','228-2500-154'].includes(p?.sku);
  const packs=seatedBatteryLinks(parts);

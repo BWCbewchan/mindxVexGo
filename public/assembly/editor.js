@@ -8,7 +8,7 @@ import {partSource,partModelUrl} from './part-source.js';
 import {totalKitCount,legoPartKit} from './kit-policy.js';
 import {installPartsLibrary} from './parts-library.js';
 import {croppedPartThumbnail} from './part-thumbnail.js';
-import {assemblyMatingContext,movingAssemblyIds} from './assembly-mating.js?v=physical-snap-112';
+import {assemblyMatingContext,movingAssemblyIds} from './assembly-mating.js?v=drive-116';
 import {installChainBuilder,buildChain,isChainLink} from './chain-builder.js';
 import {installConnectionSuggestions} from './connection-suggestions.js?v=cad-distance-122';
 import {installAutomaticGuideRepair} from './automatic-guide-repair.js?v=physical-snap-112';
@@ -31,8 +31,8 @@ import {installAssemblyAPI} from './ai-api.js?v=guide-tools-83';
 import {assertKitChange,kitReport,validateKitProfile} from './kit-policy.js';
 import {installKitSettings} from './kit-settings.js?v=assembly-perf-102';
 import {installSimulationLauncher} from '../simulation/assembly-launcher.js';
-import {installAssemblyAssistant} from './assembly-assistant.js?v=group-perf-109';
-import {seatedConnections,groupAncestors,groupMembers,layerLocked,layerVisible,validGroupTree,groupSelection as groupParts} from './assembly-review.js?v=nested-selection-115';
+import {installAssemblyAssistant} from './assembly-assistant.js?v=hub-1';
+import {seatedConnections,groupAncestors,groupMembers,layerLocked,layerVisible,validGroupTree,groupSelection as groupParts} from './assembly-review.js?v=hub-1';
 import {copySelection,ungroupSelection as ungroupParts} from './selection-operations.js';
 import {createGuideEditor,stepKey} from './guide-editing.js?v=group-export-107';
 import {generateGroupGuide} from './group-guide.js?v=group-chain-121';
@@ -61,9 +61,9 @@ import {collisionClient} from './collision-client.js?v=auto-center-123';
 const fitChecker=collisionClient(()=>jointReferences);
 import {stagingPosition} from './staging-position.js';
 import {withElectronics as withRequiredElectronics,missingElectronics} from './electronics.js';
-import {installDirectTools} from './direct-tools.js?v=physical-snap-112';
-import {installQuickAttach} from './quick-attach.js?v=physical-snap-112';
-import {linkedPoses,normalizeMatedJoints} from './mating.js?v=physical-snap-112';
+import {installDirectTools} from './direct-tools.js?v=drive-116';
+import {installQuickAttach} from './quick-attach.js?v=drive-116';
+import {linkedPoses,normalizeMatedJoints} from './mating.js?v=drive-116';
 import {constrainJoints} from './joint-constraints.js?v=compatibility-27';
 import {platformConnectorsUrl} from './platform-registry.js?v=assembly-perf-102';
 import {readAssemblyCatalog} from './project-catalog.js?v=assembly-perf-102';
@@ -71,7 +71,7 @@ const [jointReferences,initialCatalog]=await Promise.all([
  fetch(platformConnectorsUrl(PLATFORM.id)).then(response=>{if(!response.ok)throw Error('Không tải được dữ liệu khớp CAD.');return response.json();}).then(data=>data.parts),
  readAssemblyCatalog(PLATFORM.id),
 ]);
-import {installConnectTool} from './connect-tool.js?v=physical-snap-112';
+import {installConnectTool} from './connect-tool.js?v=drive-116';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
@@ -857,7 +857,27 @@ async function exportStudentGuide({zip=false}={}){
 }
 $('export').onclick=openPDFPreview;if($('guide-export'))$('guide-export').onclick=openPDFPreview;
 if(PLATFORM.id==='vexgo')installWiring({parts:()=>project.parts,name:partName,locked,busy:()=>busy,checkpoint,save,project:()=>project});
-assemblyAssistant=installAssemblyAssistant({project:()=>project,catalog:()=>catalog,references:jointReferences,objects,camera,orbit,canvas:renderer.domElement,bounds:visibleBounds,selected:()=>selected,selection:()=>[...selectedIds],name:instanceName,select,status,fit,blocked:()=>busy||!!pdfPreview?.active()||preview||controls.dragging||!!directTools?.active(),closePreviews:()=>{quickAttach?.close();connectTool?.cancel();}});
+async function repairHub(issue){
+ if(editorBindings.busy()||!assemblyAssistant.data().mechanics.includes(issue))return;
+ const [wheel,pulley]=issue.ids.map(id=>project.parts.find(p=>p.id===id));
+ if(locked(wheel)||locked(pulley))return status('Mở khóa cụm bánh trước khi bổ sung trụ.');
+ const posts=issue.additions.map(p=>({...copy(p),id:crypto.randomUUID()}));
+ try{
+  assertAdditions(posts);
+  await editorBindings.transaction(()=>{
+   project.parts.push(...posts);
+   const contacts=seatedConnections(project.parts,jointReferences);
+   if(posts.some(p=>!issue.ids.every(id=>contacts.some(c=>c.part===id&&c.target===p.id))))throw Error('Trụ chưa khớp cả hai đầu.');
+   if(!project.parts.some(p=>p.id===pulley.mate?.target)){
+    const c=contacts.find(c=>c.part===pulley.id&&posts.some(p=>c.target===p.id));
+    pulley.mate={target:c.target,sourceRef:c.sourceRef,targetRef:c.targetRef,depth:c.depth,twist:0,flip:false};
+   }
+  });
+  focusGuideIssue(issue);
+  status('Đã bổ sung '+posts.length+' trụ xanh. Ctrl+Z để hoàn tác.');
+ }catch(error){status('Không thể bổ sung trụ. '+error.message);}
+}
+assemblyAssistant=installAssemblyAssistant({focusIssue:focusGuideIssue,repairHub,project:()=>project,catalog:()=>catalog,references:jointReferences,objects,camera,orbit,canvas:renderer.domElement,bounds:visibleBounds,selected:()=>selected,selection:()=>[...selectedIds],name:instanceName,select,status,fit,blocked:()=>busy||!!pdfPreview?.active()||preview||controls.dragging||!!directTools?.active(),closePreviews:()=>{quickAttach?.close();connectTool?.cancel();}});
 connectionSuggestions=installConnectionSuggestions({parts:()=>project.parts,references:jointReferences,isLocked:id=>locked(project.parts.find(p=>p.id===id)),blocked:()=>busy||preview||!!pdfPreview?.active()||controls.dragging||!!directTools?.active(),closePreviews:()=>{quickAttach?.close();connectTool?.cancel();},name:partName,preview:p=>partPreviewSrc(PLATFORM.id,p.sku,p.legoKitId||project.kit?.kitId),locate(ids){select(ids.at(-1));selectedIds=new Set(ids);renderLists();assemblyAssistant.frame(ids,camera.position.clone().sub(orbit.target).toArray());renderLoop?.invalidate();},connect(c){select(c.sourceId);connectTool.begin(c);assemblyAssistant.frame([c.sourceId,c.targetId],camera.position.clone().sub(orbit.target).toArray(),true);renderLoop?.invalidate();},choose(id,ref){select(id);quickAttach.openReference(id,ref);renderLoop?.invalidate();}});
 installDrivePreview({project:()=>project,references:jointReferences,objects,selected:()=>selected,connections:()=>assemblyAssistant.data().connections,blocked:()=>busy||!!pdfPreview?.active()||preview||controls.dragging||!!directTools?.active(),closePreviews:()=>{quickAttach?.close();connectTool?.cancel();},resetInspection:()=>assemblyAssistant.reset(),setBusy,detach:()=>{controls.detach();box.visible=false;},check:inspectFit,transform,refresh:refreshSelection});
 setBusy(true);

@@ -1,3 +1,4 @@
+import {layeredPin} from './pin-layers.js?v=114';
 // VEX GO distinguishes a torque-transmitting square drive from a free-spinning
 // square shaft in a round bore. A round peg must never enter a square socket.
 import {PLATFORM_ID} from './platform.js';
@@ -41,16 +42,56 @@ export function insertionLimit(a,b,previous=0){
  const depths=[a.depth,b.depth].filter(value=>Number.isFinite(value)&&value>=0);
  return depths.length?Math.max(...depths):Math.max(0,previous);
 }
-const iqLongPins=new Set(['061','062','086','087','089','090'].map(code=>'228-2500-'+code));
 export function recommendedInsertionDepth(a,b,skuA,skuB){
  skuA=partSource(PLATFORM_ID,skuA).id;skuB=partSource(PLATFORM_ID,skuB).id;
  const limit=insertionLimit(a,b);
  const pin=a.kind==='pin'?a:b.kind==='pin'?b:null;
  // Seat the moving IQ pin to its collar. A moving beam can still use either station.
- if(a.kind==='pin'&&a.maxDepth>a.depth&&iqLongPins.has(skuA))return limit;
+ if(layeredPin(a))return limit;
  const wheel=['228-2500-1383','228-2500-1384'].includes(skuA)||['228-2500-1383','228-2500-1384'].includes(skuB);
  if(wheel&&pin?.maxDepth&&!pin.profile)return Math.max(0,limit-.3);
  if(a.profile||b.profile){const hole=a.kind==='hole'?a:b;return Math.max(0,hole.id!=='motor-output'?(wheel?Math.max(0,limit-.3):Math.min(limit,hole.depth)):limit);}
  const depths=[a.depth,b.depth].filter(value=>Number.isFinite(value)&&value>=0);
  return depths.length?Math.min(limit,...depths):Math.max(0,limit);
+}
+
+// Distances are measured inward from each shaft end. A mounted bore spans
+// [depth - thickness, depth]. Opposite ends therefore have independent stops.
+export function shaftStop(occupied,owner,ref){
+ return occupied?.stops?.get(owner.id+'|'+ref.id)??Infinity;
+}
+export function shaftTravel(occupied,owner,pin,hole){
+ const limit=insertionLimit(pin,hole);
+ if(!['square-drive','lego-cross'].includes(pin.profile))return limit;
+ const stop=shaftStop(occupied,owner,pin);
+ return Math.min(limit,stop);
+}
+
+// Automatic mounting uses the transmission bore. Auxiliary holes remain
+// available for manual selection and for ordinary round connector pins.
+const freeHubs=new Set(['1384','2191','451','245','1413'].map(n=>'228-2500-'+n));
+const hubCache=new WeakMap();
+export function driveBorePriority(shaft,hole,sku,rows){
+ if(shaft?.kind!=='pin'||shaft.profile!=='square-drive'||hole?.kind!=='hole')return 0;
+ if(hole.profile==='square-drive')return 2;
+ if(!rows)return 0;
+ let keyed=hubCache.get(rows);
+ if(keyed===undefined){
+  keyed=rows.some(r=>r.kind==='hole'&&r.profile==='square-drive'&&!r.internalFace);
+  hubCache.set(rows,keyed);
+ }
+ if(keyed)return -1;
+ const id=partSource(PLATFORM_ID,sku).id;
+ const flywheel=id==='228-2500-1402';
+ if(!flywheel&&!freeHubs.has(id))return 0;
+ // The flywheel is drawn about an offset axis in the IQ CAD file.
+ const [x,y,z]=hole.point,[nx,ny,nz]=hole.normal;
+ const dx=x-(flywheel?80.16089:0),dz=z-(flywheel?30.35426:0);
+ const t=dx*nx+y*ny+dz*nz;
+ return Math.hypot(dx-t*nx,y-t*ny,dz-t*nz)<.2&&hole.depth>1?1:-1;
+}
+export function shaftSeatDepth(shaft,hole,travel,axial){
+ // At first contact insert the bore onto the shaft, then follow the drag.
+ if(shaft.profile!=='square-drive')return Math.max(0,Math.min(travel,axial));
+ return Math.min(travel,Math.max(hole.depth,axial));
 }

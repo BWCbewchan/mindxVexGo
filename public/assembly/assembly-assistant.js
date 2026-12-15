@@ -1,6 +1,6 @@
 import {PLATFORM} from './platform.js';
 import * as THREE from 'three';
-import {seatedConnections,reviewMechanics} from './assembly-review.js';
+import {seatedConnections,reviewMechanics} from './assembly-review.js?v=hub-1';
 import {kitInventory,KIT_SOURCE} from './kit-inventory.js';
 
 export function installAssemblyAssistant(api){
@@ -35,7 +35,20 @@ export function installAssemblyAssistant(api){
    if(!contacts.length)panel.append(make('p','Chưa nhận diện khớp đã cắm. Chọn dấu + tại lỗ/chốt hoặc đưa đến khớp tương thích.'));
    for(const c of contacts){const row=button(`${c.part===selected.id?'Lỗ '+c.sourceRef:'Đầu '+c.targetRef} ↔ ${api.name(project.parts.find(p=>p.id===(c.part===selected.id?c.target:c.part)))} · ${c.depth.toFixed(2)} mm`,()=>{api.select(c.part===selected.id?c.target:c.part);});row.className='connection-row';panel.append(row);}
   }else panel.append(make('p','Chọn chi tiết để xem lỗ, đầu trục và độ sâu từng khớp.'));
-  for(const issue of mechanics.filter(i=>!selected||i.ids.includes(selected.id))){const row=button(issue.message,()=>api.select(issue.ids[0]));row.className='mechanical-warning';panel.append(row);}
+  const all=make('details');
+  all.open=!selected||mechanics.some(i=>i.ids.includes(selected.id));
+  all.append(make('summary',mechanics.length?'Kiểm tra toàn mô hình · '+mechanics.length+' cảnh báo':'Không phát hiện lỗi khớp'));
+  for(const issue of mechanics){
+   const row=button(issue.message,()=>{if(!api.blocked())api.focusIssue(issue);});
+   row.className='mechanical-warning';
+   row.title='Chọn và phóng tới vị trí cần kiểm tra';
+   all.append(row);
+   if(issue.additions?.length){
+    const fix=button('Bổ sung '+issue.additions.length+' trụ xanh',()=>api.repairHub(issue));
+    fix.className='primary';all.append(fix);
+   }
+  }
+  panel.append(all);
   panel.append(make('small','Khớp CAD là kiểm tra hình học; độ bền cần thử với bộ thật.'));
   applyTransparency();
   }

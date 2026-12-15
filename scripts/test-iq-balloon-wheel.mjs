@@ -26,14 +26,16 @@ const modelBox=new THREE.Box3().setFromObject(scene),size=modelBox.getSize(new T
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:1500,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://*.supabase.co/**',r=>r.abort());
- await page.addInitScript(kit=>{window.print=()=>{window.testPrintRequested=true;};if(!localStorage.getItem('mindx-vexiq-assembly-v1'))localStorage.setItem('mindx-vexiq-assembly-v1',JSON.stringify({version:1,platform:'vexiq',title:'Balloon wheel',parts:[],groups:[],steps:[],kit}));},kit);
+ await page.addInitScript(kit=>{if(!localStorage.getItem('mindx-vexiq-assembly-v1'))localStorage.setItem('mindx-vexiq-assembly-v1',JSON.stringify({version:1,platform:'vexiq',title:'Balloon wheel',parts:[],groups:[],steps:[],kit}));},kit);
  await page.goto(base+'/assembly/iq/editor.html');await page.waitForFunction(()=>window.mindxAssembly);
  const call=(name,args={})=>page.evaluate(({name,args})=>window.mindxAssembly.execute(name,args),{name,args});
  const execute=async(name,args)=>{await page.waitForFunction(()=>window.mindxAssembly.execute('getState').then(r=>!r.result.busy));const r=await call(name,args);assert.equal(r.ok,true,JSON.stringify(r));return r.result;};
  const h=await execute('addPart',{sku:hub.sku,position:hub.position}),t=await execute('addPart',{sku:tire.sku,position:[100,60,0]});
  await execute('attach',{id:t.id,targetId:h.id,sourceRef:tr.id,targetRef:hr.id});assert.ok((await execute('getConnections')).some(c=>c.profile==='iq-balloon-rim'));
  assert.ok(!(await execute('checkFit')).issues.some(i=>i.kind==='penetration'));
- const guide=await execute('getGuide');assert.equal(guide.ready,true,JSON.stringify(guide.blockers));await execute('exportGuide',{format:'pdf'});assert.equal(await page.evaluate(()=>window.testPrintRequested),true);
+ const guide=await execute('getGuide');assert.equal(guide.ready,true,JSON.stringify(guide.blockers));const [pdf]=await Promise.all([page.waitForEvent('download'),execute('exportGuide',{format:'pdf'})]);
+ assert.match(pdf.suggestedFilename(),/\.pdf$/i);
+ assert.equal((await fs.readFile(await pdf.path())).subarray(0,5).toString(),'%PDF-');
  await page.locator('#search').fill(wheel.id);const button=page.locator(`#parts [data-sku="${wheel.id}"]`);assert.equal(await button.isEnabled(),true);assert.match(await button.innerText(),/Còn 1 \/ 2/);
  const composite=await execute('addPart',{sku:wheel.id,position:[180,60,0]});assert.ok(composite.id);assert.match(await button.innerText(),/Còn 0 \/ 2/);
  await execute('flushProject');await page.reload();await page.waitForFunction(()=>window.mindxAssembly);assert.equal((await execute('getState')).project.parts.length,3);

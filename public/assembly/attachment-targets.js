@@ -1,5 +1,5 @@
 import {attachmentReferences,worldReference} from './mating.js';
-import {compatibleReferences} from './connector-policy.js';
+import {driveBorePriority,compatibleReferences} from './connector-policy.js?v=drive-116';
 
 // Confirmed contacts and alternative connector ends are different suggestions.
 export function attachmentTargets(candidate,movingParts,references,occupied=new Set(),{includeSource=false}={}){
@@ -21,15 +21,18 @@ export function attachmentTargets(candidate,movingParts,references,occupied=new 
   const part=byId.get(fixedId),refId=moving.has(contact.part)||!contact.part?contact.targetRef:contact.sourceRef;
   add(part,references[part?.sku]?.find(ref=>ref.id===refId),true,false,contact.depth);
  }
+ const offer=(part,a,b)=>compatibleReferences(a,b,part.sku,candidate.target.sku)&&
+  driveBorePriority(a,b,candidate.target.sku,references[candidate.target.sku])>=0&&
+  driveBorePriority(b,a,part.sku,references[part.sku])>=0;
  const ports=movingParts.flatMap(part=>attachmentReferences(references[part.sku]||[]).map(ref=>({part,ref})));
  for(const ref of attachmentReferences(references[candidate.target.sku]||[])){
-  if(ports.some(source=>compatibleReferences(source.ref,ref,source.part.sku,candidate.target.sku)))add(candidate.target,ref);
+  if(ports.some(source=>offer(source.part,source.ref,ref)))add(candidate.target,ref);
  }
  if(includeSource){
   const fixedPorts=attachmentReferences(references[candidate.target.sku]||[]);
   const contacts=candidate.contacts||candidate.matches||[];
   for(const {part,ref} of ports){
-   if(!fixedPorts.some(target=>compatibleReferences(ref,target,part.sku,candidate.target.sku)))continue;
+   if(!fixedPorts.some(target=>offer(part,ref,target)))continue;
    const preview=byId.get(part.id)||part;
    const pose=!candidate.parts&&candidate.pose?{...preview,...candidate.pose}:preview;
    const sourceId=candidate.source?.id||(movingParts.length===1?movingParts[0].id:null);

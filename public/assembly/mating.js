@@ -1,4 +1,5 @@
-import {compatibleReferences,insertionLimit,recommendedInsertionDepth} from './connector-policy.js?v=deep-seat-49';
+import {dragSeat,layeredPin,pinLayers,remainingDepth} from './pin-layers.js?v=114';
+import {driveBorePriority,shaftSeatDepth,shaftTravel,compatibleReferences,insertionLimit,recommendedInsertionDepth} from './connector-policy.js?v=drive-116';
 import * as THREE from './vendor/three.module.js';
 const vector=a=>new THREE.Vector3().fromArray(a);
 export const SNAP_DISTANCE_MM=8;
@@ -121,7 +122,7 @@ export function seatedPinMatches(moving,parts,references,tolerance=1){
 }
 const radiusCache=new WeakMap();
 function refRadius(rows){let r=radiusCache.get(rows);if(r===undefined){r=0;for(const ref of rows)r=Math.max(r,Math.hypot(...ref.point));radiusCache.set(rows,r);}return r;}
-export function nearestMate(moving,parts,references,{distance=SNAP_DISTANCE_MM,excluded=[],excludedMates=[],preferred=null,acceptCandidate=null}={}){
+export function nearestMate(moving,parts,references,{distance=SNAP_DISTANCE_MM,occupied=null,excluded=[],excludedMates=[],preferred=null,acceptCandidate=null}={}){
  const getRefs=refsBySku(references),candidates=getRefs(moving.sku);
  if(!candidates.length)return null;
  const fromRows=referenceRows(moving,candidates),holes=candidates.filter(ref=>ref.kind==='hole'&&!ref.profile);
@@ -129,6 +130,27 @@ export function nearestMate(moving,parts,references,{distance=SNAP_DISTANCE_MM,e
  const coaxial=(a,b)=>a&&b&&Math.abs(vector(a.normal).dot(vector(b.normal)))>.99&&vector(a.point).sub(vector(b.point)).cross(vector(b.normal)).length()<.15;
  const seatPoint=new THREE.Vector3();
  let best=null,findPins;
+ const layerCache=new Map();
+ function nextLayer(target,to){
+  const key=target.id+'|'+to.ref.id;
+  if(occupied?.layers)return pinLayers(to.ref,occupied.layers.get(key)).at(-1);
+  if(layerCache.has(key))return layerCache.get(key);
+  let limit=to.ref.maxDepth;
+  for(const part of parts){
+   if(part.id===target.id||part.id===moving.id||skip.has(part.id))continue;
+   const refs=getRefs(part.sku);
+   if(to.point.distanceTo(vector(part.position))>refRadius(refs)+to.ref.maxDepth+1)continue;
+   for(const hole of referenceRows(part,refs)){
+    if(hole.ref.kind!=='hole'||hole.normal.dot(to.normal)>-.999||!compatibleReferences(hole.ref,to.ref,part.sku,target.sku))continue;
+    const delta=hole.point.sub(to.point),depth=-delta.dot(to.normal);
+    if(depth>=.1&&depth<=to.ref.maxDepth+.15&&delta.addScaledVector(to.normal,depth).length()<=.25)
+     limit=Math.min(limit,remainingDepth({depth},hole.ref));
+   }
+  }
+  const layer=pinLayers(to.ref,limit).at(-1);
+  layerCache.set(key,layer);
+  return layer;
+ }
  // Broad phase: connector points lie within a per-SKU radius of the part origin;
  // a mate needs the two spheres within snap distance plus a pin's reach.
  const movingRadius=refRadius(candidates),origin=vector(moving.position),skip=new Set(excluded);
@@ -138,39 +160,57 @@ export function nearestMate(moving,parts,references,{distance=SNAP_DISTANCE_MM,e
   if(!targets.length||origin.distanceTo(vector(target.position))>movingRadius+refRadius(targets)+distance+35)continue;
   const toRows=referenceRows(target,targets);
   const blockedRefs=excludedMates.filter(block=>block.target===target.id).map(block=>({
-   source:references[moving.sku]?.find(ref=>ref.id===block.sourceRef),
+   depth:block.depth,source:references[moving.sku]?.find(ref=>ref.id===block.sourceRef),
    target:references[target.sku]?.find(ref=>ref.id===block.targetRef)
   }));
   const usedTarget=moving.mate?.target===target.id?references[target.sku]?.find(ref=>ref.id===moving.mate.targetRef):null;
   const usedSource=target.mate?.target===moving.id?references[moving.sku]?.find(ref=>ref.id===target.mate.targetRef):null;
   for(const from of fromRows)for(const to of toRows){
    const {ref:sourceRef}=from,{ref:targetRef}=to;
-   if(sourceRef.kind===targetRef.kind)continue;
+   if(sourceRef.kind===targetRef.kind||occupied?.has(target.id+'|'+targetRef.id))continue;
    const maxReach=distance+insertionLimit(sourceRef,targetRef),distanceSquared=from.point.distanceToSquared(to.point);
    if(distanceSquared>maxReach*maxReach||!compatibleReferences(sourceRef,targetRef,moving.sku,target.sku))continue;
    // Keyed hubs use their drive socket rather than an incidental round hole.
    if(keyed(sourceRef)&&!targetRef.profile&&targets.some(ref=>ref.profile===sourceRef.profile&&compatibleReferences(sourceRef,ref,moving.sku,target.sku)))continue;
    if(keyed(targetRef)&&!sourceRef.profile&&candidates.some(ref=>ref.profile===targetRef.profile&&compatibleReferences(ref,targetRef,moving.sku,target.sku)))continue;
-   if(blockedRefs.some(block=>coaxial(sourceRef,block.source)&&coaxial(targetRef,block.target))||coaxial(targetRef,usedTarget)||coaxial(sourceRef,usedSource))continue;
-   let depth=recommendedInsertionDepth(sourceRef,targetRef,moving.sku,target.sku);
-   // Seated poses use a tighter corridor to avoid jumping to a nearby hole.
-   let gap=Math.min(Math.sqrt(distanceSquared),from.point.distanceTo(seatPoint.copy(to.point).addScaledVector(to.normal,-depth))/.85);
+   if(coaxial(targetRef,usedTarget)||coaxial(sourceRef,usedSource))continue;
+   let depth=layeredPin(targetRef)?nextLayer(target,to):layeredPin(sourceRef)?sourceRef.maxDepth:recommendedInsertionDepth(sourceRef,targetRef,moving.sku,target.sku);
+   if(depth===undefined)continue;
+   const pin=sourceRef.kind==='pin'?sourceRef:targetRef;
+   const axial=-seatPoint.copy(from.point).sub(to.point).dot(to.normal);
+   depth=dragSeat(pin,depth,axial);
+   if(blockedRefs.some(block=>{
+    if(!coaxial(sourceRef,block.source)||!coaxial(targetRef,block.target))return false;
+    const oldPin=block.source.kind==='pin'?block.source:block.target;
+    const switched=pin.id!==oldPin.id||Math.abs(depth-block.depth)>3;
+    return !((layeredPin(pin)||layeredPin(oldPin))&&switched&&
+     from.normal.dot(to.normal)<-.95&&Math.abs(axial-depth)<2.5);
+   }))continue;
    const shaft=keyed(sourceRef)&&sourceRef.kind==='pin'?sourceRef:keyed(targetRef)&&targetRef.kind==='pin'?targetRef:null;
    const bore=shaft===sourceRef?targetRef:sourceRef;
+   if(shaft&&driveBorePriority(shaft,bore,shaft===sourceRef?target.sku:moving.sku,shaft===sourceRef?targets:candidates)<0)continue;
+   const travel=shaft?shaftTravel(occupied,shaft===sourceRef?moving:target,shaft,bore):Infinity;
+   if(shaft&&travel+.15<Math.min(bore.depth,insertionLimit(sourceRef,targetRef)))continue;
+   depth=Math.min(depth,travel);
+   // Seated poses use a tighter corridor to avoid jumping to a nearby hole.
+   let gap=Math.min(Math.sqrt(distanceSquared),from.point.distanceTo(seatPoint.copy(to.point).addScaledVector(to.normal,-depth))/.85);
    if(shaft&&bore.kind==='hole'&&bore.id!=='motor-output'){
     const axial=-seatPoint.copy(from.point).sub(to.point).dot(to.normal);
-    const clamped=Math.max(0,Math.min(insertionLimit(sourceRef,targetRef),axial));
+    const clamped=shaftSeatDepth(shaft,bore,travel,axial);
     const segmentGap=from.point.distanceTo(seatPoint.copy(to.point).addScaledVector(to.normal,-clamped));
-    if(segmentGap<=gap){gap=segmentGap;depth=clamped;}
+    if(segmentGap<=gap||shaft.profile==='square-drive'){gap=Math.min(segmentGap,gap);depth=clamped;}
    }
    if(gap>distance)continue;
    const score=gap+(1+from.normal.dot(to.normal))*distance*.35;
    const rankScore=score-(preferred?.target?.id===target.id&&preferred.sourceRef?.id===sourceRef.id&&preferred.targetRef?.id===targetRef.id?1.25:0);
    const canSeatPins=sourceRef.kind==='hole'&&!sourceRef.profile;
-   if(best&&!canSeatPins&&(best.support>0||rankScore>=best.rankScore))continue;
+   // A keyed socket is one real support too. Otherwise a nearby round hole
+   // with one aligned pin always wins, even when the shaft is perfectly aligned.
+   const driveSupport=shaft?.profile==='square-drive'&&bore.profile==='square-drive'?1:0;
+   if(best&&!canSeatPins&&(best.support>driveSupport||best.support===driveSupport&&rankScore>=best.rankScore))continue;
    const pose=matingPose(moving,sourceRef,target,targetRef,{depth,references});
    const matches=canSeatPins?indexedPinMatches({...moving,...pose},holes,findPins??=pinIndex(moving.id,parts,getRefs,1),1):[];
-   const support=matches.length;
+   const support=Math.max(driveSupport,matches.length);
    if(best&&(support<best.support||support===best.support&&rankScore>=best.rankScore))continue;
    const next={target,sourceRef,targetRef,gap,score,rankScore,depth,pose,support,matches};
    if(acceptCandidate&&!acceptCandidate(next))continue;

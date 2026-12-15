@@ -1,11 +1,12 @@
-import {assemblyMatingContext,movingAssemblyIds,nearestAssemblyMate,releaseAssemblyBoundary,occupiedAssemblyReferences} from './assembly-mating.js?v=physical-snap-112';
-import {attachmentTargets,focusedAttachmentTargets} from './attachment-targets.js?v=focused-targets-110';
+import {layeredPin,pinLayers} from './pin-layers.js?v=114';
+import {assemblyMatingContext,movingAssemblyIds,nearestAssemblyMate,releaseAssemblyBoundary,occupiedAssemblyReferences} from './assembly-mating.js?v=drive-116';
+import {attachmentTargets,focusedAttachmentTargets} from './attachment-targets.js?v=drive-116';
 import {assetUrl} from './platform.js';
 import {cachedVisibleBounds,VisibleBoxHelper} from './visible-bounds.js';
 import {compatibleReferences} from './connector-policy.js?v=compatibility-27';
 import {markerWorldSize,screenPoint as projectMarker} from './attachment-indicator.js?v=attach-points-103';
 import * as THREE from 'three';
-import {nearestMate,worldReference,matingPose,linkedPoses,insideSnapReleaseZone,SNAP_DISTANCE_MM} from './mating.js?v=physical-snap-112';
+import {nearestMate,worldReference,matingPose,linkedPoses,insideSnapReleaseZone,SNAP_DISTANCE_MM} from './mating.js?v=drive-116';
 export async function installDirectTools(api){
  const refs=api.references||(await(await fetch(assetUrl('connectors.json?v=iq-pin-28'), {cache:'no-store'})).json()).parts,$=id=>document.getElementById(id);
  let drag=null,pendingMove=null,candidate=null,ghost=null,transformIds=null,transformContext=null,lastPreview=0;
@@ -17,12 +18,16 @@ export async function installDirectTools(api){
  const pointerRay=new THREE.Raycaster(),pointer=new THREE.Vector2(),dragPoint=new THREE.Vector3(),screenPoint=new THREE.Vector3();
  const bar=document.createElement('div');bar.className='part-actions';bar.hidden=true;bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Selected part actions');
  for(const [id,label,tip] of [['turn','↻ 90°','Rotate selected part 90 degrees'],['flip','⇅','Reverse selected connector end'],['copy','⧉','Duplicate selected part'],['detach','Unlink','Detach selected part'],['remove','×','Remove selected part']]){const b=document.createElement('button');b.textContent=label;b.title=tip;b.setAttribute('aria-label',tip);b.dataset.action=id;b.onclick=()=>action(id);bar.append(b);}
+ const cycle=document.createElement('button');
+ cycle.type='button';cycle.textContent='Đổi khớp';cycle.hidden=true;
+ cycle.title='Chuyển chốt sang nấc tiếp theo trên cùng lỗ';
+ cycle.onclick=cyclePinSeat;bar.prepend(cycle);
  api.canvas.parentNode.append(bar);
  const handle=document.createElement('button');handle.className='depth-handle';handle.textContent='↕ Depth';handle.setAttribute('aria-label','Drag insertion depth');handle.hidden=true;api.canvas.parentNode.append(handle);
  const hint=document.createElement('div');hint.className='assembly-gesture-hint';hint.textContent='Alt + drag to duplicate · Drop near a compatible hole or pin to snap';api.canvas.parentNode.append(hint);
  function clearPreview(){if(ghost){api.scene.remove(ghost);ghost.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();});ghost=null;ghostParts.clear();}clearTargetPoints();candidate=null;}
- function blockForMate(mate){return {target:mate.target,sourceRef:mate.sourceRef,targetRef:mate.targetRef};}
- function blockReversedForMate(child){return {target:child.id,sourceRef:child.mate.targetRef,targetRef:child.mate.sourceRef};}
+ function blockForMate(mate){return {depth:mate.depth,target:mate.target,sourceRef:mate.sourceRef,targetRef:mate.targetRef};}
+ function blockReversedForMate(child){return {depth:child.mate.depth,target:child.id,sourceRef:child.mate.targetRef,targetRef:child.mate.sourceRef};}
  function appendSnapBlock(part,block){const blocks=Array.isArray(part.snapBlocked)?part.snapBlocked:[];blocks.push(block);const unique=new Map(blocks.map(item=>[`${item.target}:${item.sourceRef}:${item.targetRef}`,item]));part.snapBlocked=[...unique.values()];}
  function detachTouched(part){
   if(part.mate){appendSnapBlock(part,blockForMate(part.mate));delete part.mate;}
@@ -50,6 +55,8 @@ export async function installDirectTools(api){
   if(alt||!$('magnet').checked){clearPreview();return;}
   const now=performance.now();if(!force&&now-lastPreview<45)return;lastPreview=now;
   const ids=drag?.movingIds||transformIds;
+  const movingIds=new Set(ids||[part.id]);
+  if(!fixedTargets){const stationary=api.project().parts.filter(row=>!movingIds.has(row.id));fixedTargets=occupiedAssemblyReferences(assemblyMatingContext(stationary,refs));}
   let blockedFit=null;
   const acceptCandidate=proposal=>{
    if(!api.checkSnap)return true;
@@ -61,7 +68,7 @@ export async function installDirectTools(api){
   if(ids?.length>1){
    const context=drag?(drag.context??=assemblyMatingContext(drag.before.parts,refs)):transformContext;
    candidate=nearestAssemblyMate(api.project().parts,refs,ids,{distance:SNAP_DISTANCE_MM,context,preferred:candidate,acceptCandidate});
-  }else candidate=nearestMate(part,api.project().parts,refs,{distance:SNAP_DISTANCE_MM,preferred:candidate,acceptCandidate,excluded:$('move-joined').checked?[...linkedPoses(api.project().parts,part.id,part).keys()]:[],excludedMates:activeSnapBlocks(part)});
+  }else candidate=nearestMate(part,api.project().parts,refs,{occupied:fixedTargets,distance:SNAP_DISTANCE_MM,preferred:candidate,acceptCandidate,excluded:$('move-joined').checked?[...linkedPoses(api.project().parts,part.id,part).keys()]:[],excludedMates:activeSnapBlocks(part)});
   if(!candidate){clearPreview();if(blockedFit)api.status('Không thể ghép tại đây: thân chi tiết sẽ xuyên vào mô hình. Thử mặt lắp hoặc lỗ khác.');return;}
   if(!ghost){ghost=new THREE.Group();api.scene.add(ghost);}
   for(const copy of ghostParts.values())copy.visible=false;
@@ -75,8 +82,6 @@ export async function installDirectTools(api){
    }
    copy.visible=api.objects.get(row.id)?.visible!==false;api.transform(copy,row);
   }
-  const movingIds=new Set(ids||[part.id]);
-  if(!fixedTargets){const stationary=api.project().parts.filter(row=>!movingIds.has(row.id));fixedTargets=occupiedAssemblyReferences(assemblyMatingContext(stationary,refs));}
   const fullCandidate={...candidate,parts:candidate.parts||api.project().parts.map(row=>row.id===part.id?{...row,...candidate.pose}:row)};
   const targets=focusedAttachmentTargets(attachmentTargets(fullCandidate,api.project().parts.filter(row=>movingIds.has(row.id)),refs,fixedTargets,{includeSource:true}),{
    project:point=>projectMarker(point,api.camera,api.canvas.clientWidth,api.canvas.clientHeight)
@@ -91,6 +96,18 @@ export async function installDirectTools(api){
    point.scale.setScalar(markerWorldSize(point.position,api.camera,api.canvas.clientHeight,target.primary?14:target.matched?11:9)/.0036);
   }
   for(let i=targets.length;i<targetPoints.length;i++)targetPoints[i].visible=false;
+  const pin=candidate.sourceRef.kind==='pin'?candidate.sourceRef:candidate.targetRef;
+  if(pin.profile==='square-drive'){
+   const bore=pin===candidate.sourceRef?candidate.targetRef:candidate.sourceRef;
+   const mode=bore.id==='motor-output'?'Đầu ra động cơ':bore.profile==='square-drive'?'Lỗ vuông · truyền động':'Lỗ tròn · quay tự do';
+   api.status(`${mode} · sâu ${candidate.depth.toFixed(1)} mm · ${bore.id==='motor-output'?'Thả để gắn':'Kéo dọc trục để đổi vị trí'}`);
+   return;
+  }
+  if(layeredPin(pin)){
+   const seats=pinLayers(pin).reverse();
+   api.status(`Lớp ${seats.indexOf(candidate.depth)+1}/${seats.length} từ gờ chốt · ${candidate.depth.toFixed(2)} mm · Kéo dọc chốt để đổi lớp, thả để gắn.`);
+   return;
+  }
   api.status(`Thả để ghép ${ids?.length>1?ids.length+' chi tiết thành cụm':'chi tiết'} · ${candidate.support||1} điểm khớp · đích ${candidate.target.label||candidate.target.sku}${candidate.targetRef.profile&&candidate.targetRef.kind==='pin'?` · cách đầu trục ${candidate.depth.toFixed(1)} mm (kéo dọc trục để đổi vị trí)`:''}.`);
  }
 
@@ -202,6 +219,49 @@ export async function installDirectTools(api){
  handle.addEventListener('pointercancel',cancelPointer);
  document.addEventListener('keydown',e=>{if(drag&&(e.key==='Escape'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'))){e.preventDefault();e.stopImmediatePropagation();end(true);}else if(drag&&['v','r','delete','backspace'].includes(e.key.toLowerCase())){e.preventDefault();e.stopImmediatePropagation();}},true);
  function depthLink(part){const mate=part?.mate,target=api.project().parts.find(p=>p.id===mate?.target),s=refs[part?.sku]?.find(r=>r.id===mate?.sourceRef),t=refs[target?.sku]?.find(r=>r.id===mate?.targetRef);if(!s||!t)return null;const a=worldReference(part,s),b=worldReference(target,t);return {point:a.point.multiplyScalar(.001),normal:b.normal,depth:-worldReference(part,s).point.sub(b.point).dot(b.normal)};}
+ async function cyclePinSeat(){
+  const parts=api.project().parts,part=parts.find(p=>p.id===api.selected());
+  if(drag||api.busy()||api.preview()||!part?.mate||api.isLocked?.(part.id))return;
+  const target=parts.find(p=>p.id===part.mate.target);
+  const hole=refs[target?.sku]?.find(r=>r.id===part.mate.targetRef);
+  if(hole?.kind!=='hole')return;
+  const contacts=assemblyMatingContext(parts,refs).contacts;
+  if(contacts.some(c=>c.target===part.id&&c.part!==target.id||c.part===part.id)){
+   api.status('Tháo các chi tiết khác trên chốt trước khi đổi khớp.');return;
+  }
+  const axis=worldReference(target,hole).normal,seats=[];
+  for(const tip of refs[part.sku]){
+   if(tip.kind!=='pin'||tip.internalFace||tip.profile)continue;
+   const normal=worldReference(part,tip).normal;
+   const face=normal.dot(axis)<-.999?hole:refs[target.sku].find(r=>{
+    if(r.kind!=='hole'||r.internalFace||worldReference(target,r).normal.dot(normal)>-.999)return false;
+    const delta=new THREE.Vector3(...r.point).sub(new THREE.Vector3(...hole.point));
+    return delta.addScaledVector(new THREE.Vector3(...hole.normal),hole.depth).length()<.2;
+   });
+   if(!compatibleReferences(tip,face,part.sku,target.sku))continue;
+   for(const depth of layeredPin(tip)?pinLayers(tip):[tip.depth]){
+    const center=worldReference(target,face).point.addScaledVector(normal,depth);
+    const position=center.sub(worldReference(part,tip).point).add(new THREE.Vector3(...part.position)).toArray();
+    seats.push({...part,position,mate:{...part.mate,sourceRef:tip.id,targetRef:face.id,depth}});
+   }
+  }
+  // Use a stable axis even when switching to the opposite plate face.
+  const orderAxis=worldReference(part,refs[part.sku].find(layeredPin)).normal;
+  seats.sort((a,b)=>new THREE.Vector3(...a.position).sub(new THREE.Vector3(...b.position)).dot(orderAxis));
+  const current=seats.findIndex(s=>s.mate.sourceRef===part.mate.sourceRef&&Math.abs(s.mate.depth-part.mate.depth)<.3);
+  for(let i=1;i<=seats.length;i++){
+   const next=seats[(current+i)%seats.length];
+   if(next===seats[current])break;
+   const fit=api.checkSnap?.(parts.map(p=>p===part?next:p),[part.id]);
+   if(fit&&!fit.ok)continue;
+   api.checkpoint();Object.assign(part,next);delete part.snapBlocked;
+   api.transform(api.objects.get(part.id),part);
+   const saved=await api.save(true,{autoAttach:false});api.warnings();api.refreshSelection();
+   if(saved)api.status(`Đã đổi khớp · độ sâu ${part.mate.depth.toFixed(2)} mm · Ctrl+Z để hoàn tác.`);
+   return;
+  }
+  api.status('Không còn khớp khác phù hợp trên lỗ này.');
+ }
  async function action(name){if(drag||api.busy()||api.preview())return;api.closePreviews();const part=api.project().parts.find(p=>p.id===api.selected());if(!part)return;if(name==='copy'){ $('duplicate').click();return;}if(name==='remove'){$('delete').click();return;}api.checkpoint();const before=structuredClone(api.project().parts);if(name==='detach'){detachTouched(part);}else{const mate=part.mate,target=api.project().parts.find(p=>p.id===mate?.target),sourceRef=refs[part.sku]?.find(r=>r.id===mate?.sourceRef),targetRef=refs[target?.sku]?.find(r=>r.id===mate?.targetRef);
  if(name==='flip'&&sourceRef&&targetRef){const alternatives=(refs[part.sku]||[]).filter(r=>r.kind===sourceRef.kind&&!r.profile&&!sourceRef.profile&&Math.abs(r.radius-sourceRef.radius)<.25&&new THREE.Vector3().fromArray(r.normal).dot(new THREE.Vector3().fromArray(sourceRef.normal))<-.99);const next=alternatives.sort((a,b)=>new THREE.Vector3().fromArray(b.point).distanceTo(new THREE.Vector3().fromArray(sourceRef.point))-new THREE.Vector3().fromArray(a.point).distanceTo(new THREE.Vector3().fromArray(sourceRef.point)))[0];if(next){const link=depthLink(part);Object.assign(part,matingPose(part,next,target,targetRef,{depth:link.depth,twist:mate.twist||0,flip:mate.flip||false}));part.mate.sourceRef=next.id;}}
  else{const oldQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(...part.rotation.map(THREE.MathUtils.degToRad))),axis=sourceRef&&name==='turn'?new THREE.Vector3().fromArray(sourceRef.normal).applyQuaternion(oldQ):new THREE.Vector3(name==='flip'?1:0,name==='flip'?0:1,0).applyQuaternion(oldQ),q=new THREE.Quaternion().setFromAxisAngle(axis,THREE.MathUtils.degToRad(name==='flip'?180:90)).multiply(oldQ);if(sourceRef){const anchor=worldReference(part,sourceRef).point;part.position=anchor.sub(new THREE.Vector3().fromArray(sourceRef.point).applyQuaternion(q)).toArray();}const e=new THREE.Euler().setFromQuaternion(q);part.rotation=[e.x,e.y,e.z].map(THREE.MathUtils.radToDeg);if(mate)mate.twist=((mate.twist||0)+(name==='flip'?180:90))%360;}
@@ -228,12 +288,21 @@ export async function installDirectTools(api){
   if(hidden){handle.hidden=drag?.kind!=='depth';return;}
   const bounds=cachedVisibleBounds(obj);
   if(bounds.isEmpty()){bar.hidden=true;handle.hidden=true;return;}
+  const selected=api.project().parts.find(p=>p.id===active);
+  const canCycle=!multiple&&!!selected?.mate&&refs[selected.sku]?.some(layeredPin);
+  if(cycle.hidden===!!canCycle)cycle.hidden=!canCycle;
   const rect=api.canvas.getBoundingClientRect(),width=bar.offsetWidth,height=bar.offsetHeight;
   const center=bounds.getCenter(screenPoint).project(api.camera),x=(center.x+1)/2*rect.width;
   let top=Infinity,bottom=-Infinity;
   for(const xx of [bounds.min.x,bounds.max.x])for(const yy of [bounds.min.y,bounds.max.y])for(const zz of [bounds.min.z,bounds.max.z]){
    const y=(-screenPoint.set(xx,yy,zz).project(api.camera).y+1)/2*rect.height;
    top=Math.min(top,y);bottom=Math.max(bottom,y);
+  }
+  // The free end can project beyond the selected plate's bounding box.
+  const exposedTips=api.canvas.parentNode.querySelectorAll('.quick-point-hit[data-exposed-pin]:not([hidden])');
+  for(const tip of exposedTips){
+   const py=parseFloat(tip.style.top);
+   if(Number.isFinite(py)){top=Math.min(top,py-12);bottom=Math.max(bottom,py+12);}
   }
   const y=top>height+20?top-height-14:bottom+14;
   const link=depthLink(api.project().parts.find(part=>part.id===active));
@@ -242,8 +311,22 @@ export async function installDirectTools(api){
   const hideHandle=!link;if(handle.hidden!==hideHandle)handle.hidden=hideHandle;
   if(link){
    const p=screenPoint.copy(link.point).addScaledVector(link.normal,.012).project(api.camera);
-   handle.style.left=Math.round(Math.max(12,Math.min(rect.width-100,(p.x+1)/2*rect.width)))+'px';
-   handle.style.top=Math.round(Math.max(12,Math.min(rect.height-45,(-p.y+1)/2*rect.height)))+'px';
+   let hx=Math.max(12,Math.min(rect.width-100,(p.x+1)/2*rect.width));
+   let hy=Math.max(12,Math.min(rect.height-45,(-p.y+1)/2*rect.height));
+   if(exposedTips.length){
+    const w=handle.offsetWidth,h=handle.offsetHeight;
+    for(const tip of exposedTips){
+     const dx=parseFloat(tip.style.left)-hx,dy=parseFloat(tip.style.top)-hy;
+     if(dx< -14||dx>w+14||dy< -14||dy>h+14)continue;
+     // Dock depth adjustment beside the toolbar when it covers a free seat.
+     const bx=parseFloat(bar.style.left),by=parseFloat(bar.style.top);
+     hx=bx+width+w+16<rect.width?bx+width+8:Math.max(8,bx-w-8);
+     hy=by;
+     break;
+    }
+   }
+   handle.style.left=Math.round(hx)+'px';
+   handle.style.top=Math.round(hy)+'px';
    const title=`Insertion ${link.depth.toFixed(1)} mm`;if(handle.title!==title)handle.title=title;
   }
  }
