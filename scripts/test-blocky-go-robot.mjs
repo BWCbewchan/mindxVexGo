@@ -8,7 +8,7 @@ try{
  await fs.mkdir('artifacts/blocky',{recursive:true});
  const p=await b.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(240000);
  p.on('pageerror',e=>errors.push(e.message));
- const model=p.waitForResponse(r=>r.url().endsWith('/robot-models/vex-go-super-code-base.glb'));
+ const model=p.waitForResponse(r=>r.url().endsWith('/robot-models/go-super-code-base-2-0.glb'));
  const n=v=>({shadow:{type:'math_number',fields:{NUM:v}}});
  const program={blocks:{languageVersion:0,blocks:[{type:'robot_when_started',x:420,y:80,next:{block:{type:'vex_drive_for',fields:{DIRECTION:'FORWARD',UNIT:'MM'},inputs:{DISTANCE:n(1500)},next:{block:{type:'vex_turn_for',fields:{DIRECTION:'RIGHT'},inputs:{DEGREES:n(90)}}}}}}]}};
  await p.addInitScript(v=>{try{localStorage.setItem('robocode.workspace.draft',v)}catch{}},JSON.stringify(program));

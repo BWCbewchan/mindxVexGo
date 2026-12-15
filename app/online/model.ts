@@ -23,9 +23,9 @@ export const concepts = (code: string) => code.split(/[;,]/).map(t => t.trim()).
 /** Basic lessons have no competition field; send them to the matching virtual robot tool. */
 export function basicPractice(title: string): { href: string; label: string; hint: string }[] {
   const t = title.toLowerCase();
-  if (t.includes('mê cung')) return [{ href: '/blocky', label: 'Mở RoboCode · Mê cung', hint: 'Sân mê cung 3D, khối lệnh kéo thả' }, { href: '/robolab?view=practice', label: 'Bài luyện RoboLab', hint: 'Dò line và tránh vật cản' }];
-  if (t.includes('rác') || t.includes('dọn')) return [{ href: '/blocky', label: 'Mở RoboCode · Lấy vật', hint: 'Robot có nam châm để gom vật' }, { href: '/simulation', label: 'Robot ảo 3D', hint: 'Dùng chính robot bạn đã lắp' }];
-  return [{ href: '/simulation', label: 'Mở robot ảo 3D', hint: 'Khối lệnh VEXcode GO trên sân ảo' }, { href: '/blocky', label: 'Mở RoboCode', hint: '17 sân thử thách có lộ trình' }];
+  if (t.includes('mê cung')) return [{ href: '/blocky?challenge=maze-slalom', label: 'Mở RoboCode · Mê cung', hint: 'Sân mê cung 3D, khối lệnh kéo thả' }, { href: '/robolab?view=practice', label: 'Bài luyện RoboLab', hint: 'Dò line và tránh vật cản' }];
+  if (t.includes('rác') || t.includes('dọn')) return [{ href: '/blocky?challenge=metal-retrieval', label: 'Mở RoboCode · Lấy vật', hint: 'Robot có nam châm để gom vật' }];
+  return [{ href: '/blocky', label: 'Mở RoboCode', hint: 'Lập trình và chạy thử trên sân 3D' }];
 }
 
 /** Lessons sharing a board form one stage ("chặng"). */
@@ -141,6 +141,6 @@ export function savePlatform(id: PlatformId) { try { localStorage.setItem(PLATFO
 /** Practice tools for Basic lessons, per platform. */
 export function platformTools(id: PlatformId, title: string) {
   const sim = id === 'lego' ? { href: '/robolab?view=practice', label: 'RoboLab · robot LEGO ảo', hint: 'Khối lệnh hoặc Pybricks Python trên sân 3D' }
-    : { href: `/simulation?platform=${id}`, label: `Robot ảo ${id === 'vexiq' ? 'VEX IQ' : 'VEX GO'}`, hint: id === 'vexiq' ? 'Khối lệnh VEXcode IQ trên sân 3D' : 'Khối lệnh VEXcode GO trên sân 3D' };
-  return [sim, ...basicPractice(title).filter(p => !p.href.startsWith('/simulation'))];
+    : { href: `/blocky?platform=${id}`, label: `Robot ảo ${id === 'vexiq' ? 'VEX IQ' : 'VEX GO'}`, hint: id === 'vexiq' ? 'Khối lệnh VEXcode IQ trên sân 3D' : 'Khối lệnh VEXcode GO trên sân 3D' };
+  return [sim, ...basicPractice(title).filter(p => !p.href.startsWith('/blocky'))];
 }

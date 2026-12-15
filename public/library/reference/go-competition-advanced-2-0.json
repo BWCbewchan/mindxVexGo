@@ -1,0 +1,3480 @@
+{
+ "version": 1,
+ "platform": "vexgo",
+ "title": "GO Competition Advanced 2.0",
+ "hideCables": true,
+ "parts": [
+  {
+   "id": "dc3d1eed-ea24-7458-ebf8-af2f32a463a3",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -9.759,
+    32.131,
+    36.53905
+   ],
+   "rotation": [
+    89.26286,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "6cb3c8f4-0107-a0dd-3d41-81b82289c92d",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    41.041,
+    32.131,
+    49.23905
+   ],
+   "rotation": [
+    89.26286,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "d18a8cfb-0a70-8733-358a-17f8f9ea1a50",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -60.559,
+    6.73105,
+    100.03902
+   ],
+   "rotation": [
+    -156.81459,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "e0051ab4-aded-22ea-256f-d96ceabef32b",
+    "sourceRef": "1",
+    "targetRef": "6",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c2048194-0dbe-dacd-d85e-0232d9f9e869",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -60.559,
+    19.43099,
+    74.63905
+   ],
+   "rotation": [
+    -78.45595,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "e0051ab4-aded-22ea-256f-d96ceabef32b",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b970fe2e-6d87-2b3d-5014-e1d4c8d04668",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    41.041,
+    19.43105,
+    74.63902
+   ],
+   "rotation": [
+    -156.81459,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "ddd6f121-de90-0656-9a1d-bc8174677f51",
+    "sourceRef": "1",
+    "targetRef": "48",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8e12800d-66fd-3ff9-703e-e291d80fa993",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    41.041,
+    6.73105,
+    100.03902
+   ],
+   "rotation": [
+    -156.81459,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "ddd6f121-de90-0656-9a1d-bc8174677f51",
+    "sourceRef": "1",
+    "targetRef": "19",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "fcf94015-762a-f240-8e6e-3f4b06daa136",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -54.209,
+    6.73105,
+    87.33902
+   ],
+   "rotation": [
+    -161.77629,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "b08f26a0-930c-6387-82ea-ee2d612ca780",
+    "sourceRef": "1",
+    "targetRef": "1",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "112ae241-2467-a5d4-0c65-016379897d4e",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    34.691,
+    6.73105,
+    87.33902
+   ],
+   "rotation": [
+    -156.81459,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "b66c6412-7b3d-f04a-cf3c-1ecac75e2da4",
+    "sourceRef": "4",
+    "targetRef": "3",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ec4af07e-91df-9716-5e47-da9ee50648b8",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -19.027,
+    21.67905,
+    103.79702
+   ],
+   "rotation": [
+    -156.81459,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "edfb2070-03c3-c087-cdfa-0e939e519aec",
+    "sourceRef": "1",
+    "targetRef": "13",
+    "depth": 4.731770000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "32f35bdb-91e4-f8b3-a86e-c77784f1fb24",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -9.759,
+    32.131,
+    49.23905
+   ],
+   "rotation": [
+    89.26286,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "1a0a2f06-ab1c-e608-58d2-f88e86353985",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -19.027,
+    4.48305,
+    108.98002
+   ],
+   "rotation": [
+    -159.2334,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "edfb2070-03c3-c087-cdfa-0e939e519aec",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "13d2f521-c123-6ad7-20bf-0de5efe2d62c",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    21.99101,
+    32.13105,
+    17.489
+   ],
+   "rotation": [
+    -90,
+    -73.03176,
+    -180
+   ],
+   "mate": {
+    "target": "a6728a38-8bdb-e704-0f61-755b8d9d80c9",
+    "sourceRef": "4",
+    "targetRef": "10",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2ed1b765-2a2b-a8b9-a845-494380135633",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    34.69101,
+    19.43105,
+    17.489
+   ],
+   "rotation": [
+    -90,
+    -73.03176,
+    -180
+   ],
+   "mate": {
+    "target": "a6728a38-8bdb-e704-0f61-755b8d9d80c9",
+    "sourceRef": "4",
+    "targetRef": "4",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "838264bd-6e04-f4ff-56d7-d1932b92bfcb",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -54.20899,
+    19.43105,
+    17.489
+   ],
+   "rotation": [
+    -90,
+    -73.03176,
+    -180
+   ],
+   "mate": {
+    "target": "b3546805-86ee-ad48-89eb-1b32bcee6bb8",
+    "sourceRef": "1",
+    "targetRef": "75",
+    "depth": 4.731769999999994,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bc24c952-1008-5e39-8bbb-134e132fffad",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -41.50897,
+    32.13104,
+    17.489
+   ],
+   "rotation": [
+    -90,
+    -47.61177,
+    180
+   ],
+   "mate": {
+    "target": "b3546805-86ee-ad48-89eb-1b32bcee6bb8",
+    "sourceRef": "1",
+    "targetRef": "66",
+    "depth": 4.731770000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a409e81b-68e0-0909-189d-6009d1307dff",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    47.391,
+    25.78105,
+    106.38902
+   ],
+   "rotation": [
+    -156.81459,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "ddd6f121-de90-0656-9a1d-bc8174677f51",
+    "sourceRef": "4",
+    "targetRef": "10",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dd82826a-38cd-7a69-0b4e-9e477613f53a",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -60.559,
+    6.731,
+    49.23905
+   ],
+   "rotation": [
+    89.26286,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "6f39f9ac-5f2c-7cfc-b59a-ad83e34b6287",
+    "sourceRef": "1",
+    "targetRef": "71",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "15f0ea0b-9612-7d69-42c3-91555cf0fdb8",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    47.391,
+    13.08105,
+    106.38902
+   ],
+   "rotation": [
+    -156.81459,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "ddd6f121-de90-0656-9a1d-bc8174677f51",
+    "sourceRef": "4",
+    "targetRef": "9",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f64ecc58-7689-2084-5843-2d865b24c23f",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -66.909,
+    25.78103,
+    106.38904
+   ],
+   "rotation": [
+    -132.33438,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "6e87b3b0-bb13-9fc4-21cd-aad2f02cd2f6",
+    "sourceRef": "4",
+    "targetRef": "1",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c7a5e70b-12a7-25ba-bf18-eeb44805bd26",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -66.909,
+    13.08104,
+    106.38902
+   ],
+   "rotation": [
+    -154.29422,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "6e87b3b0-bb13-9fc4-21cd-aad2f02cd2f6",
+    "sourceRef": "4",
+    "targetRef": "11",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5e92b7d2-4156-8f34-39bf-9f7225b7d640",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -41.50902,
+    13.08105,
+    138.139
+   ],
+   "rotation": [
+    -90,
+    66.81461,
+    0
+   ],
+   "mate": {
+    "target": "5b97cdf5-c38f-00b9-f1b3-02bb8aa2dfcd",
+    "sourceRef": "4",
+    "targetRef": "44",
+    "depth": 4.731769999999983,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "42c5c0dd-ed4a-1c9c-9796-f982b5c72486",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -41.50902,
+    25.78105,
+    138.139
+   ],
+   "rotation": [
+    -90,
+    66.81461,
+    0
+   ],
+   "mate": {
+    "target": "5b97cdf5-c38f-00b9-f1b3-02bb8aa2dfcd",
+    "sourceRef": "4",
+    "targetRef": "43",
+    "depth": 4.731769999999983,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b0d70ad0-c09d-677a-51d7-aab153a86bcf",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    21.99098,
+    13.08105,
+    138.139
+   ],
+   "rotation": [
+    -90,
+    66.81461,
+    0
+   ],
+   "mate": {
+    "target": "5b97cdf5-c38f-00b9-f1b3-02bb8aa2dfcd",
+    "sourceRef": "4",
+    "targetRef": "14",
+    "depth": 4.731769999999983,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "52be0bcd-9cf6-3b27-38ee-48e92c54e4d9",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    21.99098,
+    25.78105,
+    138.139
+   ],
+   "rotation": [
+    -90,
+    66.81461,
+    0
+   ],
+   "mate": {
+    "target": "5b97cdf5-c38f-00b9-f1b3-02bb8aa2dfcd",
+    "sourceRef": "4",
+    "targetRef": "13",
+    "depth": 4.731769999999983,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5d0f5f14-c612-173e-4246-922b88bd046b",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    41.041,
+    57.531,
+    100.03905
+   ],
+   "rotation": [
+    -92.27291,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "95a47561-024b-a13f-68d1-057d4de26ad5",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "97319237-c103-90dc-61d3-227b17a41617",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -60.559,
+    6.731,
+    36.53905
+   ],
+   "rotation": [
+    87.61799,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "6f39f9ac-5f2c-7cfc-b59a-ad83e34b6287",
+    "sourceRef": "1",
+    "targetRef": "85",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8bbf73b4-423f-4655-bb10-ceda002cc961",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -60.559,
+    57.531,
+    87.33905
+   ],
+   "rotation": [
+    -84.94581,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "5f2d5d0e-e140-0047-7d9a-c2bd7dfca2a5",
+    "sourceRef": "4",
+    "targetRef": "7",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "128455eb-1ee1-231e-7bf6-b48af1543f26",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    41.041,
+    57.53105,
+    87.33901
+   ],
+   "rotation": [
+    -172.73827,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "95a47561-024b-a13f-68d1-057d4de26ad5",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f7a4477c-9e5c-76e3-b0cd-6f7b451b3f89",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    34.691,
+    95.63095,
+    87.339
+   ],
+   "rotation": [
+    -177.73084,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "f0447a3a-e7ca-6fc8-8f52-6c91f46174f8",
+    "sourceRef": "4",
+    "targetRef": "38",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d02087b9-0f40-1215-21e8-cd97c7dbb1ac",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    15.641,
+    159.13098,
+    87.33905
+   ],
+   "rotation": [
+    -69.07601,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "f33e8ffe-5e25-09a1-35f3-5a3a47a122ee",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.731770000000008,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e9558806-8913-83f4-870d-90fb6a4c7e38",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    34.691,
+    82.93102,
+    87.33895
+   ],
+   "rotation": [
+    110.92399,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "f0447a3a-e7ca-6fc8-8f52-6c91f46174f8",
+    "sourceRef": "1",
+    "targetRef": "32",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b37d0c43-9ba5-e30a-5376-f5edee708b41",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    15.641,
+    121.03098,
+    100.03895
+   ],
+   "rotation": [
+    -110.92399,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "f33e8ffe-5e25-09a1-35f3-5a3a47a122ee",
+    "sourceRef": "4",
+    "targetRef": "21",
+    "depth": 4.731770000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ed8f1c17-80c5-0bf5-4200-fecca7ed7b26",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -60.559,
+    57.53102,
+    100.03905
+   ],
+   "rotation": [
+    69.07601,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "5f2d5d0e-e140-0047-7d9a-c2bd7dfca2a5",
+    "sourceRef": "1",
+    "targetRef": "9",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "78300954-a92e-8bc4-4935-550de249cf69",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    15.641,
+    101.98102,
+    93.68895
+   ],
+   "rotation": [
+    110.1791,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "2a3552b3-e0ae-ca10-6fab-8318eb0a269f",
+    "sourceRef": "4",
+    "targetRef": "7",
+    "depth": 4.534769999999998,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2b64a330-c426-c85e-612d-eaedb594f271",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -35.156,
+    101.98095,
+    93.689
+   ],
+   "rotation": [
+    -177.73084,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "fee446e8-84fe-1d5e-f88e-173514e13f10",
+    "sourceRef": "1",
+    "targetRef": "29",
+    "depth": 4.728769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "58ff628c-7ded-7feb-991f-ddaf2a8382f8",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -35.159,
+    121.031,
+    100.03905
+   ],
+   "rotation": [
+    -92.26915,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "fee446e8-84fe-1d5e-f88e-173514e13f10",
+    "sourceRef": "4",
+    "targetRef": "19",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a38b07f5-0275-325b-d65d-9e1b98af56b7",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -60.559,
+    32.131,
+    36.53905
+   ],
+   "rotation": [
+    89.26286,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "6f39f9ac-5f2c-7cfc-b59a-ad83e34b6287",
+    "sourceRef": "1",
+    "targetRef": "87",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e894a254-4ae1-3053-2d96-5a3fca8b0549",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -35.159,
+    159.131,
+    87.33905
+   ],
+   "rotation": [
+    -92.26915,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "fee446e8-84fe-1d5e-f88e-173514e13f10",
+    "sourceRef": "4",
+    "targetRef": "2",
+    "depth": 4.731769999999983,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dc3a371a-e698-d64d-6b25-d550c48ef257",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    15.641,
+    76.58102,
+    93.68895
+   ],
+   "rotation": [
+    110.1791,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "2a3552b3-e0ae-ca10-6fab-8318eb0a269f",
+    "sourceRef": "4",
+    "targetRef": "29",
+    "depth": 4.534770000000005,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "cda48539-cd39-5566-e39f-2bbac45f9262",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -22.463,
+    115.56597,
+    75.87404
+   ],
+   "rotation": [
+    -47.26919,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "8cbf42b7-2ae5-4c6e-f38b-21c6dfa2eb78",
+    "sourceRef": "4",
+    "targetRef": "24",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d854e7e5-418a-a4ea-7fab-8d8fef6f0daf",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -22.463,
+    104.63697,
+    52.94604
+   ],
+   "rotation": [
+    -47.26919,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "8cbf42b7-2ae5-4c6e-f38b-21c6dfa2eb78",
+    "sourceRef": "4",
+    "targetRef": "20",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "935722d3-a644-bf85-f502-569e1d2830e8",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    21.99103,
+    48.172,
+    -57.79496
+   ],
+   "rotation": [
+    -180,
+    52.20233,
+    180
+   ],
+   "mate": {
+    "target": "5fc5d38c-5ddb-4c20-610c-cbbedbf9d6b0",
+    "sourceRef": "4",
+    "targetRef": "13",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e2bca4bf-6060-eb8f-9734-51dd91f65283",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -41.50896,
+    48.172,
+    -70.49497
+   ],
+   "rotation": [
+    -180,
+    42.73082,
+    180
+   ],
+   "mate": {
+    "target": "004edd7c-3b88-8f9c-5674-728f9d7bc0c7",
+    "sourceRef": "4",
+    "targetRef": "11",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "10463461-ce6f-63ab-d608-e8f5cb37d153",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -60.559,
+    32.13101,
+    49.23905
+   ],
+   "rotation": [
+    80.29508,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "6f39f9ac-5f2c-7cfc-b59a-ad83e34b6287",
+    "sourceRef": "1",
+    "targetRef": "73",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "0531f70c-03d7-13b5-0654-99f5c9f6f353",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    21.99104,
+    48.172,
+    -70.49497
+   ],
+   "rotation": [
+    -180,
+    42.73082,
+    180
+   ],
+   "mate": {
+    "target": "5fc5d38c-5ddb-4c20-610c-cbbedbf9d6b0",
+    "sourceRef": "4",
+    "targetRef": "11",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6fa838f5-92e8-e22f-95e1-33ac3e094701",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -41.50896,
+    48.172,
+    -57.79497
+   ],
+   "rotation": [
+    -180,
+    42.73082,
+    180
+   ],
+   "mate": {
+    "target": "004edd7c-3b88-8f9c-5674-728f9d7bc0c7",
+    "sourceRef": "4",
+    "targetRef": "13",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d181028d-9aef-489b-6a6e-185809460ee8",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    2.937,
+    115.56604,
+    75.87397
+   ],
+   "rotation": [
+    -36.57439,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "e2d6e236-8cf1-8d43-e6e8-37caf401dd3a",
+    "sourceRef": "4",
+    "targetRef": "24",
+    "depth": 4.731769999999994,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "af8583f5-b274-ae79-4fa2-77b190278b3c",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    2.937,
+    104.637,
+    52.94595
+   ],
+   "rotation": [
+    -89.20416,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "e2d6e236-8cf1-8d43-e6e8-37caf401dd3a",
+    "sourceRef": "4",
+    "targetRef": "20",
+    "depth": 4.731769999999994,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4a4ab447-9c60-90ee-0d7b-fd8077770fcb",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -22.459,
+    19.43097,
+    4.78904
+   ],
+   "rotation": [
+    127.79767,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "d0ccb36d-e395-01d3-d689-4c7b0dc4bd0f",
+    "sourceRef": "4",
+    "targetRef": "2",
+    "depth": 4.731770000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dfab13f2-d6dd-8f18-2653-14bec8b51cd2",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -22.459,
+    6.73097,
+    4.78904
+   ],
+   "rotation": [
+    127.79767,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "69ac4734-04e9-00f3-a17a-e39c23caee24",
+    "sourceRef": "4",
+    "targetRef": "2",
+    "depth": 4.731770000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "571dd67d-c023-7643-8a35-b0f9d181af50",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -16.10897,
+    45.60097,
+    -17.66197
+   ],
+   "rotation": [
+    -135,
+    52.20234,
+    180
+   ],
+   "mate": {
+    "target": "82896f05-c136-edce-c0d0-2b617b8c22fd",
+    "sourceRef": "4",
+    "targetRef": "4",
+    "depth": 4.7319533215128695,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d6a53afd-4073-86b5-7405-c047278a2d73",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -3.40897,
+    36.62097,
+    -8.68197
+   ],
+   "rotation": [
+    -135,
+    52.20234,
+    180
+   ],
+   "mate": {
+    "target": "82896f05-c136-edce-c0d0-2b617b8c22fd",
+    "sourceRef": "4",
+    "targetRef": "10",
+    "depth": 4.731951104944717,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6880f83a-a0fc-f6d1-be6a-951b94fdfc6a",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    41.041,
+    6.731,
+    49.23905
+   ],
+   "rotation": [
+    89.26286,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "c000d06c-dcf3-53d3-c388-14af65939f7f",
+    "sourceRef": "1",
+    "targetRef": "31",
+    "depth": 4.534770000000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b56196bf-fb40-e47f-70a4-d14fe504e635",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    41.041,
+    6.731,
+    36.53905
+   ],
+   "rotation": [
+    89.26286,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "c000d06c-dcf3-53d3-c388-14af65939f7f",
+    "sourceRef": "1",
+    "targetRef": "29",
+    "depth": 4.534770000000009,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dab9684b-ba0f-be0d-020c-1784d93ab15d",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    41.041,
+    32.131,
+    36.53905
+   ],
+   "rotation": [
+    89.26286,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "c000d06c-dcf3-53d3-c388-14af65939f7f",
+    "sourceRef": "1",
+    "targetRef": "7",
+    "depth": 4.534770000000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "95a47561-024b-a13f-68d1-057d4de26ad5",
+   "sku": "228-2500-003",
+   "label": "Yellow Beam",
+   "position": [
+    44.216,
+    57.531,
+    80.989
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "20d73b91-959f-2b80-c32d-6121030cc0cb",
+    "sourceRef": "4",
+    "targetRef": "8",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5f2d5d0e-e140-0047-7d9a-c2bd7dfca2a5",
+   "sku": "228-2500-003",
+   "label": "Yellow Beam",
+   "position": [
+    -63.734,
+    57.531,
+    80.989
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "52c6040e-4636-2f6d-6305-9b9ce2055c87",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 2.1999999999999886,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5fc5d38c-5ddb-4c20-610c-cbbedbf9d6b0",
+   "sku": "228-2500-007",
+   "label": "Dark Gray Beam",
+   "position": [
+    21.991,
+    51.347,
+    -76.845
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "568d1f15-9d57-c26f-2448-60d3a23665ad",
+    "sourceRef": "18",
+    "targetRef": "47",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "004edd7c-3b88-8f9c-5674-728f9d7bc0c7",
+   "sku": "228-2500-007",
+   "label": "Dark Gray Beam",
+   "position": [
+    -41.509,
+    51.347,
+    -76.845
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "d04bdd39-8441-2360-335c-016cd7c4e546",
+    "sourceRef": "16",
+    "targetRef": "47",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8cbf42b7-2ae5-4c6e-f38b-21c6dfa2eb78",
+   "sku": "228-2500-011",
+   "label": "Black Beam",
+   "position": [
+    -25.638,
+    90.975,
+    24.28499
+   ],
+   "rotation": [
+    -115.48569,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+    "sourceRef": "26",
+    "targetRef": "square-shaft-end-a",
+    "depth": 36.31800000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e2d6e236-8cf1-8d43-e6e8-37caf401dd3a",
+   "sku": "228-2500-011",
+   "label": "Black Beam",
+   "position": [
+    6.112,
+    90.97499,
+    24.28499
+   ],
+   "rotation": [
+    64.51431,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+    "sourceRef": "26",
+    "targetRef": "square-shaft-end-b",
+    "depth": 36.325999999999986,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "1111dbe8-0e1c-404d-bdbc-903e6d4f4590",
+   "sku": "228-2500-013",
+   "label": "Gray Beam",
+   "position": [
+    6.116,
+    121.82,
+    35.759
+   ],
+   "rotation": [
+    -115.50749,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "e7fb3476-8acf-66d5-09da-20717040727b",
+    "sourceRef": "5",
+    "targetRef": "1",
+    "depth": 11.08176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "343bfed9-b72b-40ac-7edb-4d623bae4b72",
+   "sku": "228-2500-013",
+   "label": "Gray Beam",
+   "position": [
+    -25.634,
+    121.82,
+    35.759
+   ],
+   "rotation": [
+    64.49251,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "965ded6d-8678-ca77-0200-497c8e98b6d9",
+    "sourceRef": "26",
+    "targetRef": "1",
+    "depth": 11.081769999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b08f26a0-930c-6387-82ea-ee2d612ca780",
+   "sku": "228-2500-018",
+   "label": "Green Large Beam",
+   "position": [
+    -51.034,
+    13.081,
+    100.039
+   ],
+   "rotation": [
+    -90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "dc151472-f52f-6ff1-06f2-3f77f52cbde1",
+    "sourceRef": "12",
+    "targetRef": "square-shaft-end-b",
+    "depth": 10.789000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b66c6412-7b3d-f04a-cf3c-1ecac75e2da4",
+   "sku": "228-2500-018",
+   "label": "Green Large Beam",
+   "position": [
+    31.516,
+    13.081,
+    100.039
+   ],
+   "rotation": [
+    -90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "c06d726b-9776-d56b-d34d-46c1d1df157a",
+    "sourceRef": "16",
+    "targetRef": "4",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "4553eb60-ac25-c2ad-3b20-7866ecc8502c",
+   "sku": "228-2500-019",
+   "label": "Yellow Large Beam",
+   "position": [
+    12.466,
+    140.081,
+    93.689
+   ],
+   "rotation": [
+    0,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+    "sourceRef": "21",
+    "targetRef": "square-shaft-end-a",
+    "depth": 74.42200000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f19714df-367e-8e6e-e753-6e4ffe39ca2e",
+   "sku": "228-2500-019",
+   "label": "Yellow Large Beam",
+   "position": [
+    -31.984,
+    140.081,
+    93.689
+   ],
+   "rotation": [
+    0,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+    "sourceRef": "21",
+    "targetRef": "square-shaft-end-a",
+    "depth": 29.972000000000005,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f33e8ffe-5e25-09a1-35f3-5a3a47a122ee",
+   "sku": "228-2500-023",
+   "label": "Dark Gray Large Beam",
+   "position": [
+    18.816,
+    114.681,
+    93.689
+   ],
+   "rotation": [
+    -180,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "34e94fb8-13b3-1ced-b9bc-46c8d80a3c3f",
+    "sourceRef": "39",
+    "targetRef": "square-long-shaft-end",
+    "depth": 23.546999999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "fee446e8-84fe-1d5e-f88e-173514e13f10",
+   "sku": "228-2500-023",
+   "label": "Dark Gray Large Beam",
+   "position": [
+    -38.334,
+    114.681,
+    93.689
+   ],
+   "rotation": [
+    -180,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+    "sourceRef": "20",
+    "targetRef": "square-shaft-end-a",
+    "depth": 23.622,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5b97cdf5-c38f-00b9-f1b3-02bb8aa2dfcd",
+   "sku": "228-2500-025",
+   "label": "White Large Beam",
+   "position": [
+    -9.759,
+    19.431,
+    134.964
+   ],
+   "rotation": [
+    90,
+    0,
+    -180
+   ],
+   "mate": {
+    "target": "c3619adc-2c47-ba5f-8946-9f9fdb53b218",
+    "sourceRef": "3",
+    "targetRef": "42",
+    "depth": 2.1999999999999886,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "165efa86-9aaf-e66d-b7df-b4ab956fd244",
+   "sku": "228-2500-026",
+   "label": "Black Large Beam",
+   "position": [
+    -57.384,
+    89.12035,
+    93.689
+   ],
+   "rotation": [
+    -180,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+    "sourceRef": "52",
+    "targetRef": "square-shaft-end-a",
+    "depth": 4.57200000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f0447a3a-e7ca-6fc8-8f52-6c91f46174f8",
+   "sku": "228-2500-026",
+   "label": "Black Large Beam",
+   "position": [
+    37.866,
+    89.12035,
+    93.689
+   ],
+   "rotation": [
+    -180,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "5d0f5f14-c612-173e-4246-922b88bd046b",
+    "sourceRef": "21",
+    "targetRef": "4",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b3546805-86ee-ad48-89eb-1b32bcee6bb8",
+   "sku": "228-2500-035",
+   "label": "Gray Plate",
+   "position": [
+    -9.759,
+    19.431,
+    14.314
+   ],
+   "rotation": [
+    -90,
+    0,
+    180
+   ],
+   "mate": {
+    "target": "2ed1b765-2a2b-a8b9-a845-494380135633",
+    "sourceRef": "5",
+    "targetRef": "1",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6f39f9ac-5f2c-7cfc-b59a-ad83e34b6287",
+   "sku": "228-2500-043",
+   "label": "Dark Gray Plate",
+   "position": [
+    -63.734,
+    25.88999,
+    68.31481
+   ],
+   "rotation": [
+    -90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "98beaa2f-e193-5838-6bdb-959b730905aa",
+    "sourceRef": "2",
+    "targetRef": "1",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ddd6f121-de90-0656-9a1d-bc8174677f51",
+   "sku": "228-2500-043",
+   "label": "Dark Gray Plate",
+   "position": [
+    44.216,
+    25.88999,
+    68.31481
+   ],
+   "rotation": [
+    -90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "6cb3c8f4-0107-a0dd-3d41-81b82289c92d",
+    "sourceRef": "77",
+    "targetRef": "4",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a632598a-9abc-3f23-f6bf-56e43abeac60",
+   "sku": "228-2500-1140",
+   "label": "Red Square Beam",
+   "position": [
+    -35.159,
+    44.997,
+    -64.145
+   ],
+   "rotation": [
+    180,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "6fa838f5-92e8-e22f-95e1-33ac3e094701",
+    "sourceRef": "1",
+    "targetRef": "1",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dc151472-f52f-6ff1-06f2-3f77f52cbde1",
+   "sku": "228-2500-124",
+   "label": "Plain Shaft",
+   "position": [
+    -9.626,
+    13.081,
+    106.389
+   ],
+   "rotation": [
+    180,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "b66c6412-7b3d-f04a-cf3c-1ecac75e2da4",
+    "sourceRef": "square-shaft-end-a",
+    "targetRef": "11",
+    "depth": 11.055000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+   "sku": "228-2500-124",
+   "label": "Plain Shaft",
+   "position": [
+    -9.759,
+    121.031,
+    87.339
+   ],
+   "rotation": [
+    -25.48571,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "f0447a3a-e7ca-6fc8-8f52-6c91f46174f8",
+    "sourceRef": "square-shaft-end-a",
+    "targetRef": "52",
+    "depth": 99.822,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "1bcdb84d-9075-ebed-6fe6-90c61b874c65",
+   "sku": "228-2500-1383",
+   "label": "Gray Wheel",
+   "position": [
+    -69.959,
+    13.081,
+    42.97084
+   ],
+   "rotation": [
+    -180,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "52e42664-7837-74e5-34f5-072ea8d50b2e",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 18.211,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ef8c8d34-cf01-0ecb-071a-b7151010f206",
+   "sku": "228-2500-1383",
+   "label": "Gray Wheel",
+   "position": [
+    50.441,
+    12.99916,
+    42.889
+   ],
+   "rotation": [
+    -90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "bca1d86c-683d-74c9-3e7b-31b0a9d03196",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 18.211,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "edfb2070-03c3-c087-cdfa-0e939e519aec",
+   "sku": "228-2500-1384",
+   "label": "Blue Wheel",
+   "position": [
+    -15.852,
+    13.08102,
+    106.38899
+   ],
+   "rotation": [
+    118.22462,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "dc151472-f52f-6ff1-06f2-3f77f52cbde1",
+    "sourceRef": "11",
+    "targetRef": "square-shaft-end-b",
+    "depth": 45.971,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "64ce086c-866d-1c27-34c2-aaa28709b401",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    56.791,
+    13.081,
+    42.889
+   ],
+   "rotation": [
+    -179.42921,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "bca1d86c-683d-74c9-3e7b-31b0a9d03196",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 11.861000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d8fb988f-caf0-4bac-fae5-3f3cee822432",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    -76.309,
+    13.081,
+    42.889
+   ],
+   "rotation": [
+    173.89845,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "52e42664-7837-74e5-34f5-072ea8d50b2e",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 11.861000000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c8d8b1d0-1ad3-e404-ff1e-b4d8311508da",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    -10.391,
+    13.081,
+    106.389
+   ],
+   "rotation": [
+    -175.77399,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "dc151472-f52f-6ff1-06f2-3f77f52cbde1",
+    "sourceRef": "square-hole-back",
+    "targetRef": "square-shaft-end-b",
+    "depth": 52.321,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e5442a2e-fe93-c394-752f-716674f7a643",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    -28.552,
+    13.081,
+    106.389
+   ],
+   "rotation": [
+    -175.77399,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "dc151472-f52f-6ff1-06f2-3f77f52cbde1",
+    "sourceRef": "square-hole-back",
+    "targetRef": "square-shaft-end-b",
+    "depth": 34.16,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7cfda6e3-70b7-1227-c943-62329c13bcb5",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    31.516,
+    121.031,
+    87.339
+   ],
+   "rotation": [
+    89.78611,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+    "sourceRef": "square-hole-back",
+    "targetRef": "square-shaft-end-a",
+    "depth": 94.36099999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a9b7c929-43df-4583-9131-edb8cd6c2eef",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    -43.795,
+    121.031,
+    87.339
+   ],
+   "rotation": [
+    96.73463,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-shaft-end-b",
+    "depth": 87.122,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e0051ab4-aded-22ea-256f-d96ceabef32b",
+   "sku": "228-2500-145",
+   "label": "Green Angle Beam",
+   "position": [
+    -57.384,
+    6.731,
+    74.639
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "fcf94015-762a-f240-8e6e-3f4b06daa136",
+    "sourceRef": "2",
+    "targetRef": "4",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6d485e49-d347-89a5-fe32-234c2549233c",
+   "sku": "228-2500-145",
+   "label": "Green Angle Beam",
+   "position": [
+    37.866,
+    6.731,
+    74.639
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "8e12800d-66fd-3ff9-703e-e291d80fa993",
+    "sourceRef": "3",
+    "targetRef": "4",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d00e797b-94ae-6134-3995-7f3b6fd45cd1",
+   "sku": "228-2500-148",
+   "label": "Yellow Angle Beam",
+   "position": [
+    -25.634,
+    32.131,
+    4.789
+   ],
+   "rotation": [
+    0,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "4a4ab447-9c60-90ee-0d7b-fd8077770fcb",
+    "sourceRef": "8",
+    "targetRef": "1",
+    "depth": 4.731770000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7781eda0-5b2f-dcdb-2f7c-a6540b16f53d",
+   "sku": "228-2500-154",
+   "label": "Spacer",
+   "position": [
+    -19.288,
+    112.83405,
+    70.14269
+   ],
+   "rotation": [
+    -115.48569,
+    0,
+    90
+   ]
+  },
+  {
+   "id": "b8cca682-eeef-5740-4a44-ce717e5b4c1c",
+   "sku": "228-2500-154",
+   "label": "Spacer",
+   "position": [
+    -0.238,
+    112.83405,
+    70.14269
+   ],
+   "rotation": [
+    64.51431,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "de148ccb-1688-ba70-296a-7f93f0439a98",
+   "sku": "228-2500-165",
+   "label": "Orange Pulley",
+   "position": [
+    -22.202,
+    13.07646,
+    106.38504
+   ],
+   "rotation": [
+    -61.77538,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "dc151472-f52f-6ff1-06f2-3f77f52cbde1",
+    "sourceRef": "8",
+    "targetRef": "square-shaft-end-a",
+    "depth": 65.662,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "07b474f1-4e70-e848-78f4-61a9d90d4ad3",
+   "sku": "228-2500-2180",
+   "label": "Red Gear",
+   "position": [
+    25.166,
+    95.63563,
+    87.33547
+   ],
+   "rotation": [
+    -127.40697,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "0ee08960-7f4c-3fcc-954c-5c5bd53ba88b",
+   "sku": "228-2500-2180",
+   "label": "Red Gear",
+   "position": [
+    25.166,
+    82.93649,
+    87.34094
+   ],
+   "rotation": [
+    -70.62446,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "20cac57a-303d-38e5-44d3-5153c5553815",
+   "sku": "228-2500-2180",
+   "label": "Red Gear",
+   "position": [
+    25.166,
+    82.931,
+    100.03318
+   ],
+   "rotation": [
+    -179.99582,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "34e94fb8-13b3-1ced-b9bc-46c8d80a3c3f",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 18.086,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "245d3ec0-cafa-d7ab-6837-eda3abe7e5c5",
+   "sku": "228-2500-2182",
+   "label": "Blue Gear",
+   "position": [
+    25.166,
+    121.02929,
+    87.36048
+   ],
+   "rotation": [
+    64.51431,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "5f87a0d9-c881-02a8-09ce-066ac1d89ae9",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-shaft-end-b",
+    "depth": 18.161,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bca1d86c-683d-74c9-3e7b-31b0a9d03196",
+   "sku": "228-2500-2234",
+   "label": "Red Shaft",
+   "position": [
+    37.791,
+    13.081,
+    42.889
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "c000d06c-dcf3-53d3-c388-14af65939f7f",
+    "sourceRef": "short-drive-end",
+    "targetRef": "motor-output",
+    "depth": 5.344000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "34e94fb8-13b3-1ced-b9bc-46c8d80a3c3f",
+   "sku": "228-2500-2234",
+   "label": "Red Shaft",
+   "position": [
+    12.391,
+    82.931,
+    100.039
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "f0447a3a-e7ca-6fc8-8f52-6c91f46174f8",
+    "sourceRef": "square-long-shaft-end",
+    "targetRef": "31",
+    "depth": 4.497,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "52e42664-7837-74e5-34f5-072ea8d50b2e",
+   "sku": "228-2500-2234",
+   "label": "Red Shaft",
+   "position": [
+    -57.309,
+    13.081,
+    42.889
+   ],
+   "rotation": [
+    180,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "6f39f9ac-5f2c-7cfc-b59a-ad83e34b6287",
+    "sourceRef": "square-long-shaft-end",
+    "targetRef": "79",
+    "depth": 23.54700000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3d24e917-cbee-d6b7-7a24-dd03cec04437",
+   "sku": "228-2500-2258",
+   "label": "Pink Pin",
+   "position": [
+    21.991,
+    95.631,
+    87.339
+   ],
+   "rotation": [
+    52.59303,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "f33e8ffe-5e25-09a1-35f3-5a3a47a122ee",
+    "sourceRef": "1",
+    "targetRef": "32",
+    "depth": 4.571999999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "9ef856a5-3ae4-cf5f-0cda-ed8f368a7d6b",
+   "sku": "228-2500-2258",
+   "label": "Pink Pin",
+   "position": [
+    21.991,
+    82.931,
+    87.339
+   ],
+   "rotation": [
+    109.37554,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "f33e8ffe-5e25-09a1-35f3-5a3a47a122ee",
+    "sourceRef": "2",
+    "targetRef": "40",
+    "depth": 4.571999999999996,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f6debda6-c202-c60b-7823-0b1c3eaad8eb",
+   "sku": "228-2500-2258",
+   "label": "Pink Pin",
+   "position": [
+    41.041,
+    38.481,
+    93.689
+   ],
+   "rotation": [
+    42.8965,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "ddd6f121-de90-0656-9a1d-bc8174677f51",
+    "sourceRef": "1",
+    "targetRef": "28",
+    "depth": 4.572000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "1412fbce-2db6-8633-d521-289f7dc76a31",
+   "sku": "228-2500-2258",
+   "label": "Pink Pin",
+   "position": [
+    -60.559,
+    38.481,
+    93.689
+   ],
+   "rotation": [
+    87.65996,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "6f39f9ac-5f2c-7cfc-b59a-ad83e34b6287",
+    "sourceRef": "1",
+    "targetRef": "25",
+    "depth": 4.5719999999999885,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "9e8a4895-ffa3-fc93-db04-e5d379e86e35",
+   "sku": "228-2500-2261",
+   "label": "Green Pin",
+   "position": [
+    -41.509,
+    38.481,
+    74.639
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "09765ad6-ba01-3eda-7bab-2b9e6811b261",
+    "sourceRef": "6",
+    "targetRef": "42",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8932bab3-4f5c-d5ac-e6bc-c71500bd28d7",
+   "sku": "228-2500-2261",
+   "label": "Green Pin",
+   "position": [
+    -41.509,
+    38.481,
+    61.939
+   ],
+   "rotation": [
+    0,
+    9.58119,
+    0
+   ],
+   "mate": {
+    "target": "09765ad6-ba01-3eda-7bab-2b9e6811b261",
+    "sourceRef": "6",
+    "targetRef": "48",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ad96a74a-c692-b96f-60e8-86a58a964eef",
+   "sku": "228-2500-2261",
+   "label": "Green Pin",
+   "position": [
+    21.991,
+    38.481,
+    74.639
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "f3158ad0-d790-8085-abb1-f8d4a2aba439",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 11.081769999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "01026fc5-48b9-3fc3-a6c9-fd63922527ef",
+   "sku": "228-2500-2261",
+   "label": "Green Pin",
+   "position": [
+    21.991,
+    38.481,
+    61.939
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "f3158ad0-d790-8085-abb1-f8d4a2aba439",
+    "sourceRef": "1",
+    "targetRef": "2",
+    "depth": 11.081770000000006,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "965ded6d-8678-ca77-0200-497c8e98b6d9",
+   "sku": "228-2500-2261",
+   "label": "Green Pin",
+   "position": [
+    -28.809,
+    146.431,
+    87.339
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "f19714df-367e-8e6e-e753-6e4ffe39ca2e",
+    "sourceRef": "6",
+    "targetRef": "9",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e7fb3476-8acf-66d5-09da-20717040727b",
+   "sku": "228-2500-2261",
+   "label": "Green Pin",
+   "position": [
+    9.291,
+    146.431,
+    87.339
+   ],
+   "rotation": [
+    46.96216,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "4553eb60-ac25-c2ad-3b20-7866ecc8502c",
+    "sourceRef": "6",
+    "targetRef": "7",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "98beaa2f-e193-5838-6bdb-959b730905aa",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    -54.209,
+    19.42768,
+    112.7375
+   ],
+   "rotation": [
+    24.2678,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "b08f26a0-930c-6387-82ea-ee2d612ca780",
+    "sourceRef": "4",
+    "targetRef": "14",
+    "depth": 2.1999999999999886,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "72ae275a-ffb2-8e02-8fe2-7a233b578042",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    -41.50537,
+    60.872,
+    -121.29538
+   ],
+   "rotation": [
+    0,
+    5.98188,
+    0
+   ],
+   "mate": {
+    "target": "004edd7c-3b88-8f9c-5674-728f9d7bc0c7",
+    "sourceRef": "1",
+    "targetRef": "2",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c06d726b-9776-d56b-d34d-46c1d1df157a",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    34.691,
+    19.43087,
+    112.74264
+   ],
+   "rotation": [
+    92.05041,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "ddd6f121-de90-0656-9a1d-bc8174677f51",
+    "sourceRef": "1",
+    "targetRef": "6",
+    "depth": 2.20000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "632cb6fb-b579-9c10-16a4-aa820d6e9805",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    -35.163,
+    60.91999,
+    -38.76435
+   ],
+   "rotation": [
+    90.08113,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "8cbf42b7-2ae5-4c6e-f38b-21c6dfa2eb78",
+    "sourceRef": "1",
+    "targetRef": "1",
+    "depth": 2.2000000000000135,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "b9d733d8-5d0f-3f94-76dc-2c2a1355baef",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    9.291,
+    86.27563,
+    -38.74538
+   ],
+   "rotation": [
+    -5.98188,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "1111dbe8-0e1c-404d-bdbc-903e6d4f4590",
+    "sourceRef": "4",
+    "targetRef": "29",
+    "depth": 2.200000000000008,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "32e4f831-1940-4b05-8468-34fa73d61a25",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    -28.809,
+    86.26975,
+    -38.74787
+   ],
+   "rotation": [
+    51.88301,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "343bfed9-b72b-40ac-7edb-4d623bae4b72",
+    "sourceRef": "4",
+    "targetRef": "2",
+    "depth": 2.200000000000017,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7def7878-2a08-92ba-a898-83158a1e4378",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    9.287,
+    60.92339,
+    -38.76666
+   ],
+   "rotation": [
+    21.62709,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "e2d6e236-8cf1-8d43-e6e8-37caf401dd3a",
+    "sourceRef": "4",
+    "targetRef": "1",
+    "depth": 2.199999999999987,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "779badbf-8ca6-d40c-71bd-226ee9214411",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    21.99463,
+    60.872,
+    -121.29538
+   ],
+   "rotation": [
+    0,
+    5.98188,
+    0
+   ],
+   "mate": {
+    "target": "5fc5d38c-5ddb-4c20-610c-cbbedbf9d6b0",
+    "sourceRef": "1",
+    "targetRef": "2",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2a0bd29a-791d-568f-87e4-dad088efd670",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    34.691,
+    70.231,
+    87.339
+   ],
+   "rotation": [
+    -90.0102,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "f0447a3a-e7ca-6fc8-8f52-6c91f46174f8",
+    "sourceRef": "4",
+    "targetRef": "26",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "73d7fd2a-73e6-7299-40d2-04d5f04c2bec",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    -41.509,
+    159.131,
+    100.039
+   ],
+   "rotation": [
+    -90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "fee446e8-84fe-1d5e-f88e-173514e13f10",
+    "sourceRef": "4",
+    "targetRef": "3",
+    "depth": 2.20000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f0662a5a-88e3-859b-8153-5f828c3f6d5a",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    21.991,
+    159.131,
+    100.039
+   ],
+   "rotation": [
+    -90.01719,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "f0447a3a-e7ca-6fc8-8f52-6c91f46174f8",
+    "sourceRef": "1",
+    "targetRef": "67",
+    "depth": 2.1999999999999886,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "7b43fad7-1603-0d8e-4f65-74b5f4b9e7ea",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    -41.509,
+    70.231,
+    87.339
+   ],
+   "rotation": [
+    -90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "fee446e8-84fe-1d5e-f88e-173514e13f10",
+    "sourceRef": "4",
+    "targetRef": "46",
+    "depth": 2.1999999999999886,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "5ed6cc92-7315-dc46-4605-1e26dd4c1a4e",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    34.691,
+    70.231,
+    100.039
+   ],
+   "rotation": [
+    -90.00596,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "f0447a3a-e7ca-6fc8-8f52-6c91f46174f8",
+    "sourceRef": "4",
+    "targetRef": "25",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bc0cc4bd-d183-ddf6-fe5a-c278be24b7a7",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    -41.509,
+    70.231,
+    100.039
+   ],
+   "rotation": [
+    90.52887,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "fee446e8-84fe-1d5e-f88e-173514e13f10",
+    "sourceRef": "4",
+    "targetRef": "45",
+    "depth": 2.1999999999999886,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a744b783-c101-8e58-db0b-05526dc06a16",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    -3.413,
+    118.298,
+    81.606
+   ],
+   "rotation": [
+    97.38233,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "308731f8-5712-faa1-87ed-e0d0e3a00400",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    -3.413,
+    107.369,
+    58.678
+   ],
+   "rotation": [
+    -111.24442,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "13493ee4-05be-e2d4-4acf-7969dd81f1a0",
+   "sku": "228-2500-2271",
+   "label": "Orange Standoff",
+   "position": [
+    2.937,
+    82.778,
+    7.089
+   ],
+   "rotation": [
+    -90.53988,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "8cbf42b7-2ae5-4c6e-f38b-21c6dfa2eb78",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 2.1999999999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "ff451924-9ea0-7f40-8076-4f34a46b3d00",
+   "sku": "228-2500-2271",
+   "label": "Orange Standoff",
+   "position": [
+    -22.459,
+    124.555,
+    41.49
+   ],
+   "rotation": [
+    -141.3228,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "343bfed9-b72b-40ac-7edb-4d623bae4b72",
+    "sourceRef": "4",
+    "targetRef": "17",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e554962a-bf5b-ada1-d404-098d9a203656",
+   "sku": "228-2500-2271",
+   "label": "Orange Standoff",
+   "position": [
+    2.941,
+    157.369,
+    110.263
+   ],
+   "rotation": [
+    -76.44511,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "343bfed9-b72b-40ac-7edb-4d623bae4b72",
+    "sourceRef": "1",
+    "targetRef": "29",
+    "depth": 2.2000000000000206,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e1225994-01fd-3270-9cc5-b7e6711eb1cb",
+   "sku": "228-2500-2271",
+   "label": "Orange Standoff",
+   "position": [
+    -22.459,
+    91.741,
+    -27.283
+   ],
+   "rotation": [
+    -102.18231,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "343bfed9-b72b-40ac-7edb-4d623bae4b72",
+    "sourceRef": "4",
+    "targetRef": "3",
+    "depth": 2.199999999999992,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "20d73b91-959f-2b80-c32d-6121030cc0cb",
+   "sku": "228-2500-2288",
+   "label": "Red Connector",
+   "position": [
+    41.041,
+    57.531,
+    74.639
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "43c2b412-5d71-f89b-766d-926ff5b12ef8",
+    "sourceRef": "2",
+    "targetRef": "18",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "3fdc7da8-4723-1cf1-7064-76e33c313cf5",
+   "sku": "228-2500-2288",
+   "label": "Red Connector",
+   "position": [
+    41.041,
+    57.531,
+    61.939
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "43c2b412-5d71-f89b-766d-926ff5b12ef8",
+    "sourceRef": "2",
+    "targetRef": "30",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "52c6040e-4636-2f6d-6305-9b9ce2055c87",
+   "sku": "228-2500-2288",
+   "label": "Red Connector",
+   "position": [
+    -60.559,
+    57.531,
+    61.939
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "34a1563b-fe81-0475-0156-fe4314f20537",
+    "sourceRef": "2",
+    "targetRef": "18",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "36ee152a-9cc6-afb2-6504-c1a6ce67d8ec",
+   "sku": "228-2500-2288",
+   "label": "Red Connector",
+   "position": [
+    -60.559,
+    57.531,
+    74.639
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "34a1563b-fe81-0475-0156-fe4314f20537",
+    "sourceRef": "2",
+    "targetRef": "30",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d0ccb36d-e395-01d3-d689-4c7b0dc4bd0f",
+   "sku": "228-2500-2288",
+   "label": "Red Connector",
+   "position": [
+    -16.109,
+    19.431,
+    11.139
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "b3546805-86ee-ad48-89eb-1b32bcee6bb8",
+    "sourceRef": "8",
+    "targetRef": "42",
+    "depth": 2.200000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "69ac4734-04e9-00f3-a17a-e39c23caee24",
+   "sku": "228-2500-2288",
+   "label": "Red Connector",
+   "position": [
+    -16.109,
+    6.731,
+    11.139
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "b3546805-86ee-ad48-89eb-1b32bcee6bb8",
+    "sourceRef": "8",
+    "targetRef": "41",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "16315b61-9086-2082-a814-0cef960bba05",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    -60.559,
+    32.131,
+    61.939
+   ],
+   "rotation": [
+    -90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "8932bab3-4f5c-d5ac-e6bc-c71500bd28d7",
+    "sourceRef": "10",
+    "targetRef": "1",
+    "depth": 11.081769999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f04722d6-13f8-7bad-8974-038a7322c02b",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    -60.559,
+    19.431,
+    23.839
+   ],
+   "rotation": [
+    -180,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "bc24c952-1008-5e39-8bbb-134e132fffad",
+    "sourceRef": "2",
+    "targetRef": "4",
+    "depth": 4.731770000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "a6728a38-8bdb-e704-0f61-755b8d9d80c9",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    41.041,
+    32.131,
+    23.839
+   ],
+   "rotation": [
+    -180,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "ddd6f121-de90-0656-9a1d-bc8174677f51",
+    "sourceRef": "22",
+    "targetRef": "104",
+    "depth": 2.1999999999999886,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "f3158ad0-d790-8085-abb1-f8d4a2aba439",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    41.041,
+    32.131,
+    74.639
+   ],
+   "rotation": [
+    -90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "ddd6f121-de90-0656-9a1d-bc8174677f51",
+    "sourceRef": "36",
+    "targetRef": "49",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "82896f05-c136-edce-c0d0-2b617b8c22fd",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    -22.459,
+    41.111,
+    -4.192
+   ],
+   "rotation": [
+    134.99999,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "d00e797b-94ae-6134-3995-7f3b6fd45cd1",
+    "sourceRef": "36",
+    "targetRef": "4",
+    "depth": 2.1999999999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "6e87b3b0-bb13-9fc4-21cd-aad2f02cd2f6",
+   "sku": "228-2500-2296",
+   "label": "Blue Connector",
+   "position": [
+    -66.909,
+    13.081,
+    131.789
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "5b97cdf5-c38f-00b9-f1b3-02bb8aa2dfcd",
+    "sourceRef": "24",
+    "targetRef": "57",
+    "depth": 2.1999999999999886,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c3619adc-2c47-ba5f-8946-9f9fdb53b218",
+   "sku": "228-2500-2296",
+   "label": "Blue Connector",
+   "position": [
+    47.391,
+    25.781,
+    131.789
+   ],
+   "rotation": [
+    90,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "15f0ea0b-9612-7d69-42c3-91555cf0fdb8",
+    "sourceRef": "1",
+    "targetRef": "1",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "34a1563b-fe81-0475-0156-fe4314f20537",
+   "sku": "228-2500-2308",
+   "label": "Green Connector",
+   "position": [
+    -54.209,
+    51.181,
+    74.66531
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "16315b61-9086-2082-a814-0cef960bba05",
+    "sourceRef": "11",
+    "targetRef": "12",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "43c2b412-5d71-f89b-766d-926ff5b12ef8",
+   "sku": "228-2500-2308",
+   "label": "Green Connector",
+   "position": [
+    34.691,
+    51.181,
+    61.91269
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "f3158ad0-d790-8085-abb1-f8d4a2aba439",
+    "sourceRef": "23",
+    "targetRef": "4",
+    "depth": 2.20000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "d04bdd39-8441-2360-335c-016cd7c4e546",
+   "sku": "228-2500-277",
+   "label": "Orange Connector",
+   "position": [
+    -41.509,
+    54.522,
+    -45.095
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "632cb6fb-b579-9c10-16a4-aa820d6e9805",
+    "sourceRef": "8",
+    "targetRef": "4",
+    "depth": 2.2039999999999935,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "568d1f15-9d57-c26f-2448-60d3a23665ad",
+   "sku": "228-2500-277",
+   "label": "Orange Connector",
+   "position": [
+    21.991,
+    54.522,
+    -32.395
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "7def7878-2a08-92ba-a898-83158a1e4378",
+    "sourceRef": "8",
+    "targetRef": "1",
+    "depth": 2.196000000000005,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "c000d06c-dcf3-53d3-c388-14af65939f7f",
+   "sku": "269-6690-000",
+   "label": "Motor",
+   "position": [
+    9.094,
+    13.081,
+    42.889
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "6cb3c8f4-0107-a0dd-3d41-81b82289c92d",
+    "sourceRef": "11",
+    "targetRef": "1",
+    "depth": 4.534770000000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "8e1a28bb-6704-6c72-69a8-697c9833eb82",
+   "sku": "269-6690-000",
+   "label": "Motor",
+   "position": [
+    -28.612,
+    13.081,
+    42.889
+   ],
+   "rotation": [
+    -90,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "10463461-ce6f-63ab-d608-e8f5cb37d153",
+    "sourceRef": "7",
+    "targetRef": "4",
+    "depth": 4.534770000000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "2a3552b3-e0ae-ca10-6fab-8318eb0a269f",
+   "sku": "269-6690-000",
+   "label": "Motor",
+   "position": [
+    -16.306,
+    82.931,
+    100.039
+   ],
+   "rotation": [
+    90,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "34e94fb8-13b3-1ced-b9bc-46c8d80a3c3f",
+    "sourceRef": "motor-output",
+    "targetRef": "short-drive-end",
+    "depth": 5.343999999999998,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "dcb0458a-d3c2-9203-1620-86c69cf8e8d8",
+   "sku": "269-6686-000",
+   "label": "Battery",
+   "position": [
+    -9.75905,
+    32.1351,
+    157.36209
+   ],
+   "rotation": [
+    0,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "b0d70ad0-c09d-677a-51d7-aab153a86bcf",
+    "sourceRef": "31",
+    "targetRef": "1",
+    "depth": 4.732680000000016,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "09765ad6-ba01-3eda-7bab-2b9e6811b261",
+   "sku": "269-6685-000",
+   "label": "Brain",
+   "position": [
+    -9.76152,
+    51.181,
+    80.989
+   ],
+   "rotation": [
+    90,
+    0,
+    -180
+   ],
+   "mate": {
+    "target": "01026fc5-48b9-3fc3-a6c9-fd63922527ef",
+    "sourceRef": "24",
+    "targetRef": "6",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "35122f65-bdc1-c8f1-c5f8-48d8ea6f0dd1",
+   "sku": "269-6695-000",
+   "label": "Eye Sensor",
+   "position": [
+    15.64212,
+    48.04749,
+    -64.15703
+   ],
+   "rotation": [
+    -90,
+    0,
+    180
+   ],
+   "mate": {
+    "target": "935722d3-a644-bf85-f502-569e1d2830e8",
+    "sourceRef": "4",
+    "targetRef": "1",
+    "depth": 4.732260000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "e0424ab1-9d65-3925-dc87-7f200bc800c1",
+   "sku": "269-6695-000",
+   "label": "Eye Sensor",
+   "position": [
+    -9.76012,
+    41.01484,
+    -13.25115
+   ],
+   "rotation": [
+    -45.00001,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "d6a53afd-4073-86b5-7405-c047278a2d73",
+    "sourceRef": "6",
+    "targetRef": "1",
+    "depth": 4.732808218474269,
+    "twist": 0,
+    "flip": false
+   }
+  }
+ ],
+ "groups": [],
+ "steps": []
+}

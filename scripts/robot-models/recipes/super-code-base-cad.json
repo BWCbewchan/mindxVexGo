@@ -654,11 +654,11 @@
     {
      "part": "eye",
      "ref": "h1.1+z",
-     "to": "epin-1",
+     "to": "mpin-1",
      "toRef": "p+y",
      "align": {
       "ref": "h2.1+z",
-      "to": "epin-2",
+      "to": "mpin-2",
       "toRef": "p+y"
      }
     },
@@ -677,11 +677,11 @@
     {
      "part": "magnet",
      "ref": "h1.1+z",
-     "to": "mpin-1",
+     "to": "epin-1",
      "toRef": "p+y",
      "align": {
       "ref": "h2.1+z",
-      "to": "mpin-2",
+      "to": "epin-2",
       "toRef": "p+y"
      }
     }

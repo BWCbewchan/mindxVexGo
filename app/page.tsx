@@ -2,20 +2,20 @@ import Link from 'next/link';
 import MindxLogo from './mindx-logo';
 import './landing.css';
 
-const nav=[['Lắp ráp','/assembly/projects'],['Lập trình','/simulation'],['Thử thách','/training'],['Thi đấu','/robolab'],['Lớp học','/classroom']] as const;
+const nav=[['Điện tử','/electronics'],['Lắp ráp','/assembly/projects'],['Lập trình','/blocky'],['Thử thách','/challenges'],['Thi đấu','/robolab'],['Lớp học','/classroom']] as const;
 
 const stats=[['889','chi tiết CAD VEX GO, IQ, LEGO'],['113','thử thách có sa bàn'],['38','sa bàn FLL / WRO'],['496','câu hỏi ôn tập']] as const;
 
 const news=[
- {id:'robocode',tag:'MỚI · LẬP TRÌNH',title:'RoboCode',text:'Kéo thả khối lệnh, chạy robot trên sân 3D với 17 sân: mê cung, RoboCity, lấy vật bằng nam châm. Có lộ trình, phần thưởng và Xưởng robot; dùng được khi mất mạng.',href:'/blocky',cta:'Mở RoboCode',img:'/landing/robocode.webp',w:1280,h:720,points:['17 sân thử thách','Phần thưởng & lộ trình','Tự thiết kế robot']},
+ {id:'robocode',tag:'MỚI · LẬP TRÌNH',title:'RoboCode',text:'Kéo thả khối lệnh, chạy robot trên sân 3D với nhiều sân: mê cung, RoboCity, lấy vật bằng nam châm. Có lộ trình, phần thưởng và Xưởng robot; dùng được khi mất mạng.',href:'/blocky',cta:'Mở RoboCode',img:'/landing/robocode.webp',w:1280,h:720,points:['VR Playground','Phần thưởng & lộ trình','Tự thiết kế robot']},
  {id:'robots',tag:'MỚI · THI ĐẤU',title:'Robot riêng cho từng sa bàn',text:'Mỗi sa bàn FLL và WRO tự nạp robot mindX đúng luật, kèm bảng cổng cảm biến và động cơ. Thêm 21 bài luyện từ dò line đến sumo.',href:'/robolab?view=competitions',cta:'Xem sa bàn FLL / WRO',img:'/landing/wro-junior.webp',w:800,h:387,points:['6 mẫu robot thi đấu','21 bài luyện tập','Đấu trường 4 robot']},
  {id:'build',tag:'MỚI · LẮP RÁP',title:'Dự án và thư viện chung một nơi',text:'Khu Lắp ráp gộp dự án của bạn với thư viện mẫu đã duyệt, giao diện sáng và gọn hơn.',href:'/assembly/projects',cta:'Vào Lắp ráp',img:'/landing/part-go-brain.webp',w:320,h:320,points:['Dự án của tôi','Thư viện mẫu','VEX GO · IQ · LEGO']},
 ] as const;
 
 const zones=[
  {id:'build',no:'01',name:'Lắp ráp',title:'Ý tưởng có hình hài.',text:'Lắp robot từ chi tiết CAD thật, căn chốt và lỗ, giới hạn theo bộ kit, rồi xuất hướng dẫn lắp từng bước.',href:'/assembly/projects',cta:'Bắt đầu lắp ráp',links:[['Dự án của tôi','/assembly/projects'],['Thư viện mẫu','/library']]},
- {id:'code',no:'02',name:'Lập trình',title:'Cho bản lắp chuyển động.',text:'Khối lệnh VEXcode GO trên sân 3D, hoặc nạp thẳng vào VEX GO Brain qua Bluetooth.',href:'/simulation',cta:'Mở robot ảo',links:[['Robot ảo 3D','/simulation'],['RoboCode','/blocky'],['Robot thật','/studio']]},
- {id:'mission',no:'03',name:'Thử thách',title:'Tìm một cách đi khác.',text:'Sa bàn theo cấp độ, có lời giải mẫu, kịch bản STEM và trình tự thiết kế sân của riêng bạn.',href:'/training',cta:'Chọn thử thách',links:[['Nhiệm vụ','/training'],['Tạo sa bàn','/training/custom']]},
+ {id:'code',no:'02',name:'Lập trình',title:'Cho bản lắp chuyển động.',text:'Khối lệnh VEXcode GO trên sân 3D, hoặc nạp thẳng vào VEX GO Brain qua Bluetooth.',href:'/blocky',cta:'Mở RoboCode',links:[['Thử thách','/challenges'],['Robot thật','/studio']]},
+ {id:'mission',no:'03',name:'Thử thách',title:'Tìm một cách đi khác.',text:'Chọn bài theo độ khó, xem trước sa bàn rồi mở đúng nhiệm vụ trong RoboCode.',href:'/challenges',cta:'Chọn thử thách',links:[['Luyện tập 2D','/training'],['Tạo sa bàn','/training/custom']]},
  {id:'compete',no:'04',name:'Thi đấu',title:'Sẵn sàng cho sân thi.',text:'Sa bàn FLL và WRO, mỗi sa bàn có robot mindX riêng; lập trình bằng khối hoặc Python.',href:'/robolab?view=competitions',cta:'Vào RoboLab',links:[['Sa bàn FLL / WRO','/robolab?view=competitions'],['Đấu trường','/robolab?tool=arena']]},
  {id:'class',no:'05',name:'Lớp học',title:'Mỗi buổi học thêm động lực.',text:'Quản lý lớp, cộng điểm, giao quiz ôn tập và trình chiếu bảng thành tích trên màn hình lớn.',href:'/classroom',cta:'Mở lớp học',links:[['Lớp của tôi','/classroom'],['Quiz & bài tập','/quiz']]},
 ] as const;
@@ -29,16 +29,16 @@ const steps=[
 
 const allTools=[
  {group:'Thiết kế & lắp ráp',items:[['Lắp ráp · Dự án của tôi','/assembly/projects','Lắp VEX GO / IQ / LEGO, xuất hướng dẫn PDF'],['Lắp ráp · Thư viện mẫu','/library','Mẫu đã duyệt, xem 3D và mở bản sao'],['Cài đặt bộ kit','/assembly/projects','Trong dự án: File → Cài đặt bộ kit'],['API Assembly cho AI','/assembly/api-demo.html','Điều khiển mô hình bằng lệnh'],['Demo xe thi đấu','/assembly/competition-demo.html','Xe 2 motor dựng qua API']]},
- {group:'Lập trình & mô phỏng',items:[['VR Lab','/simulation','Robot tự lắp chạy trên sân 3D'],['Sân robot 3D','/simulation/viewer.html','Xem sân và robot toàn màn hình'],['Lệnh và giới hạn','/simulation/support.html','Tra cứu khối lệnh VR Lab'],['Studio robot thật','/studio','Khối lệnh và kết nối VEX GO'],['RoboCode','/blocky','Khối lệnh, sân 3D, mê cung và bóng đá robot'],['Lắp & lập trình RoboLab','/robolab','Lắp robot, lập trình, mô phỏng']]},
+ {group:'Lập trình & mô phỏng',items:[['Studio robot thật','/studio','Khối lệnh và kết nối VEX GO'],['RoboCode','/blocky','Khối lệnh, sân 3D, mê cung và bóng đá robot'],['Lắp & lập trình RoboLab','/robolab','Lắp robot, lập trình, mô phỏng']]},
  {group:'Thi đấu FLL / WRO',items:[['Sa bàn FLL / WRO','/robolab?view=competitions','38 sa bàn, robot riêng từng sa bàn'],['Bài luyện tập','/robolab?view=practice','21 bài từ dễ đến khó'],['Thiết kế robot','/robolab?tool=configurator','Tự chọn cảm biến, động cơ, tay gắp'],['Tạo sa bàn thi đấu','/robolab?tool=builder','Dựng thảm, tường và vật thể'],['Đấu trường','/robolab?tool=arena','Tối đa 4 robot thi cùng lúc']]},
- {group:'Học tập & lớp học',items:[['Thử thách nhiệm vụ','/training','Nhiệm vụ điều hướng và cảm biến'],['Tự thiết kế thử thách','/training/custom','Đặt vật cản, vùng đích riêng'],['Quiz & bài tập','/quiz','Ôn tập khối lệnh ở lớp và ở nhà'],['Lớp học','/classroom','Điểm, nhóm và hoạt động lớp'],['8 kịch bản STEM','/simulation/teacher.html','Giáo án, gợi ý và bản in'],['Tài khoản','/account','Đăng nhập và lưu bản lắp']]},
+ {group:'Học tập & lớp học',items:[['Thử thách nhiệm vụ','/challenges','Nhiệm vụ điều hướng và cảm biến'],['Tự thiết kế thử thách','/training/custom','Đặt vật cản, vùng đích riêng'],['Quiz & bài tập','/quiz','Ôn tập khối lệnh ở lớp và ở nhà'],['Lớp học','/classroom','Điểm, nhóm và hoạt động lớp'],['8 kịch bản STEM','/simulation/teacher.html','Giáo án, gợi ý và bản in'],['Tài khoản','/account','Đăng nhập và lưu bản lắp']]},
 ] as const;
 
 function Arrow(){return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>;}
 
 function ZoneArt({id}:{id:string}){
  if(id==='build')return <div className="lp-art lp-art-build" aria-hidden="true"><img src="/landing/part-iq-beam.webp" width={320} height={320} alt="" loading="lazy" decoding="async"/><img src="/landing/part-go-brain.webp" width={320} height={320} alt="" loading="lazy" decoding="async"/><img src="/landing/part-iq-brain.webp" width={300} height={225} alt="" loading="lazy" decoding="async"/></div>;
- if(id==='code')return <div className="lp-art lp-art-code" aria-hidden="true"><img src="/landing/vr-lab.webp" width={1280} height={720} alt="" loading="lazy" decoding="async"/></div>;
+ if(id==='code')return <div className="lp-art lp-art-code" aria-hidden="true"><img src="/landing/robocode.webp" width={1280} height={720} alt="" loading="lazy" decoding="async"/></div>;
  if(id==='mission')return <div className="lp-art lp-art-mission" aria-hidden="true"><svg viewBox="0 0 300 160"><defs><pattern id="lp-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#d4dcc9"/></pattern></defs><rect width="300" height="160" rx="14" fill="#f4f7ec"/><rect width="300" height="160" rx="14" fill="url(#lp-grid)"/><path d="M40 126H112V46H252" fill="none" stroke="#1f6b5e" strokeWidth="4" strokeDasharray="7 6" strokeLinecap="round"/><rect x="146" y="76" width="26" height="70" rx="5" fill="#3e5c57"/><circle cx="252" cy="46" r="18" fill="#c5f56a" stroke="#6f9a2c" strokeWidth="2"/><image href="/landing/training-robot.webp" x="20" y="104" width="42" height="42"/></svg></div>;
  if(id==='compete')return <div className="lp-art lp-art-compete" aria-hidden="true"><img src="/landing/wro-junior.webp" width={800} height={387} alt="" loading="lazy" decoding="async"/></div>;
  return <div className="lp-art lp-art-class" aria-hidden="true"><img src="/landing/classroom-team.webp" width={520} height={347} alt="" loading="lazy" decoding="async"/><span>★ +3 <small>Sáng tạo</small></span></div>;
@@ -61,12 +61,12 @@ export default function Home(){
     <p className="lp-eyebrow">VEX GO · VEX IQ · LEGO · FLL · WRO</p>
     <h1>Lắp robot, lập trình, rồi mang đi <em>thi đấu.</em></h1>
     <p className="lp-lead">Một nơi cho cả buổi học robotics: lắp mô hình 3D từ chi tiết CAD thật, chạy code trên robot ảo hoặc robot thật, luyện thử thách và vào sa bàn thi đấu.</p>
-    <div className="lp-actions"><Link className="lp-btn lp-btn-lime" href="/assembly/projects">Bắt đầu lắp ráp <Arrow/></Link><Link className="lp-btn lp-btn-line" href="/training">Mở thử thách</Link></div>
+    <div className="lp-actions"><Link className="lp-btn lp-btn-lime" href="/assembly/projects">Bắt đầu lắp ráp <Arrow/></Link><Link className="lp-btn lp-btn-line" href="/challenges">Mở thử thách</Link></div>
    </div>
    <div className="lp-hero-visual">
     <figure className="lp-window">
-     <div className="lp-window-bar" aria-hidden="true"><i/><i/><i/><span>VR Lab · Robot mẫu</span></div>
-     <img src="/landing/vr-lab.webp" width={1280} height={720} fetchPriority="high" decoding="async" alt="Khối lệnh VEXcode GO bên cạnh robot trên sân 3D trong VR Lab"/>
+     <div className="lp-window-bar" aria-hidden="true"><i/><i/><i/><span>RoboCode · Robot mẫu</span></div>
+     <img src="/landing/robocode.webp" width={1280} height={720} fetchPriority="high" decoding="async" alt="Khối lệnh VEXcode GO bên cạnh robot trên sân 3D trong RoboCode"/>
     </figure>
     <div className="lp-float lp-float-part" aria-hidden="true"><img src="/landing/part-go-brain.webp" width={56} height={56} decoding="async" alt=""/><div><b>Lắp từ CAD thật</b><small>75 chi tiết VEX GO</small></div></div>
     <div className="lp-float lp-float-field" aria-hidden="true"><img src="/landing/wro-junior.webp" width={56} height={56} decoding="async" alt=""/><div><b>WRO 2026 Junior</b><small>Robot mindX riêng</small></div></div>

@@ -61,7 +61,8 @@ for(const part of project.parts){
     const flat=geometry.index?geometry.toNonIndexed():geometry;
     sourceTriangles+=flat.attributes.position.count/3;
     // `separate` parts (wheels) stay their own node so the simulator can spin them.
-    const key=`${part.separate?part.id:'body'}|${color}|${(materials[0]?.metalness??0).toFixed(2)}|${(materials[0]?.roughness??1).toFixed(2)}`;
+    const rearHub = project.parts.some(p=>p.id==='hub-post-0') && (part.id==='pulley'||part.id.startsWith('hub-post-'));
+    const key=`${rearHub?'wheel-front':part.separate?part.id:'body'}|${color}|${(materials[0]?.metalness??0).toFixed(2)}|${(materials[0]?.roughness??1).toFixed(2)}`;
     (buckets.get(key)??buckets.set(key,{material:materials[0],list:[]}).get(key)).list.push(flat);
   });
 }

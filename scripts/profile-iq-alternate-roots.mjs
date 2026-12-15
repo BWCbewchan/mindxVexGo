@@ -1,0 +1,14 @@
+import fs from 'node:fs/promises';
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+globalThis.location={href:'http://localhost/assembly/iq/editor.html?platform=vexiq'};
+const {seatedConnections,jointMetrics}=await import('../public/assembly/assembly-review.js');
+const {analyzeIQInsertionPaths}=await import('../public/assembly/iq-insertion-paths.js');
+const {generateIQGuide}=await import('../public/assembly/iq-guide-sequence.js');
+const project=JSON.parse(await fs.readFile('artifacts/iq-join/joined-user-project.json','utf8')),refs=JSON.parse(await fs.readFile('public/assembly/iq/connectors.json','utf8')).parts,out='artifacts/guide-readiness';await fs.mkdir(out,{recursive:true});
+const loader=new GLTFLoader(),cache=new Map(),objects=new Map(),parts=project.parts;
+for(const p of parts){if(!cache.has(p.sku)){const raw=await fs.readFile(`public/assembly/iq/parts/${p.sku}/model.glb`);cache.set(p.sku,(await loader.parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'')).scene);}const obj=cache.get(p.sku).clone(true);obj.position.fromArray(p.position.map(v=>v/1000));obj.rotation.set(...p.rotation.map(THREE.MathUtils.degToRad));obj.updateMatrixWorld(true);objects.set(p.id,obj);}
+const byId=new Map(parts.map(p=>[p.id,p])),contacts=seatedConnections(parts,refs),links=new Map(parts.map(p=>[p.id,[]])),seen=new Set();for(const p of parts){if(!p.mate)continue;const target=byId.get(p.mate.target),a=refs[p.sku]?.find(r=>r.id===p.mate.sourceRef),b=refs[target?.sku]?.find(r=>r.id===p.mate.targetRef),metrics=a&&b&&target?jointMetrics(p,target,a,b):null;if(metrics?.valid)contacts.push({part:p.id,target:target.id,sourceRef:a.id,targetRef:b.id,depth:metrics.depth,gap:metrics.gap});}for(const c of contacts){const key=[c.part+':'+c.sourceRef,c.target+':'+c.targetRef].sort().join('|');if(seen.has(key))continue;seen.add(key);links.get(c.part).push(c);links.get(c.target).push({...c,part:c.target,target:c.part,sourceRef:c.targetRef,targetRef:c.sourceRef});}
+const started=performance.now(),audit=analyzeIQInsertionPaths(parts,refs,links,objects);console.log('Audit ms',Math.round(performance.now()-started));await fs.writeFile(out+'/joined-audit.json',JSON.stringify([...audit],null,2));const reports=[];
+for(const p of [null,...parts.filter(p=>['body','motor','shaft'].includes(p.kind))]){const start=performance.now(),guide=generateIQGuide(parts,{references:refs,inferConnections:true,insertionPaths:audit,rootId:p?.id});const result={id:p?.id||'default',sku:p?.sku,kind:p?.kind,ready:guide.ready,steps:guide.steps.length,ms:Math.round(performance.now()-start),blockers:guide.blockers,search:guide.pathSearch};reports.push(result);console.log(JSON.stringify(result));if(guide.ready)await fs.writeFile(out+'/valid-'+(p?.id||'default')+'.json',JSON.stringify(guide,null,2));}
+await fs.writeFile(out+'/root-trials.json',JSON.stringify(reports,null,2));

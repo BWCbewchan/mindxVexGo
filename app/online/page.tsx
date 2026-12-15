@@ -4,6 +4,7 @@ import Link from 'next/link';
 import MindxLogo from '../mindx-logo';
 import { useFormDialog } from '../components/form-dialog';
 import Scorecard from './scorecard';
+import { CommandBlocks } from './slides/scratch';
 import {
   catalog, courses, stages, lines, concepts, missionId, boardImage,
   loadProgress, saveProgress, emptyProgress, lessonKey, ranking, compareSheets,
@@ -146,7 +147,7 @@ export default function RoboticsOnline() {
             <div className="ol-card-head"><h2>Câu lệnh trên {plat.name}</h2><button className="ol-link" onClick={() => setPicker(true)}>Đổi nền tảng</button></div>
             <p className="ol-muted">{plat.editor} và {plat.python}. Các khái niệm của buổi được tô đậm.</p>
             <table className="ol-table ol-cmd"><thead><tr><th>Khái niệm</th><th>Khối lệnh</th><th>Python</th></tr></thead><tbody>
-              {plat.commands.map(c => { const hit = concepts(lesson.code).some(k => match(k, c.concept)); return <tr key={c.concept} className={hit ? 'is-hit' : ''}><th>{c.concept}</th><td><code className="ol-block" style={{ ['--plat' as string]: plat.color }}>{c.block}</code></td><td><code>{c.python}</code></td></tr>; })}
+              {plat.commands.map(c => { const hit = concepts(lesson.code).some(k => match(k, c.concept)); return <tr key={c.concept} className={hit ? 'is-hit' : ''}><th>{c.concept}</th><td><CommandBlocks concept={c.concept} platform={plat.id} /></td><td><code>{c.python}</code></td></tr>; })}
             </tbody></table>
           </section>
         </div>}

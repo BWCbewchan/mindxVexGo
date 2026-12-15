@@ -1,0 +1,1151 @@
+{
+ "version": 1,
+ "title": "Code Base",
+ "platform": "vexgo",
+ "parts": [
+  {
+   "id": "motor-L",
+   "sku": "269-6690-000",
+   "label": "Motor",
+   "position": [
+    19.049970000000002,
+    37.299999999999976,
+    0
+   ],
+   "rotation": [
+    -179.99999999999997,
+    -90,
+    0
+   ]
+  },
+  {
+   "id": "shaft-L",
+   "sku": "228-2500-2234",
+   "label": "Red Shaft",
+   "position": [
+    47.62997,
+    37.299999999999976,
+    0
+   ],
+   "rotation": [
+    -89.51756356998528,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-L",
+    "sourceRef": "short-drive-end",
+    "targetRef": "motor-output",
+    "depth": 5.4609999999999985,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "wheel-L",
+   "sku": "228-2500-1383",
+   "label": "Gray Wheel",
+   "position": [
+    60.32997,
+    37.299999999999976,
+    0
+   ],
+   "rotation": [
+    -89.51756356998528,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "shaft-L",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 18.160999999999987,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "collar-L",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    66.67997,
+    37.3,
+    0
+   ],
+   "rotation": [
+    -89.51756356998528,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "shaft-L",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 11.810999999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "plateL",
+   "sku": "228-2500-043",
+   "label": "Dark Gray Plate",
+   "position": [
+    53.975,
+    50,
+    25.4
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "shaft-L",
+    "sourceRef": "81",
+    "targetRef": "square-long-shaft-end",
+    "depth": 23.626969999999986,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "mpL30_95--6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    50.8,
+    30.95,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-L",
+    "sourceRef": "4",
+    "targetRef": "31",
+    "depth": 4.731740000000009,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "mpL30_95-19_05",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    50.8,
+    30.95,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-L",
+    "sourceRef": "4",
+    "targetRef": "11",
+    "depth": 4.731740000000009,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "mpL43_65--6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    50.8,
+    43.65,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-L",
+    "sourceRef": "4",
+    "targetRef": "29",
+    "depth": 4.731740000000009,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "mpL43_65-19_05",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    50.8,
+    43.65,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-L",
+    "sourceRef": "4",
+    "targetRef": "7",
+    "depth": 4.731740000000009,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "wheel-FL",
+   "sku": "228-2500-1384",
+   "label": "Blue Wheel",
+   "position": [
+    60.325,
+    37.3,
+    50.8
+   ],
+   "rotation": [
+    0,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "axleL",
+    "sourceRef": "8",
+    "targetRef": "1",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "axleL",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    57.15,
+    37.3,
+    50.8
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateL",
+    "sourceRef": "4",
+    "targetRef": "28",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "upperL",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    50.8,
+    69.05,
+    44.45
+   ],
+   "rotation": [
+    -90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "plateL",
+    "sourceRef": "22",
+    "targetRef": "43",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rearL",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    44.45,
+    50,
+    57.15
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "rpL-6_35",
+    "sourceRef": "10",
+    "targetRef": "4",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "blueL",
+   "sku": "228-2500-2296",
+   "label": "Blue Connector",
+   "position": [
+    44.45,
+    56.35,
+    6.35
+   ],
+   "rotation": [
+    0,
+    90,
+    180
+   ],
+   "mate": {
+    "target": "bpL-6_35",
+    "sourceRef": "4",
+    "targetRef": "4",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rpL-6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    50.8,
+    30.95,
+    57.15
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateL",
+    "sourceRef": "1",
+    "targetRef": "18",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bpL-6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    50.8,
+    69.05,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateL",
+    "sourceRef": "1",
+    "targetRef": "85",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brain-pinL-6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    31.75,
+    75.4,
+    31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "upperL",
+    "sourceRef": "1",
+    "targetRef": "2",
+    "depth": 4.731769999999983,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rpL6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    50.8,
+    30.95,
+    69.85
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateL",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bpL6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    50.8,
+    69.05,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateL",
+    "sourceRef": "1",
+    "targetRef": "71",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brain-pinL6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    31.75,
+    75.4,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "upperL",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 4.731769999999983,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bat-pinL6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    19.05,
+    56.35,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "beam0",
+    "sourceRef": "1",
+    "targetRef": "34",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bat-pinL69_85",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    19.05,
+    56.35,
+    69.85
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "beam63_5",
+    "sourceRef": "1",
+    "targetRef": "34",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "motor-R",
+   "sku": "269-6690-000",
+   "label": "Motor",
+   "position": [
+    -19.049970000000002,
+    37.29999999999995,
+    0
+   ],
+   "rotation": [
+    -2.544443745170814e-14,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "link30_95",
+    "sourceRef": "10",
+    "targetRef": "4",
+    "depth": 4.731799999999996,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "shaft-R",
+   "sku": "228-2500-2234",
+   "label": "Red Shaft",
+   "position": [
+    -47.62997,
+    37.29999999999995,
+    0
+   ],
+   "rotation": [
+    89.51756356998528,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "motor-R",
+    "sourceRef": "short-drive-end",
+    "targetRef": "motor-output",
+    "depth": 5.4609999999999985,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "wheel-R",
+   "sku": "228-2500-1383",
+   "label": "Gray Wheel",
+   "position": [
+    -60.329969999999996,
+    37.29999999999995,
+    0
+   ],
+   "rotation": [
+    89.51756356998528,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "shaft-R",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 18.160999999999994,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "collar-R",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    -66.67997,
+    37.3,
+    0
+   ],
+   "rotation": [
+    89.51756356998528,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "shaft-R",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 11.810999999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "plateR",
+   "sku": "228-2500-043",
+   "label": "Dark Gray Plate",
+   "position": [
+    -53.975,
+    50,
+    25.4
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "shaft-R",
+    "sourceRef": "84",
+    "targetRef": "square-long-shaft-end",
+    "depth": 23.62697,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "mpR30_95--6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -50.8,
+    30.95,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-R",
+    "sourceRef": "1",
+    "targetRef": "29",
+    "depth": 4.731740000000009,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "mpR30_95-19_05",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -50.8,
+    30.95,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-R",
+    "sourceRef": "1",
+    "targetRef": "7",
+    "depth": 4.731740000000009,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "mpR43_65--6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -50.8,
+    43.65,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-R",
+    "sourceRef": "1",
+    "targetRef": "31",
+    "depth": 4.731740000000009,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "mpR43_65-19_05",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -50.8,
+    43.65,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-R",
+    "sourceRef": "1",
+    "targetRef": "11",
+    "depth": 4.731740000000009,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "wheel-FR",
+   "sku": "228-2500-1384",
+   "label": "Blue Wheel",
+   "position": [
+    -60.325,
+    37.3,
+    50.8
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "axleR",
+    "sourceRef": "8",
+    "targetRef": "4",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "axleR",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -57.15,
+    37.3,
+    50.8
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateR",
+    "sourceRef": "1",
+    "targetRef": "25",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "upperR",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    -50.8,
+    69.05,
+    31.75
+   ],
+   "rotation": [
+    -90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateR",
+    "sourceRef": "22",
+    "targetRef": "33",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rearR",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    -44.45,
+    50,
+    69.85
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "beam63_5",
+    "sourceRef": "36",
+    "targetRef": "2",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "blueR",
+   "sku": "228-2500-2296",
+   "label": "Blue Connector",
+   "position": [
+    -44.45,
+    56.35,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    -90,
+    180
+   ],
+   "mate": {
+    "target": "beam0",
+    "sourceRef": "42",
+    "targetRef": "3",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rpR-6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -50.8,
+    30.95,
+    57.15
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateR",
+    "sourceRef": "4",
+    "targetRef": "22",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bpR-6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -50.8,
+    69.05,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateR",
+    "sourceRef": "4",
+    "targetRef": "89",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brain-pinR-6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -31.75,
+    75.4,
+    31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "brain",
+    "sourceRef": "4",
+    "targetRef": "13",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rpR6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -50.8,
+    30.95,
+    69.85
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateR",
+    "sourceRef": "4",
+    "targetRef": "8",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bpR6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -50.8,
+    69.05,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "plateR",
+    "sourceRef": "4",
+    "targetRef": "75",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brain-pinR6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -31.75,
+    75.4,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "brain",
+    "sourceRef": "4",
+    "targetRef": "7",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bat-pinR6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -19.05,
+    56.35,
+    6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "beam0",
+    "sourceRef": "1",
+    "targetRef": "16",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bat-pinR69_85",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -19.05,
+    56.35,
+    69.85
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "beam63_5",
+    "sourceRef": "1",
+    "targetRef": "16",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "link30_95",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    0,
+    30.95,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-L",
+    "sourceRef": "1",
+    "targetRef": "14",
+    "depth": 4.731800000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "link43_65",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    0,
+    43.65,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "motor-L",
+    "sourceRef": "1",
+    "targetRef": "10",
+    "depth": 4.731800000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "beam0",
+   "sku": "228-2500-023",
+   "label": "Dark Gray Large Beam",
+   "position": [
+    0,
+    53.175,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "blueL",
+    "sourceRef": "45",
+    "targetRef": "24",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "beam63_5",
+   "sku": "228-2500-023",
+   "label": "Dark Gray Large Beam",
+   "position": [
+    0,
+    53.175,
+    63.5
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "rearL",
+    "sourceRef": "43",
+    "targetRef": "36",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "battery",
+   "sku": "269-6686-000",
+   "label": "Battery",
+   "position": [
+    0,
+    75.698,
+    38.1
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "bat-pinR6_35",
+    "sourceRef": "5",
+    "targetRef": "4",
+    "depth": 4.607770000000002,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brain",
+   "sku": "269-6685-000",
+   "label": "Brain",
+   "position": [
+    0,
+    88.1,
+    38.1
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "brain-pinL-6_35",
+    "sourceRef": "37",
+    "targetRef": "4",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  }
+ ],
+ "groups": [],
+ "hideCables": true
+}

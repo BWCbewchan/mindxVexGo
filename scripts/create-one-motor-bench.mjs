@@ -1,0 +1,27 @@
+import fs from 'node:fs/promises';
+const parts=[],add=(sku,label,position,rotation=[0,0,0])=>{const p={id:`bench-${parts.length+1}`,sku,label,position,rotation};parts.push(p);return p;};
+add('228-2500-042','Motor foundation',[0,3.05,0]);
+add('228-2500-043','Motor mounting wall',[0,31.75,0],[90,0,0]);
+add('269-6690-000','Motor · behind wall',[0,19.05,-33.911],[180,0,0]);
+// Motor mount grid: local x +/-12.7 or 0, y +/-6.35 at its front flange.
+for(const x of [-19.05,6.35])for(const y of [12.7,25.4])add('228-2500-2260',`Motor flange pin ${x} ${y}`,[x,y,-3.05],[90,0,0]);
+add('228-2500-2234','Square motor drive axle',[0,19.05,-4],[90,0,0]);
+add('228-2500-2181','Green gear · direct output',[0,19.05,8.5],[90,0,0]);
+add('228-2500-143','Axial retaining collar',[0,19.05,15],[90,0,0]);
+add('228-2500-043','Brain foundation',[100,3.05,0],[0,90,0]);
+add('269-6685-000','Brain',[100,18.675,0],[90,0,-90]);
+for(const x of [-19.05,19.05])for(const z of [-31.75,31.75])add('228-2500-2260',`Brain mounting pin ${x} ${z}`,[100+x,6.1,z]);
+add('228-2500-042','Battery foundation',[-100,3.05,0]);
+add('269-6686-000','Battery',[-100,6.1,0],[90,0,-90]);
+const inventory=JSON.parse(await fs.readFile('artifacts/assembly-scout/kit-269-6911-used-parts.json','utf8'));
+inventory.parts['228-2500-2181']={name:'Green gear',quantity:3};
+const counts=new Map();for(const p of parts)counts.set(p.sku,(counts.get(p.sku)||0)+1);
+for(const [sku,n] of counts)if(!inventory.parts[sku]||n>inventory.parts[sku].quantity)throw Error(`Inventory failure ${sku}`);
+for(const sku of ['269-6690-000','269-6685-000','269-6686-000'])if(counts.get(sku)!==1)throw Error('Electronics count');
+const groups=[['Foundations',p=>/foundation|wall/.test(p.label)],['Motor and flange pins',p=>/Motor ·|flange/.test(p.label)],['Axle, gear and collar',p=>/axle|gear|collar/.test(p.label)],['Brain and battery',p=>/Brain$|Brain mounting|Battery$/.test(p.label)]];
+const used=new Set(),steps=groups.map(([title,test])=>{parts.filter(test).forEach(p=>used.add(p.id));return {title,note:'CAD layout awaiting joint verification. Do not operate until foundation bracing, battery retention, shaft seating and all fastening are checked.',parts:parts.filter(p=>used.has(p.id)),camera:{position:[.4,.3,.4],target:[0,.03,0]}};});
+if(used.size!==parts.length)throw Error('Step missing parts');
+const out='artifacts/assembly-scout';
+await fs.writeFile(`${out}/One Motor Bench.assembly.json`,JSON.stringify({version:1,title:'One Motor Gear Bench · CAD draft',parts,steps},null,2),'utf8');
+await fs.writeFile(`${out}/One Motor Bench-review.md`,`# One Motor Gear Bench — CAD draft\n\n## Quantity\n\nExactly 1 motor, 1 Brain and 1 battery; partial kit mapping checked. Original CAD gear and axle bores still need compatible-keyed-fit verification.\n\n| CAD ID | Used | Kit |\n|---|---:|---:|\n${[...counts].map(([sku,n])=>`| ${sku} | ${n} | ${inventory.parts[sku].quantity} |`).join('\n')}\n\n## Mechanism\n\nMotor output → square axle → green gear, direct 1:1 coupling, with outer collar. This is a direct-driven display, not an engaged gear pair or a torque multiplier. Gear turning about its axle should be free of the mounting wall; engagement and axial retention remain unverified.\n\n## Joint review\n\n| Component | Proposed attachment | Status |\n|---|---|---|\n| Motor | Four pins through wall into front flange | CAD feature grid requires full seating review |\n| Drive axle | Square motor output | Insertion and flange interference unresolved |\n| Green gear | Square axle | Keyed bore and swept clearance unresolved |\n| Collar 143 | Outside gear | Grip and axial play require real test |\n| Brain | Four underside pins through rotated black plate | Hole centres and pin engagement require review |\n| Battery | On white foundation | No retention: must add a verified holder before use |\n| Motor wall | Upright on white foundation | No bracing: must add connectors and pins before use |\n\nThese are explicit release blockers. Quantity compliance and a render do not establish a working physical model. Pending fasteners must also be included in the one-kit count.\n\n## Physical test plan (not executed)\n\nAfter resolving all joints: connect motor to Brain port 1 and battery to power. Configure one motor in VEXcode GO; start at 10% speed unloaded, turn one revolution, stop and reverse one revolution. Inspect axle drift and all fasteners; then repeat under the intended lesson conditions. Stop if binding, stall, collar slipping or loose components occurs. Record photos, program, repetitions and outcomes. No physical stability or durability claim is made.\n`,'utf8');
+console.log(`${parts.length} CAD pieces; exact electronics counts and one-kit quantities passed; physical release BLOCKED pending fastening review.`);

@@ -1,0 +1,654 @@
+.goLearn {
+  min-height: 100dvh;
+  background: #f6f8fb;
+  color: #162f44;
+  padding-bottom: 24px;
+}
+.goLearn header {
+  background: white;
+  border-bottom: 1px solid #dae4ec;
+}
+.goLearn header > div,
+.goWrap {
+  width: min(1180px, 94%);
+  margin: auto;
+}
+.goLearn header > div,
+.goHead,
+.goBottom,
+.goTop,
+.goActions,
+.goLearn nav,
+.goLearn nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.goLearn header > div {
+  height: 66px;
+  gap: 18px;
+  font-size: 14px;
+}
+.goLearn .mindx-official-logo {
+  display: block;
+  width: 108px;
+  height: 38px;
+}
+.goLearn header b {
+  margin-right: auto;
+  border-left: 1px solid #dfe5eb;
+  padding-left: 18px;
+  letter-spacing: 1px;
+}
+.goLearn a {
+  font-weight: 700;
+  color: #12645d;
+}
+.goHead {
+  margin: 28px 0 20px;
+  gap: 14px;
+}
+.goLearn h1,
+.goLearn h2 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 35px);
+  letter-spacing: -1.2px;
+  line-height: 1.25;
+}
+.goHead div,
+.goBottom {
+  font-size: 13px;
+  color: #516477;
+}
+.goHead progress {
+  display: block;
+  accent-color: #078574;
+  height: 10px;
+  width: 144px;
+  margin-top: 6px;
+}
+.goLearn nav {
+  gap: 10px;
+  overflow: auto;
+  padding: 2px 1px 8px;
+}
+.goLearn button {
+  color: inherit;
+  background: white;
+  border: 0;
+  font-weight: 700;
+  border-radius: 14px;
+  transition: background 0.2s;
+}
+.goLearn nav button {
+  flex: 1;
+  min-width: max-content;
+  justify-content: flex-start;
+  gap: 9px;
+  border: 2px solid transparent;
+  padding: 8px 12px 8px 8px;
+  font-size: 14px;
+  position: relative;
+}
+.goLearn nav img {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+.goLearn nav button[aria-pressed="true"] {
+  border-color: #087e72;
+  color: #056b60;
+}
+.goLearn nav em {
+  position: absolute;
+  right: 1px;
+  top: 0;
+  color: #00836a;
+  font-size: 12px;
+}
+.goLearn button:hover {
+  filter: brightness(0.96);
+}
+.goDesk {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: white;
+  padding: 12px;
+  border-radius: 26px;
+  box-shadow: 0 6px 24px #293f5d0b;
+  margin-top: 12px;
+}
+.goScene {
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 490px;
+  background-image: radial-gradient(#244d5820 1px, transparent 1.5px);
+  background-size: 21px 21px;
+}
+.goTop,
+.goMeter {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 18px;
+  z-index: 2;
+  pointer-events: none;
+}
+.goTop span,
+.goMeter strong {
+  background: white;
+  padding: 9px 16px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px #193b4710;
+}
+.goTop button {
+  width: 42px;
+  height: 42px;
+  font-size: 25px;
+  pointer-events: auto;
+}
+.goDevice {
+  width: min(74%, 392px);
+  aspect-ratio: 1;
+  position: relative;
+  filter: drop-shadow(0 20px 14px #193b472b);
+}
+.goDevice img {
+  width: 100%;
+  display: block;
+}
+.goDevice.d4 {
+  display: flex;
+  width: 88%;
+  align-items: center;
+}
+.goDevice.d4 img {
+  width: 50%;
+}
+.goDevice.d1,
+.goDevice.d2,
+.goDevice.d3 {
+  width: min(52%, 285px);
+}
+.goDevice.d1 {
+  margin-bottom: 70px;
+}
+.goMeter {
+  top: auto;
+  bottom: 22px;
+  text-align: center;
+}
+.goMeter strong {
+  display: inline-block;
+  font-size: 19px;
+}
+.goMeter button {
+  pointer-events: auto;
+  margin: 0 3px 12px;
+  padding: 9px;
+  color: white;
+  font-size: 12px;
+  text-shadow: 0 1px 3px #0005;
+}
+.goMeter button[aria-pressed="true"] {
+  outline: 3px solid #142e44;
+}
+.goAxis {
+  position: absolute;
+  left: 25.6%;
+  top: 56%;
+  width: 43%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) skewY(29deg) scaleX(0.76);
+}
+.goAxis div,
+.goWheel {
+  background: repeating-conic-gradient(#243d55 0 5deg, #36536c 6deg 10deg);
+  height: 100%;
+  border-radius: 50%;
+  border: 6px solid #1a3043;
+  box-shadow:
+    inset 0 0 0 9px #415e72,
+    -7px 6px #152539;
+}
+.goAxis div:before {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  border: 6px solid white;
+  border-radius: 50%;
+  background: #c8e8ef;
+}
+.goAxis i {
+  position: absolute;
+  left: 45%;
+  top: 3%;
+  width: 10%;
+  height: 53%;
+  background: #ff7326;
+  border-radius: 10px;
+}
+.goCard {
+  position: absolute;
+  width: 36%;
+  height: 34%;
+  left: -12%;
+  bottom: 0;
+  border-radius: 10px;
+  transform: skewY(28deg);
+  border: 5px solid white;
+}
+.goPress {
+  position: absolute;
+  top: 45%;
+  left: 9%;
+  padding: 13px;
+  transform: skewY(20deg);
+}
+.goDisc {
+  width: 26%;
+  height: 27%;
+  position: absolute;
+  top: 86%;
+  left: 0;
+  background: #fdc13b;
+  border: 7px solid #efa00d;
+  border-radius: 50%;
+  transform: skewY(26deg) scaleX(0.78);
+  transition: all 0.4s;
+}
+.goDisc.up {
+  top: 48%;
+  left: 8%;
+}
+.goWheel {
+  position: absolute;
+  right: 6%;
+  bottom: 11%;
+  width: 30%;
+  height: 30%;
+  display: grid;
+  place-items: center;
+  color: #ffc641;
+  font-size: 58px;
+  animation: goSpin 2s linear infinite;
+}
+@keyframes goSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.goPanel {
+  padding: 25px clamp(16px, 3vw, 44px);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.goPanel small {
+  color: #00776a;
+  font-weight: bold;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.goPanel p,
+.goPanel aside {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0;
+  color: #506376;
+}
+.goCode {
+  padding: 18px 0;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+}
+.goCode fieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-width: 0;
+}
+.goCode fieldset > div,
+.goCode .hat {
+  padding: 11px 15px;
+  width: fit-content;
+  border-radius: 9px;
+  background: #4472cd;
+  color: white;
+  box-shadow: 0 3px #264ea2;
+  margin-bottom: 3px;
+  line-height: 2;
+}
+.goCode .hat,
+.goCode .wait {
+  background: #ffc444;
+  color: #482f06;
+  box-shadow: 0 3px #d69820;
+}
+.goCode .hat {
+  border-radius: 22px 22px 7px 7px;
+  padding: 6px 19px;
+}
+.goCode span {
+  background: #197d98;
+  padding: 7px;
+  border-radius: 9px;
+  color: white;
+  display: inline-block;
+}
+.goCode select {
+  padding: 6px;
+  border: none;
+  border-radius: 8px;
+  background: white;
+  color: #19314d;
+  font: inherit;
+  cursor: pointer;
+}
+.goCode .led {
+  background: #8354c9;
+  box-shadow: 0 3px #5f3d9b;
+}
+.goCode .switches button {
+  font-size: 22px;
+  width: 60px;
+  height: 44px;
+  margin: 4px;
+  color: #123449;
+}
+.goCode .switches [aria-pressed="true"] {
+  background: #ffc444;
+}
+.goActions {
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.goActions button {
+  padding: 14px;
+  font-size: 15px;
+  background: #edf3f7;
+  flex: 1;
+}
+.goActions button:first-child {
+  background: #06786a;
+  color: white;
+}
+.goPanel aside {
+  background: #fff6dc;
+  padding: 14px 18px;
+  border-radius: 15px;
+  color: #664715;
+  font-size: 14px;
+}
+.goBottom {
+  margin-top: 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (max-width: 850px) {
+  .goDesk {
+    grid-template-columns: 1fr;
+  }
+  .goScene {
+    min-height: 340px;
+  }
+  .goDevice {
+    max-width: 290px;
+  }
+  .goDevice.d1,
+  .goDevice.d2,
+  .goDevice.d3 {
+    max-width: 175px;
+  }
+  .goHead {
+    flex-wrap: wrap;
+    margin: 18px 0 12px;
+  }
+  .goHead progress {
+    display: inline-block;
+    margin: 0 0 0 10px;
+    width: 100px;
+  }
+  .goLearn header > div {
+    gap: 9px;
+    font-size: 12px;
+  }
+  .goPanel {
+    padding: 18px 6px 6px;
+    gap: 9px;
+  }
+  .goPanel p {
+    font-size: 14px;
+  }
+  .goCode {
+    padding: 6px 0;
+    font-size: 13px;
+  }
+  .goTop {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+  .goMeter {
+    bottom: 10px;
+    left: 0;
+    right: 0;
+  }
+  .goDesk {
+    margin-top: 4px;
+  }
+  .goLearn nav img {
+    height: 36px;
+    width: 36px;
+  }
+  .goActions button {
+    font-size: 13px;
+  }
+}
+.goPanel details {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.goPanel summary {
+  cursor: pointer;
+  color: #06665c;
+  font-weight: 700;
+}
+.goPanel details[open] summary {
+  margin-bottom: 12px;
+}
+.goPanel details p {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.goCanvas,
+.goCanvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.goView,
+.goRetry {
+  position: absolute;
+  top: 68px;
+  left: 20px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.goLearn .goView button,
+.goLearn .goRetry,
+.goMeter .goTouch {
+  background: #123e45;
+  color: white;
+  padding: 8px 12px;
+  margin: 0;
+}
+.goMeter .goTouch {
+  margin-right: 10px;
+}
+.goCode .sb {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.goCode .sb-text {
+  fill: white;
+  font:
+    600 16px "Segoe UI",
+    Arial,
+    sans-serif;
+  white-space: pre;
+}
+.goCode fieldset .goParams {
+  background: #eef4f7;
+  color: #294658;
+  box-shadow: none;
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+}
+@media (max-width: 850px) {
+  .goView,
+  .goRetry {
+    top: 54px;
+    left: 10px;
+  }
+  .goView span {
+    display: none;
+  }
+}
+.goLearn button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.goLearn .goCode foreignObject select,
+.goLearn .goCode foreignObject input {
+  width: 100%;
+  height: 100%;
+  font:
+    600 16px "Segoe UI",
+    Arial,
+    sans-serif;
+  background: #ffffff24;
+  border: 1px solid #0002;
+  color: white;
+  border-radius: 5px;
+  padding: 0 6px;
+  cursor: pointer;
+}
+.goCode foreignObject option {
+  color: #18344a;
+  background: white;
+}
+.goLearn .goCode foreignObject input {
+  background: white;
+  color: #152942;
+  border-radius: 22px;
+  text-align: center;
+  cursor: text;
+  appearance: textfield;
+}
+.goCode foreignObject input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.goCode foreignObject :focus {
+  outline: 2px solid #112846;
+  outline-offset: -3px;
+}
+.goAdd,
+.goPicker,
+.goSlotTop,
+.goPicker button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.goAdd {
+  margin: 10px 0;
+  font-size: 13px;
+  color: #425e69;
+}
+.goAdd button,
+.goPicker button,
+.goSlotTop button {
+  padding: 10px 15px;
+}
+.goAdd button {
+  background: #06685b;
+  color: white;
+}
+.goSlotTop {
+  justify-content: space-between;
+}
+.goMulti {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 20px;
+}
+.goMulti .goDesk {
+  grid-template-columns: 1fr;
+}
+.goMulti .goScene {
+  min-height: 345px;
+}
+.goMulti .goPanel {
+  padding: 12px;
+}
+.goSlot {
+  min-width: 0;
+}
+.goPicker {
+  margin-bottom: 16px;
+}
+.goCode fieldset {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+.goPanel,
+.goCode {
+  min-width: 0;
+}
+.goMulti .goPanel {
+  gap: 8px;
+}
+.goMulti .goPanel h2 {
+  font-size: 22px;
+}
+.goMulti .goPanel p {
+  font-size: 13px;
+}
+.goMulti .goPanel small {
+  display: none;
+}
+.goMulti .goCode {
+  padding: 4px 0;
+}
+.goMulti .goScene {
+  min-height: 300px;
+}
+.goLearn:has(.goMulti) .goHead {
+  margin: 14px 0;
+}
+.goLearn:has(.goMulti) .goHead h1 {
+  font-size: 24px;
+}
+.goLearn .goPanel:has(svg) fieldset[disabled] select {
+  cursor: default;
+}

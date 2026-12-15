@@ -1,0 +1,1565 @@
+{
+ "version": 1,
+ "title": "Xe một động cơ · Tiến và lùi",
+ "platform": "vexgo",
+ "parts": [
+  {
+   "id": "rail-1",
+   "sku": "228-2500-043",
+   "label": "Dark Gray Plate",
+   "position": [
+    -28.575,
+    37.95,
+    0
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ]
+  },
+  {
+   "id": "brace-1--1",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    -25.4,
+    57,
+    -31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail-1",
+    "sourceRef": "36",
+    "targetRef": "89",
+    "depth": 2.20000000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brace-pin-1--1-19_05",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    -19.05,
+    63.35,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "brace-1--1",
+    "sourceRef": "1",
+    "targetRef": "3",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "corner-1--1",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    -25.4,
+    57,
+    -6.35
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail-1",
+    "sourceRef": "36",
+    "targetRef": "61",
+    "depth": 2.1999999999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "deck-pin-1--1-6_35",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    -6.35,
+    69.7,
+    -19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "corner-1--1",
+    "sourceRef": "1",
+    "targetRef": "1",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "deck-pin-1--1-19_05",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    -19.05,
+    69.7,
+    -19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "corner-1--1",
+    "sourceRef": "1",
+    "targetRef": "3",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brace-1-1",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    -25.4,
+    57,
+    44.45
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail-1",
+    "sourceRef": "36",
+    "targetRef": "5",
+    "depth": 2.199999999999992,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brace-pin-1-1-19_05",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    -19.05,
+    63.35,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "brace-1-1",
+    "sourceRef": "1",
+    "targetRef": "11",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "corner-1-1",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    -25.4,
+    57,
+    19.049999999999997
+   ],
+   "rotation": [
+    90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail-1",
+    "sourceRef": "36",
+    "targetRef": "33",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "deck-pin-1-1-6_35",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    -6.35,
+    69.7,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "corner-1-1",
+    "sourceRef": "1",
+    "targetRef": "9",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "deck-pin-1-1-19_05",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    -19.05,
+    69.7,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "corner-1-1",
+    "sourceRef": "1",
+    "targetRef": "11",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rail1",
+   "sku": "228-2500-043",
+   "label": "Dark Gray Plate",
+   "position": [
+    28.575,
+    37.95,
+    0
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "drive",
+    "sourceRef": "95",
+    "targetRef": "square-shaft-end-a",
+    "depth": 28.384499999999996,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brace1--1",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    25.4,
+    57,
+    -44.45
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "22",
+    "targetRef": "85",
+    "depth": 2.1999999999999886,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brace-pin1--1-19_05",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    19.05,
+    63.35,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "tie-44_45",
+    "sourceRef": "4",
+    "targetRef": "9",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "corner1--1",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    25.4,
+    57,
+    -19.049999999999997
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "22",
+    "targetRef": "57",
+    "depth": 2.1999999999999957,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "deck-pin1--1-6_35",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    6.35,
+    69.7,
+    -19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "4",
+    "targetRef": "73",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "deck-pin1--1-19_05",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    19.05,
+    69.7,
+    -19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "4",
+    "targetRef": "74",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brace1-1",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    25.4,
+    57,
+    31.75
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "22",
+    "targetRef": "1",
+    "depth": 2.2000000000000064,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brace-pin1-1-19_05",
+   "sku": "228-2500-2268",
+   "label": "Yellow Standoff",
+   "position": [
+    19.05,
+    63.35,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "brace1-1",
+    "sourceRef": "1",
+    "targetRef": "3",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "corner1-1",
+   "sku": "228-2500-2295",
+   "label": "Yellow Connector",
+   "position": [
+    25.4,
+    57,
+    6.35
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "36",
+    "targetRef": "43",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "deck-pin1-1-6_35",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    6.35,
+    69.7,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "4",
+    "targetRef": "31",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "deck-pin1-1-19_05",
+   "sku": "228-2500-2269",
+   "label": "Blue Standoff",
+   "position": [
+    19.05,
+    69.7,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "4",
+    "targetRef": "32",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "motor",
+   "sku": "269-6690-000",
+   "label": "Motor",
+   "position": [
+    -6.35,
+    25.25,
+    0
+   ],
+   "rotation": [
+    -180,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "motor-pin31_6--6_35",
+    "sourceRef": "29",
+    "targetRef": "4",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "motor-pin18_9--6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    25.4,
+    18.9,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "1",
+    "targetRef": "60",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "motor-pin18_9-19_05",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    25.4,
+    18.9,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "1",
+    "targetRef": "32",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "motor-pin31_6--6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    25.4,
+    31.6,
+    -6.35
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "1",
+    "targetRef": "59",
+    "depth": 4.731769999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "motor-pin31_6-19_05",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    25.4,
+    31.6,
+    19.05
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "1",
+    "targetRef": "31",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "motor-shaft",
+   "sku": "228-2500-2234",
+   "label": "Red Shaft",
+   "position": [
+    22.23,
+    25.25,
+    0
+   ],
+   "rotation": [
+    -90,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "square-long-shaft-end",
+    "targetRef": "53",
+    "depth": 23.627,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "motor-gear",
+   "sku": "228-2500-2182",
+   "label": "Blue Gear",
+   "position": [
+    34.925,
+    25.25,
+    0
+   ],
+   "rotation": [
+    -90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "motor-shaft",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 18.166,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "motor-lock",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    42,
+    25.25,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "motor-shaft",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-long-shaft-end",
+    "depth": 11.090999999999994,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "drive",
+   "sku": "228-2500-124",
+   "label": "Plain Shaft",
+   "position": [
+    4.7625,
+    25.25,
+    -38.1
+   ],
+   "rotation": [
+    7.5,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail-1",
+    "sourceRef": "square-shaft-end-b",
+    "targetRef": "98",
+    "depth": 18.85950000000001,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "drive-gear",
+   "sku": "228-2500-2182",
+   "label": "Blue Gear",
+   "position": [
+    34.925,
+    25.25,
+    -38.1
+   ],
+   "rotation": [
+    7.5,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "drive",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-shaft-end-a",
+    "depth": 22.923500000000004,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rear",
+   "sku": "228-2500-124",
+   "label": "Plain Shaft",
+   "position": [
+    0,
+    25.25,
+    63.5
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "bearing-1",
+    "sourceRef": "square-shaft-end-a",
+    "targetRef": "5",
+    "depth": 87.12199999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "wheel-R",
+   "sku": "228-2500-1383",
+   "label": "Gray Wheel",
+   "position": [
+    -34.925,
+    25.25,
+    -38.1
+   ],
+   "rotation": [
+    7.5,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "drive",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-shaft-end-b",
+    "depth": 13.398499999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "lock-1",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    -41.275,
+    25.25,
+    -38.1
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "drive",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-shaft-end-b",
+    "depth": 7.048499999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing-1",
+   "sku": "228-2500-019",
+   "label": "Yellow Large Beam",
+   "position": [
+    -34.925,
+    25.25,
+    50.8
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "bearing-pin-1-31_6-44_45",
+    "sourceRef": "15",
+    "targetRef": "4",
+    "depth": 4.7317700000000045,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing-pin-1-18_9-31_75",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -31.75,
+    18.9,
+    31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail-1",
+    "sourceRef": "1",
+    "targetRef": "18",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing-pin-1-18_9-44_45",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -31.75,
+    18.9,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail-1",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing-pin-1-31_6-31_75",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -31.75,
+    31.6,
+    31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail-1",
+    "sourceRef": "1",
+    "targetRef": "17",
+    "depth": 4.731770000000008,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing-pin-1-31_6-44_45",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -31.75,
+    31.6,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail-1",
+    "sourceRef": "1",
+    "targetRef": "3",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "wheel-rear0",
+   "sku": "228-2500-1384",
+   "label": "Blue Wheel",
+   "position": [
+    -41.275,
+    25.25,
+    63.5
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rear",
+    "sourceRef": "11",
+    "targetRef": "square-shaft-end-a",
+    "depth": 93.472,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rear-lock-1",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    -47.625,
+    25.25,
+    63.5
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "mate": {
+    "target": "rear",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-shaft-end-b",
+    "depth": 5.460999999999991,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "wheel-L",
+   "sku": "228-2500-1383",
+   "label": "Gray Wheel",
+   "position": [
+    44.45,
+    25.25,
+    -38.1
+   ],
+   "rotation": [
+    7.5,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "drive",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-shaft-end-a",
+    "depth": 13.398499999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "lock1",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    50.800000000000004,
+    25.25,
+    -38.1
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "drive",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-shaft-end-a",
+    "depth": 7.048499999999997,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing1",
+   "sku": "228-2500-019",
+   "label": "Yellow Large Beam",
+   "position": [
+    34.925,
+    25.25,
+    50.8
+   ],
+   "rotation": [
+    90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "rear",
+    "sourceRef": "6",
+    "targetRef": "square-shaft-end-b",
+    "depth": 87.12199999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing-pin1-18_9-31_75",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    31.75,
+    18.9,
+    31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "4",
+    "targetRef": "22",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing-pin1-18_9-44_45",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    31.75,
+    18.9,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "4",
+    "targetRef": "8",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing-pin1-31_6-31_75",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    31.75,
+    31.6,
+    31.75
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "4",
+    "targetRef": "21",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "bearing-pin1-31_6-44_45",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    31.75,
+    31.6,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "mate": {
+    "target": "rail1",
+    "sourceRef": "4",
+    "targetRef": "7",
+    "depth": 4.73176999999999,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "wheel-rear1",
+   "sku": "228-2500-1384",
+   "label": "Blue Wheel",
+   "position": [
+    41.275,
+    25.25,
+    63.5
+   ],
+   "rotation": [
+    0,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "rear",
+    "sourceRef": "11",
+    "targetRef": "square-shaft-end-b",
+    "depth": 93.472,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "rear-lock1",
+   "sku": "228-2500-143",
+   "label": "Shaft Collar",
+   "position": [
+    47.625,
+    25.25,
+    63.5
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "rear",
+    "sourceRef": "square-hole-front",
+    "targetRef": "square-shaft-end-a",
+    "depth": 5.460999999999991,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "tie-44_45",
+   "sku": "228-2500-003",
+   "label": "Yellow Beam",
+   "position": [
+    0,
+    66.525,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "brace-pin-1--1-19_05",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "top-44_45--6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -6.35,
+    69.7,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "4",
+    "targetRef": "100",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "top-44_45-6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    6.35,
+    69.7,
+    -44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "4",
+    "targetRef": "101",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "tie44_45",
+   "sku": "228-2500-003",
+   "label": "Yellow Beam",
+   "position": [
+    0,
+    66.525,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "brace-pin-1-1-19_05",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "top44_45--6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -6.35,
+    69.7,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "4",
+    "targetRef": "2",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "top44_45-6_35",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    6.35,
+    69.7,
+    44.45
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "4",
+    "targetRef": "3",
+    "depth": 4.731770000000012,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "deck",
+   "sku": "228-2500-043",
+   "label": "Dark Gray Plate",
+   "position": [
+    0,
+    72.875,
+    0
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "mate": {
+    "target": "deck-pin-1--1-19_05",
+    "sourceRef": "71",
+    "targetRef": "4",
+    "depth": 2.200000000000003,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "pin-T1",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    19.049999999999986,
+    76.04997000000002,
+    -31.749999999999993
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "1",
+    "targetRef": "92",
+    "depth": 4.731799999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "pin-T2",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    19.050000000000022,
+    76.04996999999996,
+    31.749820000000014
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "1",
+    "targetRef": "22",
+    "depth": 4.7318000000000495,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "pin-T3",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -19.05,
+    76.04997,
+    -31.750059999999998
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "1",
+    "targetRef": "89",
+    "depth": 4.731799999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "pin-T4",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -19.05,
+    76.04997,
+    31.749940000000002
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "deck",
+    "sourceRef": "1",
+    "targetRef": "19",
+    "depth": 4.731799999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "battery",
+   "sku": "269-6686-000",
+   "label": "Battery",
+   "position": [
+    -1.7763568394002505e-15,
+    95.27394000000004,
+    1.3322676295501878e-15
+   ],
+   "rotation": [
+    -90,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "pin-T1",
+    "sourceRef": "31",
+    "targetRef": "4",
+    "depth": 4.7317999999999785,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "pin-U1",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    19.050000000000008,
+    95.39791000000001,
+    -31.749999999999993
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "battery",
+    "sourceRef": "1",
+    "targetRef": "34",
+    "depth": 4.7318000000000495,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "pin-U2",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -19.04999999999999,
+    95.39791000000007,
+    -31.750000000000007
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "battery",
+    "sourceRef": "1",
+    "targetRef": "8",
+    "depth": 4.731799999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "pin-U3",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    19.04999999999999,
+    95.39791000000001,
+    31.750000000000007
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "battery",
+    "sourceRef": "1",
+    "targetRef": "30",
+    "depth": 4.731800000000021,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "pin-U4",
+   "sku": "228-2500-2260",
+   "label": "Red Pin",
+   "position": [
+    -19.050000000000004,
+    95.39791000000004,
+    31.749999999999993
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "mate": {
+    "target": "battery",
+    "sourceRef": "1",
+    "targetRef": "4",
+    "depth": 4.731799999999993,
+    "twist": 0,
+    "flip": false
+   }
+  },
+  {
+   "id": "brain",
+   "sku": "269-6685-000",
+   "label": "Brain",
+   "position": [
+    2.1316282072803006e-14,
+    108.09788000000003,
+    8.43769498715119e-15
+   ],
+   "rotation": [
+    -90,
+    0,
+    -90
+   ],
+   "mate": {
+    "target": "pin-U4",
+    "sourceRef": "25",
+    "targetRef": "4",
+    "depth": 4.731800000000021,
+    "twist": 0,
+    "flip": false
+   }
+  }
+ ],
+ "groups": [],
+ "hideCables": true
+}

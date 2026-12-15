@@ -1,0 +1,186 @@
+{
+  "source": "https://builds.vex.com/go",
+  "updatedAt": "2026-12-03",
+  "builds": [
+    {
+      "id": "code-base-2",
+      "name": "Code Base 2.0",
+      "category": "Code Base",
+      "kitsNeeded": 1,
+      "mechanisms": ["two-motor-drive", "caster-or-free-wheel", "brain-battery-mount"],
+      "recipePath": "public/assembly/examples/go-car-two-motors.json",
+      "status": "ready"
+    },
+    {
+      "id": "competition-base-2",
+      "name": "Competition Base 2.0",
+      "category": "Competition",
+      "kitsNeeded": 1,
+      "mechanisms": ["two-motor-drive", "sensor-mount", "brain-battery-mount"],
+      "recipePath": "public/assembly/competition-project.json",
+      "status": "ready"
+    },
+    {
+      "id": "code-base-eye-electromagnet",
+      "name": "Code Base 2.0 – Eye + Electromagnet",
+      "category": "Code Base",
+      "kitsNeeded": 1,
+      "mechanisms": ["two-motor-drive", "eye-sensor", "electromagnet"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "super-code-base-led-bumper",
+      "name": "Super Code Base 2.0 – Front LED Bumper",
+      "category": "Code Base",
+      "kitsNeeded": 1,
+      "mechanisms": ["two-motor-drive", "led-bumper"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "super-code-base-pen-holder",
+      "name": "Super Code Base 2.0 – Pen Holder",
+      "category": "Code Base",
+      "kitsNeeded": 1,
+      "mechanisms": ["two-motor-drive", "pen-holder"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "unpowered-super-car",
+      "name": "Unpowered Super Car",
+      "category": "Vehicles",
+      "kitsNeeded": 1,
+      "mechanisms": ["passive-axles", "four-wheels"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "super-car",
+      "name": "Super Car (Rubber Band)",
+      "category": "Vehicles",
+      "kitsNeeded": 1,
+      "mechanisms": ["rubber-band", "four-wheels"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "motorized-super-car",
+      "name": "Motorized Super Car",
+      "category": "Vehicles",
+      "kitsNeeded": 1,
+      "mechanisms": ["one-motor-gear-train", "switch-battery", "four-wheels"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "steering-super-car",
+      "name": "Steering Super Car",
+      "category": "Vehicles",
+      "kitsNeeded": 2,
+      "mechanisms": ["two-motor-steering", "switch-battery"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "code-super-car",
+      "name": "Code Super Car",
+      "category": "Vehicles",
+      "kitsNeeded": 2,
+      "mechanisms": ["two-motor-drive", "brain-battery-mount"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "slingshot-car",
+      "name": "Slingshot Car",
+      "category": "Vehicles",
+      "kitsNeeded": 1,
+      "mechanisms": ["rubber-band-launcher", "passive-car"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "spring-car",
+      "name": "Spring Car",
+      "category": "Vehicles",
+      "kitsNeeded": 1,
+      "mechanisms": ["built-in-rubber-band", "four-wheels"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "crawler",
+      "name": "Crawler",
+      "category": "Creatures",
+      "kitsNeeded": 1,
+      "mechanisms": ["gear-train", "walking-linkage"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "ed",
+      "name": "Ed",
+      "category": "Creatures",
+      "kitsNeeded": 1,
+      "mechanisms": ["direct-drive", "switch-battery"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "flopper",
+      "name": "Flopper",
+      "category": "Creatures",
+      "kitsNeeded": 1,
+      "mechanisms": ["gear-train", "linkage"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "spirograph",
+      "name": "Spirograph",
+      "category": "STEM & Art",
+      "kitsNeeded": 1,
+      "mechanisms": ["gear-train", "turntable", "pen-holder"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "robot-arm-1-axis",
+      "name": "Robot Arm (1-Axis)",
+      "category": "STEM & Art",
+      "kitsNeeded": 1,
+      "mechanisms": ["turntable", "arm-linkage", "eye-sensor", "electromagnet"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "clock",
+      "name": "Clock",
+      "category": "STEM & Art",
+      "kitsNeeded": 1,
+      "mechanisms": ["multi-stage-gear-train"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "competition-base-claw",
+      "name": "Competition Base 2.0 + Claw",
+      "category": "Competition",
+      "kitsNeeded": 1,
+      "mechanisms": ["two-motor-drive", "claw-linkage"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    },
+    {
+      "id": "competition-advanced-2",
+      "name": "Competition Advanced 2.0",
+      "category": "Competition",
+      "kitsNeeded": 1,
+      "mechanisms": ["two-motor-drive", "arm-scoop"],
+      "recipePath": null,
+      "status": "pending-recipe"
+    }
+  ]
+}

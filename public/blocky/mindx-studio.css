@@ -1,0 +1,58 @@
+/* RoboCode / mindX workbench */
+.studio-shell{--navy:#10283a;--sea:#00695b;--edge:#d9e4ea;--mint:#a2f5c9}
+.studio-shell .studio-header{background:var(--navy);color:white;padding:7px 16px;gap:12px;min-height:54px;border:none;box-shadow:none}
+.mx-home{background:white;display:flex;align-items:center;justify-content:center;width:72px;height:32px;border-radius:6px;flex:none}
+.mx-home img{width:64px}
+.studio-shell .studio-header .brand{margin-right:auto;min-width:0;gap:10px}
+.studio-shell .studio-header .student-brand-button,.studio-shell .studio-header .student-brand-button strong,.studio-shell .studio-header .project-title{color:white;background:transparent}
+.studio-header .student-brand-button img{display:none}
+.studio-header .project-title{border-color:#547083;max-width:18vw}
+.studio-header .project-title::placeholder{color:#c2d4e1}
+.studio-shell .studio-actions>button,.studio-shell .studio-actions>.robot-menu>summary,.studio-shell .studio-header .command-controls button{color:#f0f8ff;background:#203d51;border:1px solid #365369;border-radius:8px;min-height:34px;font-weight:600;transition:background .15s}
+.studio-shell .studio-actions>button:hover,.studio-shell .studio-actions>.robot-menu>summary:hover{background:#32576e}
+.studio-shell .studio-actions>button[aria-pressed=true]{background:#174a48;color:#aafbd5;border-color:#358076}
+.studio-shell .studio-header .command-controls button.run-button:not(:disabled){background:var(--mint);color:#073c33;border-color:transparent;padding-inline:20px}
+.studio-shell .studio-header .command-controls button:disabled{opacity:.56}
+.studio-shell .studio-subbar{min-height:38px;padding:3px 16px;background:#fff;border-bottom:1px solid var(--edge)}
+.studio-shell .studio-subbar>strong{color:var(--sea);border-color:var(--sea)}
+.studio-shell .studio-history{flex-shrink:0}
+.studio-shell .studio-history button.mx-dock{color:#036c60;background:#eaf8f3;white-space:nowrap;border-radius:6px;padding:4px 10px}
+.studio-shell .studio-content{background:#edf3f6}
+.studio-shell .blocklyToolbox{background:#fff;border-right:1px solid var(--edge)}
+.studio-shell .blocklyToolboxCategory{border-radius:9px}
+.studio-shell .blocklyToolboxCategory:hover{background:#e6f4f2}
+.studio-shell .code-empty-state h2{font-size:23px;letter-spacing:-.6px;color:var(--navy)}
+.studio-shell .code-empty-state p{max-width:310px;line-height:1.55}
+.studio-shell .code-empty-icon{background:none;border:0;width:66px;height:66px}
+.code-empty-icon img{width:100%;height:100%;object-fit:contain}
+.studio-shell .code-empty-state button{background:var(--sea);box-shadow:0 4px 10px #00695b24;border-radius:10px;padding:12px 18px}
+.studio-shell .code-empty-state button:hover{background:#004f44}
+.studio-shell .sim-camera-presets{padding:4px;gap:3px;background:#fffffff2;border:1px solid var(--edge);border-radius:10px}
+.studio-shell .sim-camera-presets button{width:36px;height:28px;border-radius:6px;font-size:12px}
+.studio-shell .sim-camera-presets button[aria-pressed=true]{background:var(--sea);color:white}
+.studio-shell .sim-window-title{background:#fff;border-bottom:1px solid var(--edge);padding:6px 12px}
+.studio-shell .simulator-statusbar{bottom:12px}
+.mission-library .mission-world[data-world=vr]{border-color:#77c7b2}
+.mission-library .mission-world[aria-pressed=true]{background:#e1f7ee;border-color:#00866e;color:#06594c}
+.studio-shell button:focus-visible,.studio-shell summary:focus-visible{outline:3px solid #f6b332;outline-offset:2px}
+@media(min-width:1000px){
+ .layout-desktop .studio-content:has(.split-divider){display:flex;flex-direction:row}
+ .layout-desktop .studio-content:has(.split-divider) .studio-workspace{flex:1 1 var(--code-percent);min-width:0;position:relative}
+ .layout-desktop .studio-content .floating-simulator.is-docked{flex:1 1 calc(100% - var(--code-percent));min-width:350px;height:auto;margin:10px 10px 10px 0;align-self:stretch;border:1px solid #c8d8df;border-radius:15px;overflow:hidden;box-shadow:0 3px 9px #0b26390b}
+ .layout-desktop .sim-window-controls{display:none}
+ .layout-desktop .split-divider{display:grid;place-items:center;flex:none;width:22px}
+ .layout-desktop .split-divider label{font-size:0}
+ .layout-desktop .split-divider input{writing-mode:vertical-lr;direction:rtl;accent-color:#00796a;width:16px;height:94px;cursor:pointer;margin:0}
+ .layout-desktop .studio-content:has(.split-divider) .code-empty-state{left:335px;right:0;width:auto;padding:20px;inset-block:0}
+ .layout-desktop:not(.blocks-open) .studio-content:has(.split-divider) .code-empty-state{left:16px}
+ .layout-desktop .studio-workspace{container-type:inline-size}
+ @container (max-width:600px){.layout-desktop .studio-content:has(.split-divider) .code-empty-state{padding:6px;left:320px}.studio-shell .code-empty-state p,.studio-shell .code-empty-state>span:last-child{display:none}}
+}
+@media(max-width:1150px){.mx-home,.studio-shell .studio-header .project-title{display:none}}
+@media(max-width:760px){.studio-shell .studio-header{padding:5px 7px;gap:4px}.studio-shell .studio-actions .mx-guide{display:none}.studio-shell .studio-subbar{padding-inline:6px}.studio-shell .sim-camera-presets button{width:29px}}
+
+.studio-shell .studio-header{background:#10283a!important;min-height:54px!important}
+.layout-desktop .studio-content .floating-simulator.is-docked{height:calc(100% - 20px)!important;max-height:none!important}
+.mx-problems{font-size:13px;font-weight:700;text-decoration:none;color:#007563;padding-inline:8px;white-space:nowrap}
+
+.mission-library img.playground-map-preview{object-fit:contain;background:#eaf1f7}

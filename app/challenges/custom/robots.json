@@ -1,0 +1,191 @@
+[
+  {
+    "slug": "go-code-base-2-0",
+    "title": "Code Base 2.0",
+    "picture": "/library/reference/go-code-base-2-0.jpg",
+    "motors": 2,
+    "eye": "",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-code-base-2-0-led-bumper-top",
+    "title": "Code Base 2.0 - LED Bumper Top",
+    "picture": "/library/reference/go-code-base-2-0-led-bumper-top.jpg",
+    "motors": 2,
+    "eye": "",
+    "magnet": false,
+    "led": true
+  },
+  {
+    "slug": "go-code-base-2-0-eye-down",
+    "title": "Code Base 2.0 - Eye Down",
+    "picture": "/library/reference/go-code-base-2-0-eye-down.jpg",
+    "motors": 2,
+    "eye": "down",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-code-base-2-0-eye-forward",
+    "title": "Code Base 2.0 - Eye Forward",
+    "picture": "/library/reference/go-code-base-2-0-eye-forward.jpg",
+    "motors": 2,
+    "eye": "other",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-code-base-2-0-eye-electromagnet",
+    "title": "Code Base 2.0 - Eye + Electromagnet",
+    "picture": "/library/reference/go-code-base-2-0-eye-electromagnet.jpg",
+    "motors": 2,
+    "eye": "down",
+    "magnet": true,
+    "led": false
+  },
+  {
+    "slug": "go-super-code-base-2-0",
+    "title": "Super Code Base 2.0",
+    "picture": "/library/reference/go-super-code-base-2-0.jpg",
+    "motors": 2,
+    "eye": "down",
+    "magnet": true,
+    "led": true
+  },
+  {
+    "slug": "go-super-code-base-2-0-front-led-bumper",
+    "title": "Super Code Base 2.0 - Front LED Bumper",
+    "picture": "/library/reference/go-super-code-base-2-0-front-led-bumper.jpg",
+    "motors": 2,
+    "eye": "down",
+    "magnet": true,
+    "led": true
+  },
+  {
+    "slug": "go-super-code-base-2-0-pen-holder",
+    "title": "Super Code Base 2.0 - Pen Holder",
+    "picture": "/library/reference/go-super-code-base-2-0-pen-holder.jpg",
+    "motors": 2,
+    "eye": "down",
+    "magnet": true,
+    "led": true
+  },
+  {
+    "slug": "go-code-base",
+    "title": "Code Base",
+    "picture": "/library/reference/go-code-base.jpg",
+    "motors": 2,
+    "eye": "",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-code-base-led-bumper-top",
+    "title": "Code Base - LED Bumper Top",
+    "picture": "/library/reference/go-code-base-led-bumper-top.jpg",
+    "motors": 2,
+    "eye": "",
+    "magnet": false,
+    "led": true
+  },
+  {
+    "slug": "go-code-base-eye-down",
+    "title": "Code Base - Eye Down",
+    "picture": "/library/reference/go-code-base-eye-down.jpg",
+    "motors": 2,
+    "eye": "down",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-code-base-eye-forward",
+    "title": "Code Base - Eye Forward",
+    "picture": "/library/reference/go-code-base-eye-forward.jpg",
+    "motors": 2,
+    "eye": "other",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-code-base-eye-electromagnet",
+    "title": "Code Base - Eye + Electromagnet",
+    "picture": "/library/reference/go-code-base-eye-electromagnet.jpg",
+    "motors": 2,
+    "eye": "down",
+    "magnet": true,
+    "led": false
+  },
+  {
+    "slug": "go-super-code-base",
+    "title": "Super Code Base",
+    "picture": "/library/reference/go-super-code-base.jpg",
+    "motors": 2,
+    "eye": "down",
+    "magnet": true,
+    "led": true
+  },
+  {
+    "slug": "go-competition-base",
+    "title": "GO Competition Base",
+    "picture": "/library/reference/go-competition-base.jpg",
+    "motors": 2,
+    "eye": "other",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-competition-base-claw",
+    "title": "GO Competition Base + Claw",
+    "picture": "/library/reference/go-competition-base-claw.jpg",
+    "motors": 2,
+    "eye": "other",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-competition-advanced",
+    "title": "GO Competition Advanced",
+    "picture": "/library/reference/go-competition-advanced.jpg",
+    "motors": 3,
+    "eye": "other",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-competition-base-2-0",
+    "title": "GO Competition Base 2.0",
+    "picture": "/library/reference/go-competition-base-2-0.jpg",
+    "motors": 2,
+    "eye": "other",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-competition-base-2-0-claw",
+    "title": "GO Competition Base 2.0 + Claw",
+    "picture": "/library/reference/go-competition-base-2-0-claw.jpg",
+    "motors": 2,
+    "eye": "other",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-competition-advanced-2-0",
+    "title": "GO Competition Advanced 2.0",
+    "picture": "/library/reference/go-competition-advanced-2-0.jpg",
+    "motors": 3,
+    "eye": "down",
+    "magnet": false,
+    "led": false
+  },
+  {
+    "slug": "go-shuttle",
+    "title": "Xe một động cơ · Tiến và lùi",
+    "picture": "/library/reference/go-shuttle.jpg",
+    "motors": 1,
+    "eye": "",
+    "magnet": false,
+    "led": false
+  }
+]

@@ -255,3 +255,9 @@
  .ol-timer strong{font-size:44px}
 }
 @media (prefers-reduced-motion:reduce){.ol *{transition:none!important}}
+
+/* RoboCode blocks in the command table (scratch.tsx CommandBlocks) */
+.sb-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px}
+.sb-cmd{display:block;height:auto;max-width:100%;zoom:.8;overflow:visible}
+.sb-cmd .sb-text{fill:#fff;font:600 16px "Segoe UI",Arial,sans-serif;white-space:pre}
+.sb-cmd .sb-num{fill:#575e75;font:600 16px "Segoe UI",Arial,sans-serif}

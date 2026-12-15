@@ -1,0 +1,2 @@
+import fs from 'node:fs/promises';import * as THREE from 'three';import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+for(const sku of ['269-6690-000','228-2500-2238','228-2500-1383','228-2500-143','228-2500-1384','228-2500-2308']){const b=await fs.readFile(`public/assembly/parts/${sku}/model.glb`),g=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');const box=new THREE.Box3().setFromObject(g.scene);console.log(sku,box.min.toArray().map(v=>v*1000),box.max.toArray().map(v=>v*1000));}

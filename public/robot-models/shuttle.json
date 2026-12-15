@@ -1,0 +1,19 @@
+[
+ {
+  "slug": "go-shuttle",
+  "title": "Xe một động cơ · Tiến và lùi",
+  "platform": "vexgo",
+  "kind": "robot",
+  "course": "go-shuttle",
+  "courseName": "Xe một động cơ",
+  "note": "Chỉ tiến và lùi. Một motor truyền lực qua hai bánh răng xanh dương đến trục chung của hai bánh xám. Bản thử nghiệm CAD, chưa kiểm chứng bằng bộ thật.",
+  "parts": 68,
+  "electronics": 3,
+  "source": "Assembly",
+  "picture": "/library/reference/go-shuttle.jpg",
+  "children": [],
+  "parents": [],
+  "subassemblyCount": 0,
+  "listed": true
+ }
+]

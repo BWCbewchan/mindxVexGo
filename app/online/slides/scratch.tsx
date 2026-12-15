@@ -13,7 +13,7 @@ const RC = robocodeBlocks as Record<string, string>;
 type Cat = 'event' | 'motion' | 'sensing' | 'control' | 'operators' | 'variables' | 'myblocks' | 'looks' | 'magnet';
 const COL: Record<Cat, [string, string]> = {
   event: ['#ffbf00', '#cc9900'], motion: ['#4c97ff', '#3373cc'], sensing: ['#5cb1d6', '#2e8eb8'], control: ['#ffab19', '#cf8b17'],
-  operators: ['#59c059', '#389438'], variables: ['#ff8c1a', '#db6e00'], myblocks: ['#ff6680', '#ff3355'], looks: ['#9966ff', '#774dcb'], magnet: ['#0fbd8c', '#0b8e69'],
+  operators: ['#59c059', '#389438'], variables: ['#ff8c1a', '#db6e00'], myblocks: ['#ff6680', '#ff3355'], looks: ['#9966ff', '#774dcb'], magnet: ['#2458a6', '#173c73'],
 };
 const FONT = '600 16px "Segoe UI", Arial, sans-serif';
 const ARROW = 'data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMi43MSIgaGVpZ2h0PSI4Ljc5IiB2aWV3Qm94PSIwIDAgMTIuNzEgOC43OSI+PHRpdGxlPmRyb3Bkb3duLWFycm93PC90aXRsZT48ZyBvcGFjaXR5PSIwLjEiPjxwYXRoIGQ9Ik0xMi43MSwyLjQ0QTIuNDEsMi40MSwwLDAsMSwxMiw0LjE2TDguMDgsOC4wOGEyLjQ1LDIuNDUsMCwwLDEtMy40NSwwTDAuNzIsNC4xNkEyLjQyLDIuNDIsMCwwLDEsMCwyLjQ0LDIuNDgsMi40OCwwLDAsMSwuNzEuNzFDMSwwLjQ3LDEuNDMsMCw2LjM2LDBTMTEuNzUsMC40NiwxMiwuNzFBMi40NCwyLjQ0LDAsMCwxLDEyLjcxLDIuNDRaIiBmaWxsPSIjMjMxZjIwIi8+PC9nPjxwYXRoIGQ9Ik02LjM2LDcuNzlhMS40MywxLjQzLDAsMCwxLTEtLjQyTDEuNDIsMy40NWExLjQ0LDEuNDQsMCwwLDEsMC0yYzAuNTYtLjU2LDkuMzEtMC41Niw5Ljg3LDBhMS40NCwxLjQ0LDAsMCwxLDAsMkw3LjM3LDcuMzdBMS40MywxLjQzLDAsMCwxLDYuMzYsNy43OVoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=';
@@ -40,7 +40,7 @@ function tw(text: string) {
 }
 
 // ---------- block specs ----------
-type Item = { t: 'label'; text: string } | { t: 'dd'; text: string } | { t: 'num'; text: string } | { t: 'slot' } | { t: 'block'; b: Spec } | { t: 'gear' };
+type Item = {t:'editor'; width:number; control:ReactNode} | { t: 'label'; text: string } | { t: 'dd'; text: string } | { t: 'num'; text: string } | { t: 'slot' } | { t: 'block'; b: Spec } | { t: 'gear' };
 type Row = { label?: string; head?: Item[]; body: Spec[] };
 type Spec = { shape: 'stack' | 'hat' | 'cap' | 'reporter' | 'boolean' | 'c' | 'define'; cat: Cat; items: Item[]; rows?: Row[]; capBottom?: boolean; ifStyle?: boolean };
 const L = (text: string): Item => ({ t: 'label', text });
@@ -132,6 +132,7 @@ type Drawn = { w: number; h: number; node: (x: number, y: number, key?: string |
 
 function itemSize(it: Item): { w: number; h: number } {
   switch (it.t) {
+    case 'editor': return {w:it.width,h:35};
     case 'label': return { w: tw(it.text), h: 22 };
     case 'dd': return { w: 8 + tw(it.text) + 8 + 12 + 8, h: 35 };
     case 'num': return { w: Math.max(40, tw(it.text) + 22), h: 32 };
@@ -145,7 +146,8 @@ function drawItems(items: Item[], x0: number, rowH: number, rowY: number, stroke
   const out: ReactNode[] = []; let x = x0;
   items.forEach((it, i) => {
     const s = itemSize(it), y = rowY + (rowH - s.h) / 2;
-    if (it.t === 'label') out.push(<text key={i} className="sb-text" x={x} y={rowY + rowH / 2} dominantBaseline="central">{it.text}</text>);
+    if(it.t==='editor') out.push(<foreignObject key={i} x={x} y={y} width={s.w} height={s.h}>{it.control}</foreignObject>);
+    else if (it.t === 'label') out.push(<text key={i} className="sb-text" x={x} y={rowY + rowH / 2} dominantBaseline="central">{it.text}</text>);
     else if (it.t === 'dd') out.push(<g key={i} transform={`translate(${x},${y})`}><rect rx="4" ry="4" width={s.w} height={35} stroke={stroke} fill="transparent" /><text className="sb-text" x="8" y="17.5" dominantBaseline="central">{it.text}</text><image href={ARROW} width="12" height="12" x={s.w - 20} y="11.5" /></g>);
     else if (it.t === 'num') out.push(<g key={i} transform={`translate(${x},${y})`}><path d={`m 16,0 h ${s.w - 32} a 16 16 0 0,1 16,16 a 16 16 0 0,1 -16,16 h ${-(s.w - 32)} a 16 16 0 0,1 -16,-16 a 16 16 0 0,1 16,-16 z`} fill="#fff" stroke={stroke} /><text className="sb-num" x={s.w / 2} y="16" dominantBaseline="central" textAnchor="middle">{it.text}</text></g>);
     else if (it.t === 'slot') out.push(<path key={i} d={`M ${x + 16},${y} h 16 l 16,16 l -16,16 h -16 l -16,-16 z`} fill={stroke} />);
@@ -237,4 +239,59 @@ export function ScratchProgram({ program, platform }: { program: Op[]; platform:
   return <svg className="sb" viewBox={`-2 -2 ${w} ${h}`} width={w} height={h} role="img" aria-label="Chương trình khối lệnh như trong RoboCode" xmlns="http://www.w3.org/2000/svg">
     {placed.map(({ d, at }, i) => d.node(0, at, i))}
   </svg>;
+}
+
+// ---------- command reference (lesson page "Câu lệnh trên …" table) ----------
+const rep = (cat: Cat, items: Item[]): Spec => ({ shape: 'reporter', cat, items });
+function conceptSpecs(p: PlatformId, concept: string): Spec[] {
+  const lego = p === 'lego', iq = p === 'vexiq', s = (o: Op) => spec(p, o), c = (x: Cond) => condSpec(p, x);
+  switch (concept) {
+    case 'Bắt đầu chương trình': return [s({ op: 'start' })];
+    case 'Đi thẳng': return [s({ op: 'drive', cm: 20 })];
+    case 'Rẽ / quay': return [s({ op: 'turn', dir: 'right', deg: 90 }), s({ op: 'heading', deg: 90 })];
+    case 'Vòng lặp': return [s({ op: 'repeat', n: lego ? 4 : 10, body: [] }), s({ op: 'forever', body: [] }), s({ op: 'until', cond: { t: 'near', cm: 10 }, body: [] })];
+    case 'Điều kiện': return [s({ op: 'if', cond: { t: 'dark', side: 'left' }, body: [], else: [] })];
+    case 'Cảm biến màu': return lego ? [c({ t: 'color', color: 'red' }), rep('sensing', [D('C'), L('reflection')])]
+      : [c({ t: 'dark', side: 'left' }), rep('sensing', [L(iq ? RC.vex_iq_optical_brightness ?? 'Optical brightness in %' : RC.vex_eye_brightness ?? 'eye brightness in %')])];
+    case 'Khoảng cách': return lego ? [rep('sensing', [D('F'), L('distance in'), D('cm')]), c({ t: 'near', cm: 10 })]
+      : [rep('sensing', [L(iq ? RC.vex_iq_distance_object ?? 'Distance object distance in mm' : RC.vex_distance ?? 'distance in mm')]),
+        { shape: 'boolean', cat: 'sensing', items: [L(iq ? RC.vex_iq_distance_found ?? 'Distance found an object?' : RC.vex_distance_found ?? 'distance found an object?')] }];
+    case 'Gắp vật': return [s({ op: 'magnet', on: true })];
+    case 'Đợi / thời gian': return [s({ op: 'wait', s: 1 }), ...(lego ? [] : [s({ op: 'waitUntil', cond: { t: 'near', cm: 10 } })]), rep('sensing', [L(lego ? 'timer' : RC.vex_timer ?? 'timer in seconds')])];
+  }
+  return [];
+}
+
+/** The blocks for one concept row, each drawn as RoboCode draws it. */
+export function CommandBlocks({ concept, platform }: { concept: string; platform: PlatformId }) {
+  const [, setFontsReady] = useState(0);
+  useEffect(() => { let live = true; document.fonts?.load(FONT).then(() => document.fonts.ready).then(() => { if (live) setFontsReady(n => n + 1); }); return () => { live = false; }; }, []);
+  return <span className="sb-row">{conceptSpecs(platform, concept).map((sp, i) => {
+    const d = layout(sp), w = d.w + 4, h = d.h + 4;
+    return <svg key={i} className="sb-cmd" viewBox={`-2 -2 ${w} ${h}`} width={w} height={h} role="img" aria-label={concept} xmlns="http://www.w3.org/2000/svg">{d.node(0, 0)}</svg>;
+  })}</span>;
+}
+
+// Electronics lessons share RoboCode templates and the same nested SVG layout as the slides.
+export function DeviceProgram({lesson,parameter,device,amount,unit}:{lesson:number;parameter:ReactNode;device:ReactNode;amount:ReactNode;unit:ReactNode}){
+ const edit=(control:ReactNode,width:number):Item=>({t:'editor',control,width});
+ const [,ready]=useState(false);
+ useEffect(()=>{let live=true;document.fonts.ready.then(()=>{if(live)ready(true)});return()=>{live=false}},[]);
+ function block(shape:'stack'|'boolean',cat:Cat,key:string,...args:Item[]):Spec{
+  if(!RC[key])throw new Error('Missing RoboCode block '+key);
+  return {shape,cat,items:tpl(key,'',args)};
+ }
+ const list:Spec[]=[spec('vexgo',{op:'start'})];
+ if(lesson===0)list.push(block('stack','motion','robot_spin_motor_for',edit(device,102),edit(parameter,110),edit(amount,79),edit(unit,112)));
+ if(lesson===1||lesson===2){
+  const input=lesson===1?block('boolean','sensing','vex_eye_detects',edit(parameter,100)):block('boolean','sensing','robot_led_bumper_pressed',edit(device,116));
+  list.push(block('stack','control','vex_wait_until',K(input)));
+  if(lesson===2)list.push(block('stack','looks','robot_set_led_bumper',edit(device,116),edit(parameter,100)));
+ }
+ if(lesson===3)list.push(block('stack','magnet','vex_energize_magnet',edit(parameter,100)));
+ const rows=list.map(layout);
+ let y=0;
+ const nodes=rows.map((r,i)=>{const node=r.node(0,y,i);y+=r.h;return node});
+ const w=Math.max(...rows.map(r=>r.w))+6;
+ return <svg className="sb" viewBox={'-2 -2 '+w+' '+(y+8)} width={w} role="group" aria-label="Chương trình RoboCode">{nodes}</svg>
 }
