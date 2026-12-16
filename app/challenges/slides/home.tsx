@@ -29,7 +29,7 @@ export default function Home({
   starter: Deck;
   Studio: React.ComponentType<{ info: Info; initial: Deck; shared?:Collaboration }>;
 }) {
-  const draftAccount=useDraftAccount();
+  const draftAccount=useDraftAccount(!legacyLessonEnabled);
   const [legacyLesson,setLegacyLesson]=useState(false);
   useEffect(()=>{
     const check=()=>setLegacyLesson(legacyLessonEnabled&&location.hash==="#shared="+legacyLessonSlug);
@@ -57,7 +57,7 @@ export default function Home({
     return data;
   }
   useEffect(() => {
-    if(!draftAccount.signed){E(null);L([]);F([]);return;}
+    if(!legacyLessonEnabled&&!draftAccount.signed){E(null);L([]);F([]);return;}
     let n = 0;
     async function route() {
       const seq = ++n;
@@ -150,15 +150,18 @@ export default function Home({
     .sort((a, b) =>
       sort ? a.name.localeCompare(b.name, "vi") : b.updated - a.updated,
     );
-  if(!draftAccount.ready)return <div className="sh">Đang kiểm tra đăng nhập.</div>;
+  if(!legacyLessonEnabled&&!draftAccount.ready)return <div className="sh">Đang kiểm tra đăng nhập.</div>;
   if(!draftAccount.signed&&legacyLesson)return <Shared Studio={Studio} legacyRead/>;
-  if(!draftAccount.signed)return <main className="sh sh-login">
+  if(!legacyLessonEnabled&&!draftAccount.signed)return <main className="sh sh-login">
     <div className="sh-login-brand"><small className="sh-login-kicker">MindX Robotics</small><h1>Slide Studio</h1><p>Soạn giáo trình, chuẩn bị mô hình 3D và trình chiếu từ cùng một nơi.</p></div>
     <section className="sh-login-panel" aria-labelledby="studio-signin"><h2 id="studio-signin">Đăng nhập</h2><p>Mở kho bài trình chiếu của bạn.</p><DraftAccount account={draftAccount}/>{legacyLessonEnabled&&<p><a href={"#shared="+legacyLessonSlug}>Xem SEMIB 01 (bài công khai)</a></p>}</section>
   </main>;
   if (loading) return <div className="sh">Đang mở thư viện…</div>;
   if (location.hash.startsWith("#shared=")) return <Shared Studio={Studio}/>;
-  if(location.hash.startsWith("#draft=")){const id=location.hash.slice(7);return <main className="sh">{!draftAccount.signed&&<DraftAccount account={draftAccount}/>} <CloudDraft key={id} id={id} signed={draftAccount.signed} Studio={Studio}/></main>;}
+  if(location.hash.startsWith("#draft=")){
+    if(legacyLessonEnabled)return <main className="sh"><p>Kho tài khoản không bật trên bản này. <a href="#">Về Bài trình chiếu</a></p></main>;
+    const id=location.hash.slice(7);return <main className="sh"><CloudDraft key={id} id={id} signed={draftAccount.signed} Studio={Studio}/></main>;
+  }
   if (open) return <Studio key={open.info.id} {...open} />;
   return (
     <div className="sh sh-library">
@@ -182,7 +185,7 @@ export default function Home({
         <button onClick={()=>document.getElementById("lesson-package")?.click()}>Nhập gói bài</button><input type="file" id="lesson-package" hidden accept=".mindx,.zip" onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(file)try{const localId=await importLesson(file);if(!draftAccount.signed){location.hash=localId;return;}const local=await get<Deck>(bodyKey(localId));if(!local)throw Error();try{location.hash="draft="+await copyToCloud(local);}catch{X("Đã nhập bài xuống máy, nhưng chưa đồng bộ được lên kho.");void reload();}}catch{X("Không đọc được gói bài MindX.")}}}/>
         <button onClick={() => create(0)}>＋ Tạo slide</button>
       </div>
-      <div className="sh-session"><small className="sh-meta">Bản nháp trên kho tự lưu theo tài khoản.</small><DraftAccount account={draftAccount}/></div>
+      <div className="sh-session">{legacyLessonEnabled?<small className="sh-meta">Không cần đăng nhập. Bài bạn tạo hoặc chỉnh sửa được lưu trong trình duyệt này.</small>:<><small className="sh-meta">Bản nháp trên kho tự lưu theo tài khoản.</small><DraftAccount account={draftAccount}/></>}</div>
       {err && <p className="sh-alert" role="alert">{err}</p>}
       <div className="sh-section-heading"><h2>Bắt đầu nhanh</h2><small>Chọn bố cục có sẵn để giữ màu và khung MindX.</small></div>
       <div className="sh-quick">
@@ -263,7 +266,7 @@ export default function Home({
       </div>
       {!current&&!stars&&<>
         <CloudDraftList signed={draftAccount.signed} query={q} sort={sort}/>
-        <Shared Studio={Studio} query={q} sort={sort}/>
+        <Shared Studio={Studio} query={q} sort={sort} legacyRead={legacyLessonEnabled}/>
       </>}
       <div className="sh-section-heading"><h2>{current?"Bài trong thư mục":"Bài lưu trên máy"}</h2><small>{view.length} bài</small></div>
       {!view.length && (

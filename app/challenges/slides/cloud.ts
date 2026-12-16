@@ -1,7 +1,7 @@
 import {get,set} from 'idb-keyval'
 import {bodyKey,catalog} from './storage'
 import {importLesson} from './materials'
-import {studioFetch} from "./studio-auth"
+import {legacyLessonEnabled,studioFetch} from "./studio-auth"
 
 const pending = new Map<string, Promise<string>>()
 async function restore(ticket:string) {
@@ -9,7 +9,7 @@ async function restore(ticket:string) {
  const key='lesson:'+ticket
  const id=await get<string>(key,catalog())
  if(id && await get(bodyKey(id)))return id
- return importLesson(await packageFile(ticket))
+ return importLesson(await packageFile(ticket,legacyLessonEnabled))
  .then(async next=>{await set(key,next,catalog());return next})
 }
 export async function packageFile(ticket:string,legacyRead=false){

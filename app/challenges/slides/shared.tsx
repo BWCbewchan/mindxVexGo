@@ -31,7 +31,8 @@ export default function Shared({Studio,query="",sort=false,legacyRead=false}:{St
  const [rows,R]=useState<Row[]>([]),[msg,M]=useState('Đang tải danh sách…'),[lesson,L]=useState<Deck>(),[revision,V]=useState(0)
  const [info]=useState(()=>newInfo(''))
  const images=useRef<string[]>([]),dirty=useRef(false),version=useRef(-1)
- const target=legacyRead?legacyLessonSlug:location.hash.startsWith('#shared=')?location.hash.slice(8):''
+ const requested=location.hash.startsWith('#shared=')?location.hash.slice(8):''
+ const target=legacyRead&&requested!==legacyLessonSlug?'':requested
  const api=(resource:string,data?:unknown)=>studioFetch(resource,data,legacyRead)
  useEffect(()=>{
  let live=true,timer:number|undefined
@@ -80,7 +81,7 @@ export default function Shared({Studio,query="",sort=false,legacyRead=false}:{St
  const shown=rows.filter(r=>lessonSearchKey(r.title+" "+r.folder).includes(lessonSearchKey(query)));
  if(sort)shown.sort((a,b)=>a.title.localeCompare(b.title,"vi"));
  return <section className="sh-source-group collab" aria-labelledby="studio-shared-decks">
-  <div className="sh-source-heading"><h3 id="studio-shared-decks">Bài dùng chung</h3><small className="sh-meta">Giáo trình có thể cùng chỉnh sửa · {shown.length} bài</small></div>
+  <div className="sh-source-heading"><h3 id="studio-shared-decks">Bài dùng chung</h3><small className="sh-meta">{legacyRead?"Bài xem công khai":"Giáo trình có thể cùng chỉnh sửa"} · {shown.length} bài</small></div>
   {msg&&<small role="status">{msg}</small>}
   {!msg&&!shown.length&&<p className="sh-meta">{query?"Không tìm thấy bài dùng chung khớp từ khóa.":"Chưa có bài dùng chung."}</p>}
   <div className="sh-source-grid">{shown.map(r=><a className="sh-source-card" key={r.slug} href={'#shared='+r.slug}>

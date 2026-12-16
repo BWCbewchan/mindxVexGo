@@ -15,17 +15,18 @@ export async function copyToCloud(deck:Deck){
  return id;
 }
 
-export function useDraftAccount(){
+export function useDraftAccount(enabled=true){
  const [signed,S]=useState(false);
  const [ready,A]=useState(false);
  const [problem,P]=useState("");
  const [busy,B]=useState(false);
  useEffect(()=>{
+  if(!enabled){A(true);return;}
   try{
    const {data:{subscription}}=db().auth.onAuthStateChange((_,session)=>{S(isStudioEditor(session?.user));A(true);});
    return ()=>subscription.unsubscribe();
   }catch{P("Chưa cấu hình kho bản nháp.");A(true);}
- },[]);
+ },[enabled]);
  async function signIn(username:string,password:string){
   B(true);P("");
   try{
