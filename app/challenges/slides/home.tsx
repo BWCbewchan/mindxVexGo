@@ -16,7 +16,7 @@ import {Materials,importLesson,type ClassFolder} from "./materials"
 import Shared, {type Collaboration} from "./shared"
 import {CloudDraft,CloudDraftList,DraftAccount,copyToCloud,useDraftAccount} from "./private-drafts";
 import templates from "./templates.json";
-import {legacyLessonEnabled,legacyLessonSlug} from "./studio-auth";
+import {isPublicLesson,legacyLessonEnabled,legacyLessonSlug} from "./studio-auth";
 import {lessonSearchKey} from "./lesson-search";
 import "./home.css";
 
@@ -32,7 +32,7 @@ export default function Home({
   const draftAccount=useDraftAccount(!legacyLessonEnabled);
   const [legacyLesson,setLegacyLesson]=useState(false);
   useEffect(()=>{
-    const check=()=>setLegacyLesson(legacyLessonEnabled&&location.hash==="#shared="+legacyLessonSlug);
+    const check=()=>setLegacyLesson(legacyLessonEnabled&&location.hash.startsWith("#shared=")&&isPublicLesson(location.hash.slice(8)));
     check();window.addEventListener("hashchange",check);
     return ()=>window.removeEventListener("hashchange",check);
   },[]);
@@ -185,7 +185,7 @@ export default function Home({
         <button onClick={()=>document.getElementById("lesson-package")?.click()}>Nhập gói bài</button><input type="file" id="lesson-package" hidden accept=".mindx,.zip" onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(file)try{const localId=await importLesson(file);if(!draftAccount.signed){location.hash=localId;return;}const local=await get<Deck>(bodyKey(localId));if(!local)throw Error();try{location.hash="draft="+await copyToCloud(local);}catch{X("Đã nhập bài xuống máy, nhưng chưa đồng bộ được lên kho.");void reload();}}catch{X("Không đọc được gói bài MindX.")}}}/>
         <button onClick={() => create(0)}>＋ Tạo slide</button>
       </div>
-      <div className="sh-session">{legacyLessonEnabled?<small className="sh-meta">Không cần đăng nhập. Bài bạn tạo hoặc chỉnh sửa được lưu trong trình duyệt này.</small>:<><small className="sh-meta">Bản nháp trên kho tự lưu theo tài khoản.</small><DraftAccount account={draftAccount}/></>}</div>
+      <div className="sh-session">{legacyLessonEnabled?<small className="sh-meta">Không cần đăng nhập. Bài cá nhân lưu trong trình duyệt này. Bài dùng chung tự lưu và đồng bộ cho mọi người.</small>:<><small className="sh-meta">Bản nháp trên kho tự lưu theo tài khoản.</small><DraftAccount account={draftAccount}/></>}</div>
       {err && <p className="sh-alert" role="alert">{err}</p>}
       <div className="sh-section-heading"><h2>Bắt đầu nhanh</h2><small>Chọn bố cục có sẵn để giữ màu và khung MindX.</small></div>
       <div className="sh-quick">

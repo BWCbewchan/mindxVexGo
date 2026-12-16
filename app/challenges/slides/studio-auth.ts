@@ -3,6 +3,10 @@ import {createClient,type SupabaseClient,type User} from "@supabase/supabase-js"
 
 let client:SupabaseClient|undefined;
 export const legacyLessonSlug="semib-01";
+export const publicCoeditSlug="semib-02";
+export const publicLessonSlugs=[legacyLessonSlug,publicCoeditSlug] as const;
+export const isPublicLesson=(slug:unknown)=>publicLessonSlugs.some(s=>s===slug);
+export const publicLessonFilter="in.("+publicLessonSlugs.join(",")+")";
 export const legacyLessonEnabled=process.env.NEXT_PUBLIC_SLIDE_STUDIO_PRIVATE_ONLY!=="1";
 export function isStudioEditor(user:User|undefined){
  return Boolean(user&&!user.is_anonymous&&user.app_metadata.slide_studio_role==="editor");
@@ -28,8 +32,9 @@ export async function studioFetch(resource:string,data?:unknown,legacyRead=false
  const headers:Record<string,string>={apikey:process.env.NEXT_PUBLIC_ROBOTICS_SUPABASE_PUBLISHABLE_KEY!,"Content-Type":"application/json"};
  if(legacyRead){
   const args=data&&typeof data==="object"?data as {target?:string;ticket?:string}:null;
-  const permitted=target.pathname==="/rest/v1/robotics_slide_catalog"&&data===undefined&&target.searchParams.get("slug")==="eq."+legacyLessonSlug
-   ||target.pathname==="/rest/v1/rpc/robotics_slide_current"&&args?.target===legacyLessonSlug
+  const permitted=target.pathname==="/rest/v1/robotics_slide_catalog"&&data===undefined&&(target.searchParams.get("slug")===publicLessonFilter||publicLessonSlugs.some(s=>target.searchParams.get("slug")==="eq."+s))
+   ||target.pathname==="/rest/v1/rpc/robotics_slide_current"&&isPublicLesson(args?.target)
+   ||target.pathname==="/rest/v1/rpc/robotics_slide_commit"&&args?.target===publicCoeditSlug
    ||target.pathname==="/rest/v1/rpc/robotics_slide_read"&&typeof args?.ticket==="string"&&/^[a-f0-9]{64}$/.test(args.ticket);
   if(!legacyLessonEnabled||!permitted)throw Error("Không có quyền mở bài này.");
  }else{

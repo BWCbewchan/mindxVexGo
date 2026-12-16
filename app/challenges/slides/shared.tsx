@@ -5,8 +5,8 @@ import {packageFile} from './cloud'
 import {newInfo,save,type Info} from './storage'
 type Row={slug:string;title:string;folder:string;ticket:string;pages:number;revision:number}
 type Version={revision:number;content:Deck|null}
-export type Collaboration={save:(deck:Deck)=>Promise<boolean>;dirty:(flag:boolean)=>void;version:number;draft?:boolean}
-import {legacyLessonSlug,studioFetch} from "./studio-auth"
+export type Collaboration={save:(deck:Deck)=>Promise<boolean>;dirty:(flag:boolean)=>void;version:number;draft?:boolean;live?:boolean}
+import {isPublicLesson,publicCoeditSlug,publicLessonFilter,studioFetch} from "./studio-auth"
 import {lessonSearchKey} from "./lesson-search"
 async function base(r:Row,legacyRead:boolean){
  const key='shared-slide:'+r.ticket
@@ -22,7 +22,7 @@ function transform(deck:Deck,images:string[],encode:boolean):Deck{
  const index=typeof i.image==='string'?images.indexOf(i.image):-1
  if(encode)return index<0?i:{...i,image:'@'+index}
  const image=i.image?.startsWith('@')?images[Number(i.image.slice(1))]:i.image
- if(image&&!/^data:image\/(png|jpeg|webp|svg\+xml|gif);/i.test(image))throw Error()
+ if(image&&!/^data:image\/(png|jpeg|webp|svg\+xml|gif);/i.test(image)&&!/^\/(slide-kit|slides|assembly|mindx)\/[a-z0-9_.\-/]+$/i.test(image))throw Error("Ảnh này không được hỗ trợ trong bài chung.")
  if(i.fill&&!/^#[0-9a-f]{3,8}$/i.test(i.fill))throw Error()
  return {...i,image}
  })}))}
@@ -32,12 +32,12 @@ export default function Shared({Studio,query="",sort=false,legacyRead=false}:{St
  const [info]=useState(()=>newInfo(''))
  const images=useRef<string[]>([]),dirty=useRef(false),version=useRef(-1)
  const requested=location.hash.startsWith('#shared=')?location.hash.slice(8):''
- const target=legacyRead&&requested!==legacyLessonSlug?'':requested
+ const target=legacyRead&&!isPublicLesson(requested)?'':requested
  const api=(resource:string,data?:unknown)=>studioFetch(resource,data,legacyRead)
  useEffect(()=>{
  let live=true,timer:number|undefined
  async function load(){
- const list:Row[]=await api('robotics_slide_catalog?select=*&order=slug'+(legacyRead?'&slug=eq.'+legacyLessonSlug:''))
+ const list:Row[]=await api('robotics_slide_catalog?select=*&order=slug'+(legacyRead?'&slug='+publicLessonFilter:''))
  if(!live)return
  R(list);M('')
  if(!target)return
@@ -62,30 +62,30 @@ export default function Shared({Studio,query="",sort=false,legacyRead=false}:{St
  if(live&&!dirty.current&&latest.revision>version.current)apply(latest)
  }
  }catch{}
- },8000)
+ },target===publicCoeditSlug?4000:8000)
  }
  load().catch(()=>{if(live)M('Chưa tải được bài dùng chung. Hãy tải lại trang.')})
  return ()=>{live=false;clearInterval(timer)}
  },[target,legacyRead])
- if(lesson)return <Studio key={info.id} initial={lesson} info={info} shared={legacyRead?undefined:{version:revision,dirty:flag=>dirty.current=flag,save:async deck=>{
+ if(lesson)return <>{msg&&<div className="sh-alert" role="alert">{msg} <button onClick={()=>location.reload()}>Mở lại bản chung</button></div>}<Studio key={info.id} initial={lesson} info={info} shared={legacyRead&&target!==publicCoeditSlug?undefined:{version:revision,live:target===publicCoeditSlug,dirty:flag=>dirty.current=flag,save:async deck=>{
  const draft=transform(deck,images.current,true)
  transform(draft,images.current,false)
  if(!await api('rpc/robotics_slide_commit',{target,expected:revision,draft})){
- if(confirm('Bài đã được người khác sửa. Lưu bản của bạn vào máy và mở lại bản chung?')){
- await save(info,deck);dirty.current=false;location.reload()
- }
+ const copy={...deck,title:deck.title+" (bản của bạn)"}
+ await save(newInfo(""),copy)
+ M("Có người vừa lưu phiên bản khác. Bản bạn sửa đã được giữ trên máy; chưa ghi đè bản chung.")
  return false
  }
- version.current=revision+1;V(revision+1);return true
- }}}/>
+ version.current=revision+1;V(revision+1);M("");return true
+ }}}/></>
  const shown=rows.filter(r=>lessonSearchKey(r.title+" "+r.folder).includes(lessonSearchKey(query)));
  if(sort)shown.sort((a,b)=>a.title.localeCompare(b.title,"vi"));
  return <section className="sh-source-group collab" aria-labelledby="studio-shared-decks">
-  <div className="sh-source-heading"><h3 id="studio-shared-decks">Bài dùng chung</h3><small className="sh-meta">{legacyRead?"Bài xem công khai":"Giáo trình có thể cùng chỉnh sửa"} · {shown.length} bài</small></div>
+  <div className="sh-source-heading"><h3 id="studio-shared-decks">Bài dùng chung</h3><small className="sh-meta">{"Giáo trình xem và làm việc chung"} · {shown.length} bài</small></div>
   {msg&&<small role="status">{msg}</small>}
   {!msg&&!shown.length&&<p className="sh-meta">{query?"Không tìm thấy bài dùng chung khớp từ khóa.":"Chưa có bài dùng chung."}</p>}
   <div className="sh-source-grid">{shown.map(r=><a className="sh-source-card" key={r.slug} href={'#shared='+r.slug}>
-   <span className="sh-source-icon" aria-hidden="true">BG</span><span><b>{r.title}</b><small>{r.folder} · {r.pages} trang</small></span>
+   <span className="sh-source-icon" aria-hidden="true">BG</span><span><b>{r.title}</b><small>{r.folder} · {r.pages} trang{r.slug===publicCoeditSlug?" · Cùng chỉnh sửa":""}</small></span>
   </a>)}</div>
  </section>
 }

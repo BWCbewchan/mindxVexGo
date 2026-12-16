@@ -246,12 +246,12 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
   }
   const [status, T] = useState("Đã lưu trên máy");
   useEffect(()=>{
-    if(!shared?.draft||!changed)return;
+    if(!(shared?.draft||shared?.live)||!changed)return;
     const timeout=window.setTimeout(()=>{void publish()},900)
     return ()=>window.clearTimeout(timeout)
     // Only a new local edit or a new saved revision may schedule a save.
     // A failed save must stay visible, not retry over a version conflict.
-  },[deck,changed,shared?.draft,shared?.version])
+  },[deck,changed,shared?.draft,shared?.live,shared?.version])
   const past = useRef<Snap[]>([]),
     future = useRef<Snap[]>([]);
   const upload = useRef<HTMLInputElement>(null),
