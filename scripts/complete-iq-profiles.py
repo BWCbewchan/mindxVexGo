@@ -71,6 +71,17 @@ def walls(shape,mode):
     row={'kind':mode,'profile':'square-drive','point':convert(point.toTuple()),'normal':convert(normal.toTuple()),'key':convert(n1.toTuple()),'width':round(width,4),'radius':round(width/2,4),'depth':round(depth,4),'maxDepth':round(depth,4),'label':'Square shaft / bore · measured planar walls','evidence':'Opposing planar wall spacing and original CAD end planes'}
     if not any(sum((x-y)**2 for x,y in zip(row['point'],r['point']))<.04 and sum(x*y for x,y in zip(row['normal'],r['normal']))>.999 for r in rows):rows.append(row)
  return rows
+def add_idler_tip(row):
+ # The split spring tip has a nominal IQ square fit. Its round journal
+ # remains independent, and the shoulder at +0.889 stops a sliding hub.
+ if row['id']!='228-2500-084':return
+ refs=row['references']
+ if any(r['id']=='idler-drive-tip' for r in refs):return
+ refs.append(dict(id='idler-drive-tip',kind='pin',profile='square-drive',
+                  point=[0,6.199,0],normal=[0,1,0],key=[1,0,0],
+                  width=3.175,radius=1.5875,depth=5.31,maxDepth=5.31,
+                  label='Idler pin · square tip'))
+
 def work(row):
  import cadquery as cq
  row['kind']=kind(row);refs=[r for r in row['references'] if not r['id'].startswith(('square-pin-walls-','square-hole-walls-'))];row['references']=refs
@@ -83,6 +94,7 @@ def work(row):
     if r is not shortest:r['driveRole']='long'
   for candidate in extra:
    if not any(r.get('profile')==candidate['profile'] and r['kind']==candidate['kind'] and sum((a-b)**2 for a,b in zip(r['point'],candidate['point']))<.04 and sum(a*b for a,b in zip(r['normal'],candidate['normal']))>.999 for r in refs):refs.append(candidate)
+ add_idler_tip(row)
  if row['sku']=='228-2560':
   for ref in refs:
    if not ref.get('profile'):ref['excludedProfiles']=['square-drive']

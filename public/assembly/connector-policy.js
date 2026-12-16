@@ -48,6 +48,8 @@ export function recommendedInsertionDepth(a,b,skuA,skuB){
  const pin=a.kind==='pin'?a:b.kind==='pin'?b:null;
  // Seat the moving IQ pin to its collar. A moving beam can still use either station.
  if(layeredPin(a))return limit;
+ // Leave room for the material between the CAD bore reference and the hub face.
+ if(pin?.id==='idler-drive-tip')return Math.min(limit-.95,(pin===a?b:a).depth);
  const wheel=['228-2500-1383','228-2500-1384'].includes(skuA)||['228-2500-1383','228-2500-1384'].includes(skuB);
  if(wheel&&pin?.maxDepth&&!pin.profile)return Math.max(0,limit-.3);
  if(a.profile||b.profile){const hole=a.kind==='hole'?a:b;return Math.max(0,hole.id!=='motor-output'?(wheel?Math.max(0,limit-.3):Math.min(limit,hole.depth)):limit);}

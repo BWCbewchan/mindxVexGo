@@ -82,8 +82,33 @@
       "depth": 4.572,
       "kind": "pin",
       "id": "4"
+    },
+    {
+      "id": "idler-drive-tip",
+      "kind": "pin",
+      "profile": "square-drive",
+      "point": [
+        0,
+        6.199,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "key": [
+        1,
+        0,
+        0
+      ],
+      "width": 3.175,
+      "radius": 1.5875,
+      "depth": 5.31,
+      "maxDepth": 5.31,
+      "label": "Idler pin · square tip"
     }
-  ],
+],
   "status": "ok",
   "bytes": 74592,
   "meshes": 1,
