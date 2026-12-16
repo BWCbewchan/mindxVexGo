@@ -2,6 +2,8 @@
 import {createClient,type SupabaseClient,type User} from "@supabase/supabase-js";
 
 let client:SupabaseClient|undefined;
+export const legacyLessonSlug="semib-01";
+export const legacyLessonEnabled=process.env.NEXT_PUBLIC_SLIDE_STUDIO_PRIVATE_ONLY!=="1";
 export function isStudioEditor(user:User|undefined){
  return Boolean(user&&!user.is_anonymous&&user.app_metadata.slide_studio_role==="editor");
 }
@@ -19,15 +21,25 @@ export function studioDb(){
  if(!url||!key)throw Error("Chưa cấu hình kho Slide Studio.");
  return client??=createClient(url,key,{auth:{storageKey:"mindx-slide-studio-session",detectSessionInUrl:false}});
 }
-export async function studioFetch(resource:string,data?:unknown){
- const {data:{session}}=await studioDb().auth.getSession();
- if(!session||!isStudioEditor(session.user))throw Error("Hãy đăng nhập tài khoản Slide Studio.");
+export async function studioFetch(resource:string,data?:unknown,legacyRead=false){
  const url=new URL("/rest/v1/",studioUrl());
  const target=new URL(resource,url);
  if(target.origin!==url.origin||!target.pathname.startsWith("/rest/v1/"))throw Error("Invalid Slide Studio resource");
+ const headers:Record<string,string>={apikey:process.env.NEXT_PUBLIC_ROBOTICS_SUPABASE_PUBLISHABLE_KEY!,"Content-Type":"application/json"};
+ if(legacyRead){
+  const args=data&&typeof data==="object"?data as {target?:string;ticket?:string}:null;
+  const permitted=target.pathname==="/rest/v1/robotics_slide_catalog"&&data===undefined&&target.searchParams.get("slug")==="eq."+legacyLessonSlug
+   ||target.pathname==="/rest/v1/rpc/robotics_slide_current"&&args?.target===legacyLessonSlug
+   ||target.pathname==="/rest/v1/rpc/robotics_slide_read"&&typeof args?.ticket==="string"&&/^[a-f0-9]{64}$/.test(args.ticket);
+  if(!legacyLessonEnabled||!permitted)throw Error("Không có quyền mở bài này.");
+ }else{
+  const {data:{session}}=await studioDb().auth.getSession();
+  if(!session||!isStudioEditor(session.user))throw Error("Hãy đăng nhập tài khoản Slide Studio.");
+  headers.Authorization="Bearer "+session.access_token;
+ }
  const response=await fetch(target,{
   method:data===undefined?"GET":"POST",
-  headers:{apikey:process.env.NEXT_PUBLIC_ROBOTICS_SUPABASE_PUBLISHABLE_KEY!,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},
+  headers,
   body:data===undefined?undefined:JSON.stringify(data),cache:"no-store"
  });
  if(!response.ok)throw Error("Không tải được dữ liệu Slide Studio.");

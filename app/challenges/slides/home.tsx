@@ -16,6 +16,7 @@ import {Materials,importLesson,type ClassFolder} from "./materials"
 import Shared, {type Collaboration} from "./shared"
 import {CloudDraft,CloudDraftList,DraftAccount,copyToCloud,useDraftAccount} from "./private-drafts";
 import templates from "./templates.json";
+import {legacyLessonEnabled,legacyLessonSlug} from "./studio-auth";
 import {lessonSearchKey} from "./lesson-search";
 import "./home.css";
 
@@ -29,6 +30,12 @@ export default function Home({
   Studio: React.ComponentType<{ info: Info; initial: Deck; shared?:Collaboration }>;
 }) {
   const draftAccount=useDraftAccount();
+  const [legacyLesson,setLegacyLesson]=useState(false);
+  useEffect(()=>{
+    const check=()=>setLegacyLesson(legacyLessonEnabled&&location.hash==="#shared="+legacyLessonSlug);
+    check();window.addEventListener("hashchange",check);
+    return ()=>window.removeEventListener("hashchange",check);
+  },[]);
   const [rows, L] = useState<Info[]>([]),
     [folders, F] = useState<ClassFolder[]>([]),
     [dir, A] = useState(""),
@@ -144,9 +151,10 @@ export default function Home({
       sort ? a.name.localeCompare(b.name, "vi") : b.updated - a.updated,
     );
   if(!draftAccount.ready)return <div className="sh">Đang kiểm tra đăng nhập.</div>;
+  if(!draftAccount.signed&&legacyLesson)return <Shared Studio={Studio} legacyRead/>;
   if(!draftAccount.signed)return <main className="sh sh-login">
     <div className="sh-login-brand"><small className="sh-login-kicker">MindX Robotics</small><h1>Slide Studio</h1><p>Soạn giáo trình, chuẩn bị mô hình 3D và trình chiếu từ cùng một nơi.</p></div>
-    <section className="sh-login-panel" aria-labelledby="studio-signin"><h2 id="studio-signin">Đăng nhập</h2><p>Mở kho bài trình chiếu của bạn.</p><DraftAccount account={draftAccount}/></section>
+    <section className="sh-login-panel" aria-labelledby="studio-signin"><h2 id="studio-signin">Đăng nhập</h2><p>Mở kho bài trình chiếu của bạn.</p><DraftAccount account={draftAccount}/>{legacyLessonEnabled&&<p><a href={"#shared="+legacyLessonSlug}>Xem SEMIB 01 (bài công khai)</a></p>}</section>
   </main>;
   if (loading) return <div className="sh">Đang mở thư viện…</div>;
   if (location.hash.startsWith("#shared=")) return <Shared Studio={Studio}/>;

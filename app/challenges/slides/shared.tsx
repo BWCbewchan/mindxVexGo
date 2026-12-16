@@ -6,11 +6,11 @@ import {newInfo,save,type Info} from './storage'
 type Row={slug:string;title:string;folder:string;ticket:string;pages:number;revision:number}
 type Version={revision:number;content:Deck|null}
 export type Collaboration={save:(deck:Deck)=>Promise<boolean>;dirty:(flag:boolean)=>void;version:number;draft?:boolean}
-import {studioFetch as api} from "./studio-auth"
+import {legacyLessonSlug,studioFetch} from "./studio-auth"
 import {lessonSearchKey} from "./lesson-search"
-async function base(r:Row){
+async function base(r:Row,legacyRead:boolean){
  const key='shared-slide:'+r.ticket
- const file=await get<File>(key) || await packageFile(r.ticket)
+ const file=await get<File>(key) || await packageFile(r.ticket,legacyRead)
  const {default:Zip}=await import('jszip')
  const zip=await Zip.loadAsync(file)
  const deck:Deck=JSON.parse(await zip.file('lesson.json')!.async('string')).deck
@@ -27,22 +27,23 @@ function transform(deck:Deck,images:string[],encode:boolean):Deck{
  return {...i,image}
  })}))}
 }
-export default function Shared({Studio,query="",sort=false}:{Studio:React.ComponentType<{initial:Deck;info:Info;shared?:Collaboration}>;query?:string;sort?:boolean}){
+export default function Shared({Studio,query="",sort=false,legacyRead=false}:{Studio:React.ComponentType<{initial:Deck;info:Info;shared?:Collaboration}>;query?:string;sort?:boolean;legacyRead?:boolean}){
  const [rows,R]=useState<Row[]>([]),[msg,M]=useState('Đang tải danh sách…'),[lesson,L]=useState<Deck>(),[revision,V]=useState(0)
  const [info]=useState(()=>newInfo(''))
  const images=useRef<string[]>([]),dirty=useRef(false),version=useRef(-1)
- const target=location.hash.startsWith('#shared=')?location.hash.slice(8):''
+ const target=legacyRead?legacyLessonSlug:location.hash.startsWith('#shared=')?location.hash.slice(8):''
+ const api=(resource:string,data?:unknown)=>studioFetch(resource,data,legacyRead)
  useEffect(()=>{
  let live=true,timer:number|undefined
  async function load(){
- const list:Row[]=await api('robotics_slide_catalog?select=*&order=slug')
+ const list:Row[]=await api('robotics_slide_catalog?select=*&order=slug'+(legacyRead?'&slug=eq.'+legacyLessonSlug:''))
  if(!live)return
  R(list);M('')
  if(!target)return
  const row=list.find(r=>target===r.slug)
  if(!row)throw Error()
  M('Đang mở bài…')
- const [original,v]:[Deck,Version]=await Promise.all([base(row),api('rpc/robotics_slide_current',{target})])
+ const [original,v]:[Deck,Version]=await Promise.all([base(row,legacyRead),api('rpc/robotics_slide_current',{target})])
  if(!live)return
  images.current=original.pages.flatMap(p=>p.items.map(i=>i.image||'').filter(Boolean))
  function apply(v:Version){
@@ -64,8 +65,8 @@ export default function Shared({Studio,query="",sort=false}:{Studio:React.Compon
  }
  load().catch(()=>{if(live)M('Chưa tải được bài dùng chung. Hãy tải lại trang.')})
  return ()=>{live=false;clearInterval(timer)}
- },[target])
- if(lesson)return <Studio key={info.id} initial={lesson} info={info} shared={{version:revision,dirty:flag=>dirty.current=flag,save:async deck=>{
+ },[target,legacyRead])
+ if(lesson)return <Studio key={info.id} initial={lesson} info={info} shared={legacyRead?undefined:{version:revision,dirty:flag=>dirty.current=flag,save:async deck=>{
  const draft=transform(deck,images.current,true)
  transform(draft,images.current,false)
  if(!await api('rpc/robotics_slide_commit',{target,expected:revision,draft})){

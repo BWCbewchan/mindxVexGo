@@ -12,8 +12,8 @@ async function restore(ticket:string) {
  return importLesson(await packageFile(ticket))
  .then(async next=>{await set(key,next,catalog());return next})
 }
-export async function packageFile(ticket:string){
- const data=await studioFetch("rpc/robotics_slide_read",{ticket})
+export async function packageFile(ticket:string,legacyRead=false){
+ const data=await studioFetch("rpc/robotics_slide_read",{ticket},legacyRead)
  if(!data)throw Error()
  const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
  return new File([bytes],'lesson.mindx')
