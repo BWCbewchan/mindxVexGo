@@ -1,0 +1,372 @@
+.ss {
+  background: #e9ecf4;
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 13px;
+}
+.ss-grid {
+  grid-template-columns: clamp(128px, 11vw, 180px) minmax(0, 1fr) clamp(
+      306px,
+      23vw,
+      370px
+    );
+}
+.ss .ss-bar input {
+  font-size: 15px;
+  flex: 1;
+  width: auto;
+}
+.ss .ss-bar button,
+.ss .ss-tools button {
+  font-size: 12px;
+}
+.ss-work {
+  background: radial-gradient(#ced5e4 0.75px, transparent 0.85px) 0 0/16px 16px;
+  position: relative;
+  padding: 12px;
+}
+.ss-tools,
+.ss-selection {
+  background: white;
+  align-self: center;
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 2px 6px #25365a12;
+}
+.ss-tools button,
+.ss-selection button {
+  border: none;
+}
+.ss-actions-space {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ss-selection {
+  display: flex;
+  gap: 2px;
+  padding: 1px 5px;
+  background: #f8faff;
+}
+.ss-work .ss-space {
+  margin: 5px 0 14px;
+}
+.ss-selection button {
+  font-size: 11px;
+  padding: 5px 8px;
+}
+.ss .ss-primary {
+  background: #5026be;
+  border-color: #5026be;
+}
+.ss-dock {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: white;
+  overflow: hidden;
+}
+.ss-tabs {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 0.72fr;
+  gap: 3px;
+  padding: 9px 8px;
+  background: #fff;
+  border-bottom: 1px solid #e5e9f0;
+}
+.ss-tabs button {
+  border: none;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 2px;
+}
+.ss-dock button[aria-pressed="true"],
+.ss-dock button:hover:not(:disabled) {
+  background: #f1edff;
+  color: #5325be;
+  border-color: #c4acf9;
+}
+.ss-pane {
+  flex: 1;
+  min-height: 0;
+}
+.ss-pane .el-box {
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  gap: 10px;
+}
+.ss-pane .el-tabs {
+  gap: 5px;
+}
+.ss-pane .el-tabs button,
+.ss-pane .el-box > button {
+  font-size: 11px;
+  padding: 6px 9px;
+}
+.ss-pane .el-search > input {
+  width: 100%;
+  flex: auto;
+  border: 1px solid #dfe4ef;
+  font-size: 12px;
+}
+.ss-pane .el-scroll {
+  padding: 0 3px 8px 0;
+  scrollbar-width: thin;
+}
+.ss-pane small {
+  font-size: 10px;
+}
+.ss-pane .el-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.ss-pane .el-grid img {
+  width: 52px;
+  height: 52px;
+}
+.ss-pane .el-grid button {
+  font-size: 10px;
+  padding: 6px;
+}
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px 0;
+}
+.block-head strong {
+  font-size: 13px;
+  color: #4d24b7;
+}
+.block-head select {
+  max-width: 48%;
+  border: 1px solid #dde2eb;
+  color: inherit;
+  border-radius: 7px;
+  padding: 6px;
+  background: white;
+  font-size: 12px;
+}
+.block-pack > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.block-pack h3 {
+  font-size: 12px;
+  color: #566581;
+  margin: 14px 0 7px;
+}
+.block-pack button {
+  padding: 0;
+  border: 1px solid #e4e8f1;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.block-pack button > div {
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.block-pack .ss-paper {
+  width: 196%;
+  margin: -27% -48%;
+}
+.block-pack button > span {
+  font-size: 10px;
+  padding: 6px;
+  display: block;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ly {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px 10px;
+  scrollbar-width: thin;
+}
+.ly-actions {
+  display: flex;
+  gap: 5px;
+  margin: 6px 0;
+}
+.ly-actions button {
+  font-size: 11px;
+  flex: 1;
+  padding: 8px 2px;
+}
+.ly-row {
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  border: 1px solid #e7eaf1;
+  min-height: 44px;
+}
+.ly-row[data-active="true"] {
+  background: #f1edff;
+  color: #5026be;
+  border-color: #ab91f4;
+}
+.ly-row[data-over="true"] {
+  box-shadow: 0 -3px #6535ca;
+}
+.ly-row button {
+  background: transparent;
+  padding: 6px;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ly-row .ly-name {
+  flex: 1;
+  cursor: grab;
+  font-size: 12px;
+}
+.ly-name img,
+.ly-name i {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ly-name span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1100px) {
+  .ss-grid {
+    grid-template-columns: 108px minmax(0, 1fr) 279px;
+  }
+  .ss-work {
+    padding: 6px;
+  }
+  .ss-tools button {
+    padding: 6px;
+  }
+}
+@media (max-width: 740px) {
+  .ss-dock {
+    height: 510px;
+  }
+  .ss .ss-work {
+    min-height: 420px;
+  }
+  .ss-pane .el-box {
+    max-height: 455px;
+  }
+}
+
+.ly-branch {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.ly-row {
+  min-width: 0;
+}
+.ly-row svg {
+  flex: none;
+}
+.ss .ss-group-box {
+  outline: 2px solid #6738ed;
+  outline-offset: -2px;
+}
+.ss .ss-group-box i {
+  border-color: #6738ed;
+  cursor: nwse-resize;
+}
+.ss-selection {
+  max-width: 100%;
+  overflow: auto;
+  white-space: nowrap;
+}
+.ss-selection button {
+  flex: none;
+}
+
+.ss-code {
+  display: grid;
+  gap: 10px;
+  padding: 5px 2px;
+}
+.ss-code textarea {
+  height: 180px;
+  resize: vertical;
+  white-space: pre;
+  font:
+    12px/1.55 Consolas,
+    monospace;
+  background: #181832;
+  color: #e9ecff;
+}
+.ss-code img {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+  background: #f3f5fb;
+  border-radius: 8px;
+}
+.ss-code [role="alert"] {
+  color: #af213d;
+}
+
+.ss .ss-space .ss-paper .ss-multi {
+  outline: 2px dashed #703eec;
+  outline-offset: -1px;
+}
+.ss-space .ss-paper,
+.ly-row {
+  user-select: none;
+}
+
+.ss-geo {
+  display: grid;
+  gap: 10px;
+  font-size: 12px;
+  border-bottom: 1px solid #e4e8f1;
+  padding-bottom: 12px;
+}
+.ss-geo > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ss-geo label {
+  font-size: 11px;
+}
+.ss-geo input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+.ss-geo button {
+  padding: 5px;
+  font-size: 11px;
+}
+
+.ss-space {
+  position: relative;
+}
+.ss-marquee {
+  position: absolute;
+  pointer-events: none;
+  z-index: 99;
+  background: #7046ef21;
+  border: 1.5px solid #6235de;
+  border-radius: 2px;
+}

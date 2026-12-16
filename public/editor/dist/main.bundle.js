@@ -132,6 +132,7 @@ var webapp =
 /******/
 /******/ 	// expose the modules object (__webpack_modules__)
 /******/ 	__webpack_require__.m = modules;
+/******/ if (location.pathname === "/slides/iq-editor.html" && window.initLessonIQ) window.initLessonIQ(__webpack_require__);
 /******/
 /******/ 	// expose the module cache
 /******/ 	__webpack_require__.c = installedModules;

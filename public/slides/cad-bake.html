@@ -1,0 +1,65 @@
+<!doctype html><meta charset=utf-8><title>CAD bake</title>
+<script type=importmap>{"imports":{"three":"/assembly/vendor/three.module.js"}}</script>
+<script type=module>
+// Used by `npm run slides -- bake`: loads original CAD, applies VEX IQ colours, merges per material, encodes .cadp
+import * as T from 'three'
+import {GLTFLoader} from '/assembly/vendor/addons/loaders/GLTFLoader.js'
+import {mergeGeometries,mergeVertices} from '/assembly/vendor/addons/utils/BufferGeometryUtils.js'
+import {applyIQAppearance} from '/assembly/iq/color-profile.js'
+import {encodePack,compressPack} from './cad-pack.js'
+const loader=new GLTFLoader()
+async function part(id,catalog){
+ const entry=catalog.find(v=>v.id===id)
+ if(!entry)throw Error('không có linh kiện '+id)
+ const root=(await loader.loadAsync('/assembly/iq/parts/'+id+'/model.glb')).scene
+ applyIQAppearance(root,{...entry,sku:id});root.updateMatrixWorld(true)
+ const groups=new Map()
+ root.traverse(mesh=>{
+  if(!mesh.isMesh)return
+  const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material]
+  const src=mesh.geometry.index?mesh.geometry:mergeVertices(mesh.geometry)
+  const slices=mesh.geometry.groups.length&&Array.isArray(mesh.material)?mesh.geometry.groups:[{start:0,count:src.index.count,materialIndex:0}]
+  for(const s of slices){
+   const m=mats[s.materialIndex],key=[m.color.getHexString(),m.roughness,m.metalness,m.opacity,m.side].join()
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',src.attributes.position.clone())
+   if(src.attributes.normal)g.setAttribute('normal',src.attributes.normal.clone())
+   g.setIndex(Array.from(src.index.array.slice(s.start,s.start+s.count)))
+   if(!g.attributes.normal)g.computeVertexNormals()
+   g.applyMatrix4(mesh.matrixWorld)
+   if(!groups.has(key))groups.set(key,{material:m,list:[]})
+   groups.get(key).list.push(g)
+  }
+ })
+ const out=[...groups.values()].map(({material,list})=>({geometry:mergeVertices(mergeGeometries(list,false),1e-6),material}))
+ const total=out.reduce((n,o)=>n+o.geometry.attributes.position.count,0)
+ // Very dense CAD (tyre treads, Brain fillets): cluster vertices closer than ~diag/450 so slides stay light.
+ if(total>30000){const box=new T.Box3();out.forEach(o=>{o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox)});const cell=Math.max(box.getSize(new T.Vector3()).length()/450,0.0007);out.forEach(o=>o.geometry=cluster(o.geometry,cell))}
+ return out
+}
+function cluster(g,cell){
+ const P=g.attributes.position.array,N=g.attributes.normal.array,I=g.index.array,map=new Int32Array(P.length/3),seen=new Map(),pos=[],nrm=[]
+ for(let v=0;v<map.length;v++){
+  const k=Math.round(P[v*3]/cell)+','+Math.round(P[v*3+1]/cell)+','+Math.round(P[v*3+2]/cell)
+  let id=seen.get(k)
+  if(id===undefined){id=pos.length/3;seen.set(k,id);pos.push(P[v*3],P[v*3+1],P[v*3+2]);nrm.push(N[v*3],N[v*3+1],N[v*3+2])}
+  else{nrm[id*3]+=N[v*3];nrm[id*3+1]+=N[v*3+1];nrm[id*3+2]+=N[v*3+2]}
+  map[v]=id
+ }
+ for(let v=0;v<nrm.length;v+=3){const l=Math.hypot(nrm[v],nrm[v+1],nrm[v+2])||1;nrm[v]/=l;nrm[v+1]/=l;nrm[v+2]/=l}
+ const idx=[]
+ for(let t=0;t<I.length;t+=3){const a=map[I[t]],b=map[I[t+1]],c=map[I[t+2]];if(a!==b&&b!==c&&a!==c)idx.push(a,b,c)}
+ const out=new T.BufferGeometry();out.setAttribute('position',new T.Float32BufferAttribute(pos,3));out.setAttribute('normal',new T.Float32BufferAttribute(nrm,3));out.setIndex(idx);return out
+}
+window.bake=async key=>{
+ const catalog=await(await fetch('/assembly/iq/parts.json')).json()
+ const layout=key==='wind'?'./wind.json':key.startsWith('m-')?'./models/'+key.slice(2)+'.json':null
+ const ids=layout?[...new Set((await(await fetch(layout)).json()).map(i=>i.sku))]:[key]
+ const parts=new Map()
+ for(const id of ids)parts.set(id,await part(id,catalog))
+ const bytes=await compressPack(encodePack(parts))
+ let s='';for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode(...bytes.subarray(i,i+32768))
+ return btoa(s)
+}
+window.ready=true
+</script>

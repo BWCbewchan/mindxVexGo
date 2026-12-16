@@ -1,0 +1,16 @@
+.slide-chat::backdrop{background:#0d163c42}
+.slide-chat h2{font-size:22px;margin:0 0 6px;color:#44229b}
+.slide-chat .ss-paper{border-radius:10px;margin:14px 0;box-shadow:0 3px 14px #16255d12}
+.slide-chat .sc-log{max-height:26vh;overflow:auto;line-height:1.55;font-size:14px}
+.slide-chat .sc-log p{background:white;border-radius:14px 14px 14px 3px;padding:12px 14px;margin:8px 20px 8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.slide-chat .sc-log p:nth-child(odd):not(:only-child){background:#4823aa;color:white;margin:8px 0 8px 28px;border-radius:14px 14px 3px 14px}
+.slide-chat .sc-quick{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.ss .slide-chat .sc-quick button{font-size:12px;padding:7px 10px;color:#44308e;border-radius:20px}
+.slide-chat form{display:flex;align-items:flex-end;background:white;border:1px solid #bcb3ec;padding:9px;border-radius:14px;margin-bottom:16px}
+.ss .slide-chat form textarea{flex:1;border:none;resize:vertical;font-size:14px}
+.slide-chat summary{cursor:pointer;font-size:13px;color:#536686;margin:14px 0}
+.sc-actions,.sc-audit>div{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.sc-actions button{flex:1}
+.sc-audit{background:white;padding:12px;border-radius:12px;font-size:13px}
+.ss .sc-audit>div button{min-width:32px;padding:5px;font-size:12px}
+.sc-audit p{margin:7px 0}

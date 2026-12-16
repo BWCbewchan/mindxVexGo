@@ -12,3 +12,10 @@ public/editor/dist/main.*.bundle.js
 !.env.example
 
 .vercel
+
+content/slides/*/out/
+
+/tmp/slides-agent-*/
+/tmp/agent-wind/
+/tmp/pkg-*.mindx
+/tmp/slide-types.log

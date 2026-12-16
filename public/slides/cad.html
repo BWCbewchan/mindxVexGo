@@ -1,0 +1,78 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;overflow:hidden}canvas{display:block;cursor:grab}button{position:absolute;top:3px;right:3px;border:0;border-radius:8px;background:#efedff;color:#421c86;padding:6px}p{position:absolute;bottom:0;font:12px Arial}</style>
+<script type=importmap>{"imports":{"three":"/assembly/vendor/three.module.js"}}</script>
+<button title="Đặt lại góc">↺</button><p>Đang tải 3D…</p>
+<script type=module>
+import * as T from 'three'
+import {GLTFLoader} from '/assembly/vendor/addons/loaders/GLTFLoader.js'
+import {OrbitControls} from '/assembly/vendor/addons/controls/OrbitControls.js'
+import {applyIQAppearance} from '/assembly/iq/color-profile.js'
+import {loadPack} from './cad-pack.js'
+import {deliveryView} from './delivery-view.js'
+window.addEventListener('keydown',e=>{
+ if(parent!==window&&['ArrowLeft','ArrowRight','Escape'].includes(e.key)&&window.frameElement?.closest('.ss-show')){
+ e.preventDefault()
+ parent.document.body.dispatchEvent(new parent.KeyboardEvent('keydown',{key:e.key,bubbles:true}))
+ }
+})
+const key=location.hash.slice(1),go=key.startsWith('go-'),sku=go?key.slice(3):key
+const root=go?'/assembly/':'/assembly/iq/'
+const isDelivery=sku==='m-semib02'&&new URLSearchParams(location.search).has('delivery')
+function report(status){if(parent!==window&&(sku==='wind'||isDelivery))parent.postMessage({channel:isDelivery?'slide-delivery-cad':'studio-wind-cad',status:isDelivery&&status==='unavailable'?'failed':status},location.origin)}
+async function run(){
+const renderer=new T.WebGLRenderer({alpha:!isDelivery,antialias:!isDelivery,powerPreference:isDelivery?"high-performance":"default"})
+document.body.append(renderer.domElement)
+renderer.domElement.addEventListener('webglcontextlost',()=>{renderer.setAnimationLoop(null);window.cadReady=false;report('unavailable')})
+renderer.setPixelRatio(Math.min(devicePixelRatio,isDelivery?1.25:2))
+const scene=new T.Scene(),vehicle=isDelivery?new T.Group():scene
+if(isDelivery)scene.add(vehicle)
+const [pack,list]=await Promise.all([go||!['wind','228-2536','228-2560','228-2677','228-3010','228-6480','iq-200mm-travel-wheel','m-semib02'].includes(sku)?null:loadPack('/slides/cad/'+encodeURIComponent(sku)+'.cadp').catch(()=>null),sku==='wind'?fetch('./wind.json').then(r=>r.json()):/^m-[-a-z0-9]+$/.test(sku)?fetch('./models/'+sku.slice(2)+'.json').then(r=>r.json()):[{sku,position:[0,0,0],rotation:[0,0,0]}]])
+const rotor=new T.Group();vehicle.add(rotor)
+if(sku==='wind')rotor.position.set(0,list[75].position[1]/1000,list[75].position[2]/1000)
+const place=(i,o)=>{o.position.set(...i.position.map(x=>x/1000));o.rotation.set(...i.rotation.map(T.MathUtils.degToRad));if(i.rotor)o.position.sub(rotor.position);o.updateMatrix();return o}
+if(pack){
+ // Fast path: baked pack, one InstancedMesh per part material (static and rotor separately).
+ const groups=new Map()
+ for(const i of list){const k=i.sku+'|'+(i.rotor?1:0);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)}
+ const tmp=new T.Object3D()
+ for(const [k,items] of groups){
+  const meshes=pack.get(k.split('|')[0]);if(!meshes)throw Error()
+  for(const {geometry,material} of meshes){
+   const m=new T.InstancedMesh(geometry,material,items.length)
+   items.forEach((i,n)=>m.setMatrixAt(n,place(i,tmp).matrix))
+   m.computeBoundingBox();m.computeBoundingSphere()
+   ;(items[0].rotor?rotor:vehicle).add(m)
+  }
+ }
+}else{
+ const loader=new GLTFLoader(),catalog=await(await fetch(root+'parts.json')).json()
+ const models=new Map()
+ await Promise.all([...new Set(list.map(i=>i.sku))].map(async id=>{
+ const part=catalog.find(v=>v.id===id)
+ if(!part||!/^[-a-z0-9]+$/i.test(id))throw Error()
+ const obj=(await loader.loadAsync(root+'parts/'+id+'/model.glb')).scene
+ if(!go)applyIQAppearance(obj,{...part,sku:id});models.set(id,obj)
+ }))
+ for(const i of list){const model=place(i,models.get(i.sku).clone());(i.rotor?rotor:vehicle).add(model)}
+}
+const box=new T.Box3().setFromObject(vehicle),mid=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3()).length()
+scene.add(new T.HemisphereLight(0xffffff,0xcbd5e1,2.1));const light=new T.DirectionalLight(0xffffff,1.7);light.position.set(-4,6,2);scene.add(light)
+if(isDelivery){deliveryView(T,renderer,scene,vehicle,box,()=>{document.querySelector('p')?.remove();report('ready')});return}
+const cam=new T.PerspectiveCamera(34,1,size/100,size*20),ctrl=new OrbitControls(cam,renderer.domElement)
+ctrl.minDistance=size*.45;ctrl.maxDistance=size*6;ctrl.enablePan=false
+function draw(){renderer.render(scene,cam)}
+function reset(){ctrl.target.copy(mid);cam.position.copy(mid).addScaledVector(new T.Vector3(-1,.42,.8).normalize(),size*1.55/Math.min(1,cam.aspect));ctrl.update();draw()}
+function resize(){if(!innerWidth||!innerHeight)return;renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();reset()}
+ctrl.addEventListener('change',draw);onresize=resize;resize();document.querySelector('button').onclick=reset
+window.bounds=()=>{draw();const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,px=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}const r=renderer.getPixelRatio();return x1<0?null:{x:x0/r,y:(h-1-y1)/r,w:(x1-x0+1)/r,h:(y1-y0+1)/r}}
+window.view=(x,y,z,k=1)=>{ctrl.target.copy(mid);cam.position.copy(mid).addScaledVector(new T.Vector3(x,y,z).normalize(),size*1.55*k/Math.min(1,cam.aspect));ctrl.update();draw()}
+let last=0
+onmessage=e=>{if(e.origin!==location.origin||e.source!==parent||sku!=='wind')return
+if(e.data===window.lastState)return;window.lastState=e.data;last=0;renderer.setAnimationLoop(e.data==='RUN'?t=>{if(last)rotor.rotation.x+=Math.min(100,t-last)*.0014;last=t;draw()}:null)}
+if(renderer.getContext().isContextLost())return
+document.querySelector('p').remove();window.cadReady=true;report('ready')
+}
+run().catch(()=>{
+ const notice=document.querySelector('p');if(notice)notice.textContent='Không tải được 3D. Kiểm tra WebGL.'
+ report('unavailable')
+})
+</script>

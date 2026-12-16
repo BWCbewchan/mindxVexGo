@@ -1,0 +1,195 @@
+.sh {
+  padding: clamp(16px, 3vw, 48px);
+  color: #152f48;
+  min-width: 0;
+  font:
+    14px/1.5 "Be Vietnam Pro",
+    sans-serif;
+}
+.sh h1,
+.sh h2,
+.sh p {
+  margin: 0;
+  color: inherit;
+}
+.sh h1 {
+  font: 700 44px Phudu;
+  margin: 6px 0;
+}
+.sh h2 {
+  font-size: 18px;
+  margin: 22px 0 12px;
+}
+.sh button,
+.sh input,
+.sh select {
+  background: white;
+  border: 1px solid #d9e3ee;
+  border-radius: 10px;
+  color: inherit;
+  font: inherit;
+  padding: 10px 14px;
+  cursor: pointer;
+  text-align: left;
+}
+.sh button:hover,
+.sh button[aria-pressed="true"],
+.sh button[type="submit"] {
+  background: #e2f6ef;
+  color: #006854;
+  border-color: #15957b;
+}
+.sh-hero,
+.sh-row,
+.sh-dirs,
+.sh-dirs button,
+.sh-quick button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sh-hero {
+  background:
+    radial-gradient(circle at 74% 150%, #6747ff 0 19%, transparent 19.2%),
+    radial-gradient(circle at 95% -100%, #792cf6 0 36%, transparent 36.2%),
+    #341085;
+  color: white;
+  padding: 28px 32px;
+  border-radius: 20px;
+}
+.sh-hero > div,
+.sh-row small,
+.sh-row h2 {
+  margin-right: auto;
+}
+.sh-hero button {
+  color: #341085;
+  font-weight: bold;
+}
+.sh-hero button:last-child {
+  background: #ffdd75;
+  border-color: transparent;
+}
+.sh-quick,
+.sh-cards {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
+  margin-top: 18px;
+}
+.sh-quick {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+}
+.sh-quick button {
+  font-weight: bold;
+  flex-wrap: nowrap;
+  padding: 14px;
+}
+.sh-quick button > div {
+  width: 32%;
+  flex: none;
+  aspect-ratio: 16/9;
+  background: #eef3fc;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.sh-quick small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+  color: #62748b;
+  font-size: 11px;
+}
+.sh-dirs svg {
+  color: #efa832;
+}
+.sh-dirs small {
+  opacity: 0.7;
+}
+.sh-row {
+  margin-top: 14px;
+  font-size: 12px;
+}
+.sh-cards > div,
+.sh-empty {
+  background: white;
+  padding: 12px;
+  border: 1px solid #dde5ef;
+  border-radius: 14px;
+}
+.sh .sh-cover {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: white;
+}
+.sh-cover b {
+  display: block;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.sh-cover .ss-paper {
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #e4ebf3;
+}
+.sh-cards .sh-row {
+  margin: 6px 0 0;
+}
+.sh-cards button {
+  padding: 4px 8px;
+}
+.sh details {
+  position: relative;
+  cursor: pointer;
+}
+.sh details > div {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  display: grid;
+  width: 180px;
+  background: white;
+  padding: 10px;
+  gap: 5px;
+  z-index: 4;
+  box-shadow: 0 5px 22px #142c4930;
+  border-radius: 12px;
+}
+.sh select {
+  min-width: 0;
+}
+.sh-empty {
+  text-align: center;
+  padding: 36px;
+  margin-top: 20px;
+}
+.sh form {
+  background: white;
+  padding: 24px;
+  width: min(400px, 94vw);
+  border-radius: 18px;
+}
+.sh form input {
+  display: block;
+  width: 100%;
+  margin-bottom: 18px;
+}
+.sh form h2 {
+  margin-top: 0;
+}
+
+.materials{display:grid;justify-items:start;gap:8px;padding:14px;background:#fff;border-radius:12px;margin-top:12px}
+.materials label{cursor:pointer;font-weight:bold;color:#5026be}
+.materials button{font-size:12px;padding:7px}
+.materials article{width:min(92vw,850px);padding:24px;background:white;border-radius:16px}
+.materials article section{max-height:68vh;overflow:auto}
+.materials article p{margin:12px 0}
+.sh-hero #lesson-package{display:none}
+.ss .teach{position:absolute;bottom:5%;left:5%;display:flex;gap:8px;align-items:center;background:#171432;color:white;border-radius:12px;padding:10px;font-size:16px}
+.ss .teach button{color:#23184b}
+.ss .teach button:disabled{opacity:.6}
+.sharedLesson{display:flex;gap:16px;align-items:center;flex-wrap:wrap;text-decoration:none;background:white;border:1px solid #d6e1ee;border-radius:14px;padding:14px;color:#123455;margin:10px 0}.sharedLesson strong{background:#eeeaff;color:#572bbe;padding:10px 18px;border-radius:10px}.sharedLesson b:last-child{margin-left:auto;color:#007768}.sharedLesson:hover{border-color:#007768}.sh .ss:has(.ss-show){position:fixed;inset:0;z-index:1000}

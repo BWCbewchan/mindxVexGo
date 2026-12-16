@@ -1,0 +1,11 @@
+# Slide Studio editor-only rollout
+
+This is a staged change. Do not run these migrations against production for an initial test. Copy only synthetic lessons to a separate preview database. The production catalog, existing packages and current revisions should remain untouched until the preview is accepted.
+
+1. Apply the Slide Studio migrations to the preview database in order, including private drafts and the editor gate.
+2. Provision one dedicated Supabase Auth user for this Studio, with administrator-controlled app metadata `{"slide_studio_role":"editor"}`. Set a **new, unique** password through a private account-management screen. Do not reuse LMS credentials; do not put a password or service-role key in the repo, environment, or chat. Disable public signup if the preview project is dedicated to Studio.
+3. Configure the preview build with the preview project's `NEXT_PUBLIC_ROBOTICS_SUPABASE_URL` and `NEXT_PUBLIC_ROBOTICS_SUPABASE_PUBLISHABLE_KEY`, plus the login identity in server-only `SLIDE_STUDIO_EDITOR_EMAIL`. Set the server-only `SLIDE_STUDIO_EDITOR_USERNAME` if using a custom alias (default: `editor`). In the app, the user signs in with that alias and the dedicated password.
+4. Verify: signed-out home and direct links show sign-in; signed-out/non-editor catalog and RPC calls are rejected or show no rows; editor sees the existing fixture. Open two separate browser profiles as the same editor. Create a synthetic private deck in A, see it under Bài trình chiếu in B, reopen it after editing, and verify stale saves do not replace a newer copy. Verify SEMIB presentation with and without the answer toggle. No real learner data is needed.
+5. For agent edits through CLI/MCP in preview, use a short-lived **user** access token in `SLIDE_STUDIO_ACCESS_TOKEN` through a private environment. Never use a service-role key. Local authoring continues to work without cloud credentials. Apply updates to production only after an explicit release decision.
+
+The editor gate protects Studio screens, the DB-backed catalog, deck packages and revisions. Individual static media under `public/slides` still use static hosting and should not contain private files. Existing browser-local decks stay on their original machine until copied to the private draft workspace after signing in.

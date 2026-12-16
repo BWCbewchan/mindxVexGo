@@ -1,0 +1,338 @@
+@import "@fontsource/phudu/700.css";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+.ss {
+  height: calc(100dvh - 64px);
+  min-height: 540px;
+  background: #edf1f7;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: #173451;
+  font:
+    14px/1.45 Arial,
+    sans-serif;
+}
+.ss * {
+  box-sizing: border-box;
+}
+.ss button,
+.ss input,
+.ss textarea {
+  border: 1px solid #dbe3ed;
+  background: white;
+  color: inherit;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  min-width: 0;
+}
+.ss button {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ss button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ss button:hover:not(:disabled),
+.ss button[aria-pressed="true"] {
+  background: #e5f6f4;
+  border-color: #119082;
+  color: #006858;
+}
+.ss button.ss-primary {
+  background: #007664;
+  color: white;
+  border-color: #007664;
+}
+.ss small {
+  color: #61768f;
+  font-size: 12px;
+}
+.ss-bar,
+.ss-tools,
+.ss-props > div,
+.ss-props label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ss-bar {
+  padding: 12px 16px;
+  background: white;
+  border-bottom: 1px solid #dae1ea;
+}
+.ss-bar input {
+  font-weight: bold;
+  font-size: 16px;
+  border-color: transparent;
+  width: min(27vw, 350px);
+}
+.ss-bar input:hover {
+  border-color: #bacbdc;
+}
+.ss-bar small,
+.ss-bar strong {
+  margin-right: auto;
+}
+.ss-grid {
+  display: grid;
+  grid-template-columns: clamp(138px, 13vw, 212px) minmax(0, 1fr) 225px;
+  flex: 1;
+  gap: 1px;
+  min-height: 0;
+}
+.ss-props,
+.ss-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: white;
+  overflow: auto;
+  padding: 16px;
+}
+.ss-list {
+  padding: 14px 9px;
+}
+.ss-list button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 5px;
+  font-size: 12px;
+  border-color: transparent;
+}
+.ss-list .ss-paper,
+.ss-gallery .ss-paper {
+  box-shadow: 0 0 0 1px #d7e0ec;
+  pointer-events: none;
+}
+.ss-list button[aria-current="true"] {
+  background: #e7f7f3;
+  border-color: #008371;
+  color: #006858;
+}
+.ss-work {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  min-width: 0;
+}
+.ss-tools {
+  justify-content: center;
+}
+.ss-space {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  margin: 18px 0;
+}
+.ss-space > div {
+  width: min(100cqw, 177.77cqh);
+  box-shadow: 0 6px 22px #17345119;
+}
+.ss-paper {
+  width: 100%;
+  aspect-ratio: 16/9;
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+.ss-paper > div {
+  display: flex;
+  flex-direction: column;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.12;
+  letter-spacing: normal;
+}
+.ss-paper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ss-paper span {
+  text-align: center;
+  margin: auto;
+  color: #5d7090;
+}
+.ss-space .ss-paper > div {
+  cursor: move;
+  touch-action: none;
+}
+.ss-space .ss-paper > div:hover,
+.ss-picked {
+  outline: 2px solid #2586fe;
+  outline-offset: -1px;
+}
+.ss-picked i {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: white;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #2586fe;
+  cursor: nwse-resize;
+}
+.ss-props label {
+  justify-content: space-between;
+}
+.ss-props input {
+  width: 68px;
+  padding: 3px;
+  height: 32px;
+}
+.ss-props textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.ss-props hr {
+  border: 0;
+  border-top: 1px solid #dae1ea;
+  width: 100%;
+}
+.ss-swatches button {
+  width: 29px;
+  height: 29px;
+}
+.ss-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: #07162999;
+}
+.ss-gallery {
+  background: white;
+  border-radius: 16px;
+  overflow: auto;
+  width: min(94vw, 1050px);
+  max-height: 90dvh;
+}
+.ss-gallery .ss-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.ss-gallery > div + div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 14px;
+  padding: 18px;
+}
+.ss-gallery .ss-paper {
+  margin-bottom: 9px;
+}
+.ss-show {
+  background: black;
+}
+.ss-show > .ss-paper {
+  width: min(100vw, 177.77dvh);
+}
+/* Presenter controls: fixed to the viewport so lab buttons, timers or overlays never push them off screen. */
+.ss-show > .ss-nav {
+  position: fixed;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  right: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+  font-weight: 700;
+  background: #102437e6;
+  box-shadow: 0 2px 10px #0006;
+  padding: 6px 8px;
+  border-radius: 10px;
+  opacity: 0.72;
+  transition: opacity 0.2s;
+}
+.ss-show > .ss-nav:hover,
+.ss-show > .ss-nav:focus-within {
+  opacity: 1;
+}
+.ss-show button {
+  color: #173451;
+}
+@media (max-width: 980px) {
+  .ss-grid {
+    grid-template-columns: 114px minmax(0, 1fr) 180px;
+  }
+  .ss-props,
+  .ss-work {
+    padding: 8px;
+  }
+  .ss button {
+    padding: 6px;
+  }
+}
+@media (max-width: 740px) {
+  .ss {
+    height: auto;
+  }
+  .ss-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .ss-list {
+    flex-direction: row;
+    align-items: center;
+  }
+  .ss-list button {
+    width: 115px;
+  }
+  .ss-work {
+    height: 65vw;
+    min-height: 350px;
+  }
+  .ss-props {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ss-props textarea,
+  .ss-props hr {
+    grid-column: 1/-1;
+  }
+}
+
+.ss-show .stageTimer button{padding:1px 5px;min-height:0;height:auto;font-size:inherit;line-height:1.35}
+
+/* Countdown element */
+.cd{position:relative;width:100%;height:100%;container-type:size;background:#151515;border-radius:inherit;color:#fff;display:grid;place-items:center;overflow:hidden;font-family:Phudu,'Be Vietnam Pro',sans-serif;user-select:none}
+.cd b{font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.cd small,.cd b{white-space:nowrap;overflow-wrap:normal}
+.cd .cd-name{position:absolute;left:5cqw;top:4cqh;font:600 min(13cqh,7cqw) 'Be Vietnam Pro',sans-serif;font-style:normal;color:#ffffffb0}
+.cd .cd-hint{position:absolute;bottom:4cqh;left:0;right:0;text-align:center;font:600 min(10cqh,5cqw) 'Be Vietnam Pro',sans-serif;font-style:normal;color:#ffffff99}
+.cd-bar{position:absolute;left:0;right:0;bottom:3cqh;display:flex;justify-content:center;gap:max(3px,1.2cqw);opacity:0;transition:opacity .2s}
+.cd:hover .cd-hint{opacity:0}
+.cd:hover .cd-bar,.cd-float .cd-bar{opacity:1}.cd-float .cd-bar{opacity:.55}.cd-float .cd:hover .cd-bar{opacity:1}
+.cd-bar button{border:0;border-radius:6px;background:#ffffff2e;color:#fff;font:700 max(12px,min(11cqh,4.6cqw)) 'Be Vietnam Pro',sans-serif;line-height:1;padding:.3em .45em;cursor:pointer;min-height:0;height:auto}
+.cd-bar button:hover{background:#ffffff55}
+.ss-show .cd{cursor:pointer}
+.cd-run .cd-hint{color:#ffffff59}
+.cd-warn b{color:#ff6b6b}
+.cd-done{animation:cd-blink 1s steps(2,end) infinite}
+@keyframes cd-blink{50%{background:#b3122b}}
+.cd-time{display:flex;gap:6px}.cd-time label{flex:1}.cd-time input{width:100%}
+.cd-presets button{width:auto;padding:4px 8px;font-size:12px}
+.ss-show .cd-float{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:min(240px,30vw);height:min(96px,12vw);z-index:22;border-radius:12px;box-shadow:0 4px 16px #0007}
+.cd-float .cd-hint{display:none}
+.cd b{transition:transform .2s}
+.ss-show .cd:hover b,.cd-float .cd b{transform:translateY(-12cqh) scale(.74)}
+.cd-input{width:auto;max-width:96%;box-sizing:border-box;text-align:center;background:#ffffff14;color:#fff;border:2px solid #ffffff80;border-radius:10px;font-family:Phudu,'Be Vietnam Pro',sans-serif;font-weight:800;line-height:1;padding:0 .12em;outline:none;font-variant-numeric:tabular-nums}
+.cd-input:focus{border-color:#FFD459;background:#ffffff1f}
+.cd-bad{border-color:#ff6b6b!important;animation:cd-shake .25s 2}
+@keyframes cd-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.ss-show .cd-edit:hover b{transform:none}
+.cd-edit .cd-hint{opacity:1!important;color:#FFD459}
+
+.robo-lab{position:fixed;inset:0;z-index:15;background:#0b0d1a}.robo-lab iframe{width:100%;height:100%;border:0}.robo-lab>button{position:absolute;top:12px;right:14px;z-index:2;font:700 15px/1 'Be Vietnam Pro',sans-serif;padding:10px 16px;border-radius:999px;border:0;background:#fff;color:#1d1b4b;box-shadow:0 4px 16px #0006;cursor:pointer}

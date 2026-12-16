@@ -1,0 +1,82 @@
+.el-box {
+  background: white;
+  border-radius: 16px;
+  width: min(94vw, 940px);
+  height: min(90dvh, 820px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 18px 12px;
+  gap: 12px;
+}
+.el-box .ss-bar {
+  padding-inline: 0;
+}
+.el-search,
+.el-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.el-search > input {
+  flex: 1;
+  min-width: 180px;
+  padding: 12px;
+  background: #f2f5fb;
+}
+.el-search input[type="color"] {
+  padding: 2px;
+  vertical-align: middle;
+  width: 42px;
+}
+.el-scroll {
+  overflow: auto;
+  flex: 1;
+  padding: 0 8px 12px 0;
+}
+.el-scroll h3 {
+  font-size: 15px;
+  margin: 14px 0 10px;
+}
+.el-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(109px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.el-grid button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  align-content: center;
+  width: 100%;
+  font-size: 11px;
+  overflow: hidden;
+}
+.el-grid img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.el-grid span {
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.el-box a {
+  color: #126359;
+}
+
+.clock-maker{display:grid;gap:9px;padding:2px 2px 8px}
+.clock-maker label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.clock-maker input,.clock-maker select{width:100%;box-sizing:border-box}
+.clock-preview{border-radius:10px;overflow:hidden;box-shadow:0 1px 4px #0002}
+.clock-chips{display:flex;flex-wrap:wrap;gap:5px}
+.clock-chips button{padding:4px 8px;font-size:12px;border-radius:999px}
+.clock-chips button[aria-pressed=true]{background:#151515;color:#fff}
+.clock-row{display:flex;gap:6px}.clock-row select{flex:1}
+.clock-check{display:flex!important;grid-template-columns:none;align-items:center;gap:6px;font-weight:500!important}.clock-check input{width:auto}
+.clock-add{background:#151515;color:#fff;font-weight:700;padding:10px;border-radius:10px}

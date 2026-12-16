@@ -1,0 +1,152 @@
+/* Shared Slide Studio UI. Does not style the slide artwork. */
+.sh-library,.sh-login{
+ --studio-ink:#1c2442;
+ --studio-muted:#5c6680;
+ --studio-line:#dce1ee;
+ --studio-accent:#a51d49;
+ --studio-focus:#7142bd;
+ --studio-paper:#fff;
+ color:var(--studio-ink);
+}
+.sh-library{
+ max-width:1440px;
+ margin-inline:auto;
+ padding:clamp(16px,3.15vw,48px);
+}
+.sh-library .sh-hero{
+ position:relative;isolation:isolate;overflow:hidden;
+ justify-content:flex-start;gap:14px;padding:clamp(22px,3.8vw,46px);
+ border:1px solid #3b2457;border-radius:24px;
+ background:radial-gradient(ellipse at 96% 120%,#831e57 0,transparent 58%),linear-gradient(112deg,#1d1537,#3b2057 66%,#502247);
+ box-shadow:0 10px 27px #22163d24;
+}
+.sh-library .sh-hero::before{
+ content:"";position:absolute;inset:0 0 0 58%;z-index:-1;pointer-events:none;
+ opacity:.2;background-image:radial-gradient(#e9d3ff 1px,transparent 1px);background-size:17px 17px;
+ mask-image:linear-gradient(to right,transparent,#000);
+}
+.sh-library .sh-hero > div{flex:1 1 320px;margin-right:0}
+.sh-library .sh-hero small,.sh-login-kicker{font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.sh-library .sh-hero small{color:#f0c5eb}
+.sh-library .sh-hero h1,.sh-login h1{font-size:clamp(31px,4.6vw,52px);line-height:1.08;letter-spacing:-.04em}
+.sh-library .sh-hero p{max-width:52ch;color:#ebe0fa;font-size:clamp(13px,1.4vw,16px)}
+.sh-library .sh-hero button{min-height:43px}
+.sh-library .sh-hero button:last-child{background:#ffda83;color:#261739}
+.sh-library .sh-hero button:last-child:hover{background:#ffe7aa;color:#261739}
+.sh-library .sh-session{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-block:14px}
+.sh-library .sh-account.sh-row{margin-top:0;gap:8px}
+.sh-library .sh-account small{color:#16634e;background:#eaf7ef;border-radius:999px;padding:6px 10px;font-weight:800}
+.sh-library .sh-account button{min-height:36px;padding:5px 11px}
+.sh-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:26px}
+.sh-section-heading h2{margin:0}
+.sh-section-heading small,.sh-meta{color:var(--studio-muted,#5c6680)}
+.sh-library .sh-quick{margin-top:12px}
+.sh-library .sh-quick button,.sh-library .sh-cards>div,.sh-library .sh-folder-bar,.sh-source-card{
+ background:#fff;border:1px solid #dce1ee;border-radius:15px;box-shadow:0 3px 8px #29214a09;
+}
+.sh-library .sh-quick button:hover,.sh-source-card:hover{border-color:#8c66bd;background:#fcf9ff;color:#241c3d}
+.sh-library .sh-quick button > div {border-radius:9px;background:#f5edf8}
+.sh-library .sh-folder-bar{margin-top:18px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
+.sh-library .sh-folder-bar h2{margin:0;font-size:15px}
+.sh-library .sh-folder-bar button{padding:7px 10px;min-height:36px}
+.sh-library .sh-dirs button[aria-pressed=true]{background:#f3ebfb;border-color:#996ac9;color:#542473}
+.sh-library .sh-catalog-toolbar{margin-top:24px;gap:9px}
+.sh-library .sh-catalog-toolbar h2{margin-block:0}
+.sh-library .sh-catalog-toolbar input{width:clamp(150px,30vw,350px);cursor:text;min-height:42px}
+.sh-library .sh-catalog-toolbar button,.sh-library .sh-catalog-toolbar select{min-height:42px}
+.sh-library .sh-catalog-toolbar button[aria-pressed=true]{background:#fff0f5;border-color:#d67c9a;color:#7e153a}
+.sh-library .sh-alert{padding:10px 12px;background:#fff0ef;border:1px solid #edc6c3;color:#791f21;border-radius:10px}
+.sh-library .sh-source-group{margin:18px 0 0;max-width:none;padding:16px;border:1px solid #dce1ee;background:#f7f8fd;border-radius:17px}
+.sh-library .sh-source-group.collab{background:#faf7fd}
+.sh-source-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sh-library .sh-source-heading h3{font-size:15px;margin:0}
+.sh-source-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.sh-source-card {display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:10px;padding:10px 12px;color:#211b36;text-decoration:none;min-height:64px}
+.sh-source-card b{display:block;overflow-wrap:anywhere;font-size:13px}
+.sh-source-card small{display:block;color:#626981;margin-top:2px;font-size:11px}
+.sh-source-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#f2ebff;color:#572777;font-size:13px;font-weight:800;line-height:1}
+.sh-source-group.private .sh-source-icon{background:#ffecf4;color:#a51d49}
+.sh-library .sh-empty{margin-top:8px;padding:22px;color:#596480;text-align:left}
+.sh-login{
+ max-width:1120px;min-height:min(640px,80vh);margin-inline:auto;display:grid;
+ grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,46px);
+}
+.sh-login-brand{
+ min-height:clamp(245px,38vw,450px);display:grid;align-content:center;gap:12px;
+ padding:clamp(22px,4vw,44px);border-radius:24px;color:#fff;
+ background:radial-gradient(circle at 92% 108%,#9a2359,transparent 52%),linear-gradient(135deg,#231738,#442260);
+}
+.sh-login-kicker{color:#ffd6e7;font-size:11px}
+.sh-login-brand p{max-width:36ch;color:#eadff4;font-size:15px}
+.sh-login-panel{min-width:0;border:1px solid #dce1ee;border-radius:22px;padding:clamp(18px,3.2vw,36px);background:#fff;box-shadow:0 12px 30px #25144217}
+.sh-login-panel h2{margin:0 0 6px;font-size:22px}
+.sh-login-panel p{margin-bottom:12px;color:var(--studio-muted)}
+.sh-login .sh-account,.sh-login .sh-account form{margin:0;padding:0;width:100%;min-width:0}
+.sh-login form label{display:block;font-weight:700}
+.sh-login form input{margin:5px 0 14px;min-height:44px;cursor:text}
+.sh-login form button{width:100%;text-align:center;background:#a51d49;color:#fff;border:1px solid #a51d49;font-weight:800;min-height:44px}
+.sh-login form button:hover{background:#861439;color:#fff}
+.sh-library :is(button,input,select,a):focus-visible,.sh-login :is(button,input):focus-visible{outline:3px solid #a677ef;outline-offset:2px}
+.ss-show>.ss-nav.ss-teach-dock{
+ left:50%;right:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);
+ padding:7px;max-width:calc(100vw - 20px);width:max-content;gap:6px;
+ background:#131424ec;border:1px solid #ffffff38;border-radius:16px;
+ opacity:1;box-shadow:0 10px 28px #0005;backdrop-filter:blur(12px);
+}
+.ss-show .ss-teach-dock button,.ss-show .ss-teach-dock select{
+ background:#262942;color:#fff;border:1px solid #ffffff38;border-radius:9px;
+ padding:6px 10px;min-height:36px;font-size:12px;font-weight:600;line-height:1.15;
+}
+.ss-show .ss-teach-dock button:hover,.ss-show .ss-teach-dock button[aria-pressed=true]{background:#f4dcff;border-color:#f4dcff;color:#32174a}
+.ss-show .ss-teach-dock button:disabled,.ss-show .ss-teach-dock select:disabled{opacity:.48;cursor:not-allowed}
+.ss-show .ss-teach-dock :is(button,select):focus-visible{outline:2px solid #e9b3ff;outline-offset:2px}
+.ss-show .ss-teach-dock select{max-width:min(185px,31vw)}
+.ss-show .ss-count{font-size:12px;min-width:58px;display:grid;gap:4px;text-align:center;white-space:nowrap}
+.ss-show .ss-count progress{appearance:none;width:100%;height:3px;border:0;border-radius:4px;background:#4b4d63;overflow:hidden}
+.ss-show .ss-count progress::-webkit-progress-bar{background:#4b4d63}
+.ss-show .ss-count progress::-webkit-progress-value{background:#e2aef5}
+.ss-show .ss-count progress::-moz-progress-bar{background:#e2aef5}
+.ss-show .launchWind{left:50%;right:auto;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px);z-index:21;background:#8b2551;color:#fff;box-shadow:0 6px 16px #0004;white-space:nowrap;max-width:calc(100vw - 24px)}
+.ss-show .launchWind:hover{background:#a63264;color:#fff}
+.ss-show:has(.windLab)>.ss-teach-dock,.ss-show:has(.robo-lab)>.ss-teach-dock{display:none}
+.ss-show .windLab{background:#f3f0f9;padding:clamp(9px,2.3vw,22px);gap:10px;z-index:21}
+.windLab main>*{border:1px solid #ded9e9;box-shadow:0 2px 8px #29163f14}
+.windLab [role=status]{background:#eef8f0;color:#24553f;border-radius:10px;padding:10px;width:100%}
+.windLab aside .lab-control-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.windLab aside .lab-control-row button:disabled{opacity:.46;cursor:not-allowed}
+.windLab header strong{font-size:clamp(16px,2vw,23px)}
+@media(max-width:730px){
+ .sh-login{grid-template-columns:1fr;gap:12px}
+ .sh-login-brand{min-height:164px}
+ .sh-library .sh-hero,.sh-library .sh-catalog-toolbar{align-items:stretch}
+ .sh-library .sh-catalog-toolbar h2{flex-basis:100%}
+ .sh-library .sh-catalog-toolbar input{flex:1 1 170px}
+ .sh-library .sh-folder-bar{row-gap:8px}
+ .ss-show .ss-count{min-width:44px}
+ .ss-show .ss-teach-dock{justify-content:center;flex-wrap:wrap}
+ .ss-show .ss-teach-dock button,.ss-show .ss-teach-dock select{padding-inline:7px}
+}
+@media(max-width:550px){
+ .ss-show:has(.ss-teach-dock) .launchWind{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 100px)}
+ .ss-show .windLab{overflow:auto}
+ .windLab main{grid-template-columns:1fr;grid-template-rows:minmax(280px,55dvh) auto;flex:none}
+ .windLab aside iframe{min-height:195px;flex:none}
+ .windLab aside{min-height:250px}
+}
+@media(prefers-reduced-motion:reduce){.sh-library *, .ss-teach-dock{transition:none!important}}
+.ss .ss-author-lab,.ss .ss-preview-lab{border:1px solid #c6a6e3;background:#f5ebfc;color:#542576;font-weight:750}
+.ss .ss-author-lab:hover,.ss .ss-preview-lab:hover{background:#edddfa}
+.ss-lab-pair-status{font-size:11px;color:#635479;max-width:200px}
+.ss-lab-author select{width:100%;padding:10px 12px;min-height:42px;border-radius:10px;border:1px solid #c8bed5;color:#271d3f;background:white;font:inherit}
+.ss-lab-author .app-dialog-submit{background:#642d84;border-color:#642d84}
+.windLab .wind-visual{display:grid;min-height:170px;flex:1;width:100%;grid-template-rows:minmax(0,1fr);align-items:stretch}
+.windLab .wind-visual>iframe{height:100%;min-height:0;width:100%}
+.windLab .wind-visual>iframe[hidden]{display:none}
+.windLab .wind-render-options{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;padding-bottom:5px}
+.windLab .wind-fallback{margin:0;display:grid;place-content:center;justify-items:center;gap:5px;min-height:0;text-align:center}
+.wind-fallback svg{width:min(100%,360px);max-height:min(27vh,245px);display:block}
+.wind-fallback figcaption{font-size:12px;color:#5b516c}
+.wind-rotor{transform-box:view-box;transform-origin:190px 102px;animation:studio-wind-rotation 1.25s linear infinite paused}
+.wind-rotor-running{animation-play-state:running}
+@keyframes studio-wind-rotation{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.wind-rotor-running{animation:none}}
