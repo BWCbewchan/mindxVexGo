@@ -157,7 +157,14 @@ export function generateGroupGuide(project,{nameFor=part=>part.label||part.sku,r
   const first=prepared[0].parts[0];
   steps.push({title:nameFor(first),added:[entry(first)],parts:[first],note:nameFor(first),groupPhase:'prepare'});
  }
- for(const unit of prepared){const failure=prepare(unit);if(failure)return failure;}
+ const order=project.guidePreferences?.groupOrder||[];
+ const rank=new Map(order.map((id,i)=>[id,i]));
+ const position=u=>rank.get(u.group?.id)??Infinity;
+ for(const unit of [...prepared].sort((a,b)=>position(a)-position(b))){
+  const start=steps.length;
+  const failure=prepare(unit);if(failure)return failure;
+  for(let i=start;i<steps.length;i++)steps[i].guideGroup=unit.group?.id;
+ }
  const failedJoin=assemble(prepared,null);if(failedJoin)return failedJoin;
  return {ready:true,steps,notes,blockers:[],orderMode:'groups',groupPhases:true,reviewRequired:true};
 }
