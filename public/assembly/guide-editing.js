@@ -1,4 +1,5 @@
 export const stepKey=step=>(step.groupPhase==='join'?'join:':'')+step.added.map(p=>p.id).sort().join('|');
+import {teachingPlan} from './guide-batches.js';
 import {guidePage} from './guide-page-settings.js';
 import {guideCamera} from './guide-camera.js';
 import {isGuideElectronic} from './guide-priority.js';
@@ -286,7 +287,7 @@ export function editGuide(guide,preferences={},paths=null,references=emptyRefere
 
 // The editor replaces its immutable CAD guide/path inputs when the model changes.
 // Reuse the computed order and snapshots across edits to text, framing, and camera.
-export function createGuideEditor(){
+export function createGuideEditor(teaching=false){
  let cached;
  return (guide,preferences={},paths=null,references=emptyReferences)=>{
   if(!guide.ready){cached=null;return guide;}
@@ -295,6 +296,6 @@ export function createGuideEditor(){
    cached.order.length!==order.length||cached.order.some((key,i)=>key!==order[i])){
    cached={guide,paths,references,order:[...order],plan:prepareGuideOrder(guide,order,paths,references)};
   }
-  return presentGuide(cached.plan,preferences);
+  return presentGuide(teaching?teachingPlan(cached.plan,preferences.batches):cached.plan,preferences);
  };
 }

@@ -1,3 +1,6 @@
+import {folderView} from './guide-folders.js';
+import {partTools} from './guide-part-tools.js';
+import {guideSelection} from './guide-selection.js';
 import {guideCamera,orbitGuideCamera} from './guide-camera.js';
 import {stepKey} from './guide-editing.js';
 import {partPreviewSrc} from './part-preview.js';
@@ -8,6 +11,14 @@ import {croppedPartThumbnail} from './part-thumbnail.js';
 export function installGuideWorkbench(api){
  const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
  const root=el('section');root.id='guide-workbench';root.className='guide-live-editor guide-vertical-feed';root.setAttribute('aria-label','Các trang hướng dẫn lắp');
+ const showFolders=folderView(root,applyBatch);
+ const selection=guideSelection(root,api.batchEdit&&applyBatch);
+ function applyBatch(...args){
+  if(blocked)return;
+  const result=api.batchEdit(...args);
+  selection.report(result.error);
+  if(!result.error)rows.get(stepKey(guide.steps[result.index]))?.article.scrollIntoView({block:'nearest'});
+ }
  const rows=new Map(),queue=new Map(),cache=new Map(),poseKeys=new WeakMap();let guide=null,appearance,blocked=false,visible=false,disposed=false,backgroundTimer=0,backgroundBusy=false,epoch=0,currentIndex=0,active=null,session=null,activation=null,camera=null,autoCamera=null,drag=null,raf=0,wheelTimer=0;
  const suspended=()=>document.hidden||!!api.suspended?.(),frame=step=>step?.page?.frames?.detail||{};
  function geometryKey(step){
@@ -79,15 +90,15 @@ export function installGuideWorkbench(api){
   }catch(error){if(active===row){row.pending.textContent='Chưa mở được góc 3D: '+error.message;row.pending.hidden=false;}}
   finally{if(ticket===epoch){activation=null;schedule();}}
  }
- function commit(){if(!active||!camera||blocked)return false;const row=active,config=guideCamera(camera);if(!config||api.camera(row.key,config,false)===false)return false;camera=config;if(draw())snapshot();return true;}
- function finishWheel(){if(!wheelTimer)return;clearTimeout(wheelTimer);wheelTimer=0;commit();schedule();}
+ function commit(rotate=true){if(!active||!camera||blocked)return false;const row=active,config=guideCamera(camera);if(!config||api.camera(row.key,config,false,rotate?selection.targets(row.key):undefined)===false)return false;camera=config;if(draw())snapshot();return true;}
+ function finishWheel(){if(!wheelTimer)return;clearTimeout(wheelTimer);wheelTimer=0;commit(false);schedule();}
  const cardVisibility=new IntersectionObserver(entries=>{
   for(const entry of entries){const row=rows.get(entry.target.dataset.stepKey);if(row)row.inView=entry.isIntersecting;}
   const candidates=[...rows.values()].filter(r=>r.inView);if(!drag&&candidates.length)currentIndex=candidates.sort((a,b)=>Math.abs(a.article.getBoundingClientRect().top-170)-Math.abs(b.article.getBoundingClientRect().top-170))[0].index;
   schedule();
  },{rootMargin:'180px 0px'});
  function create(step,index){
-  const key=stepKey(step),article=el('article');article.className='guide-live-card';article.dataset.stepKey=key;const header=el('div');header.className='guide-live-card-header';const number=el('input');number.type='number';number.inputMode='numeric';number.min='1';number.step='1';number.className='guide-step-order';number.setAttribute('aria-label','Thứ tự bước lắp');number.title='Nhập vị trí mới rồi nhấn Enter';const title=el('span'),counter=el('small');counter.className='guide-page-counter';header.append(number,title,counter);
+  const key=stepKey(step),article=el('article');article.className='guide-live-card';article.dataset.stepKey=key;const header=el('div');header.className='guide-live-card-header';const number=el('input');number.type='number';number.inputMode='numeric';number.min='1';number.step='1';number.className='guide-step-order';number.setAttribute('aria-label','Thứ tự bước lắp');number.title='Nhập vị trí mới rồi nhấn Enter';const title=el('span'),counter=el('small');counter.className='guide-page-counter';header.append(selection.box(key),number,title,counter);
   const stage=el('div');stage.className='guide-live-stage';stage.tabIndex=0;stage.setAttribute('aria-label','Hướng lắp · kéo để xoay, Ctrl + lăn chuột để phóng');const img=el('img');img.className='guide-live-preview';img.alt='';img.draggable=false;img.hidden=true;const pending=el('span','Đang chuẩn bị hướng lắp…');pending.className='guide-live-placeholder';stage.append(img,pending);
   const pli=el('div');pli.className='guide-live-pli';pli.setAttribute('aria-label','Linh kiện thêm ở bước này');const description=el('p');description.className='guide-live-note';description.setAttribute('role','status');article.append(header,stage,pli,description);
   const row={key,article,header,number,title,counter,stage,img,pending,pli,note:description,step,index,inView:false,error:'',imageKey:'',geometryKey:''};
@@ -119,21 +130,29 @@ export function installGuideWorkbench(api){
  function update(next,{busy=false}={}){
   const kit=api.appearance(),presentationChanged=guide!==next||appearance!==kit;
   if(!presentationChanged&&blocked===busy)return;
-  guide=next;appearance=kit;blocked=busy;
+  guide=next;appearance=kit;blocked=busy;selection.update(next.steps);if(!selection.bar.parentNode)root.prepend(selection.bar);
   if(!presentationChanged&&next.steps.length){for(const row of rows.values())row.number.disabled=busy;schedule();return;}
   const scroll=document.querySelector('.inspector-body'),oldCount=rows.size,follow=oldCount>0&&document.body.classList.contains('guide-active')&&scroll&&scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<80;
   const wanted=new Set(next.steps.map(stepKey));for(const [key,row] of rows)if(!wanted.has(key)){if(active===row)deactivate();cardVisibility.unobserve(row.article);row.article.remove();rows.delete(key);}
+  root.querySelectorAll('.guide-folder').forEach(el=>el.remove());
   root.querySelector('.guide-empty-card')?.remove();
   for(const [index,step] of next.steps.entries()){
    const row=rows.get(stepKey(step))||create(step,index),previousGeometry=row.geometryKey,previousImage=row.imageKey;row.step=step;row.index=index;row.article.dataset.index=String(index);row.number.max=String(next.steps.length);row.number.disabled=busy;if(document.activeElement!==row.number)row.number.value=String(index+1);row.title.textContent=step.title;row.title.title=step.title;row.counter.textContent=`${index+1} / ${next.steps.length}`;note(row);
    row.geometryKey=geometryKey(step);
    const key=row.geometryKey+'|'+JSON.stringify(frame(step).camera||step.camera||step.view);
    const partsKey=JSON.stringify([step.added,step.added.map(p=>step.parts.find(item=>item.id===p.id)?.legoKitId),appearance]);
+   if(api.batchEdit&&row.toolsSteps!==next.steps){
+    row.toolsSteps=next.steps;
+    row.article.querySelector('.guide-part-tools')?.remove();
+    row.article.append(partTools(next.steps,index,applyBatch));
+   }
    if(partsKey!==row.partsKey){row.partsKey=partsKey;fillParts(row);}
    if(row.imageKey!==key){row.imageKey=key;const cached=cache.get(key);if(cached){row.img.src=cached;row.img.hidden=active===row&&!!session;row.pending.hidden=true;row.stage.dataset.ready='true';}else{row.pending.textContent='Đang chuẩn bị hướng lắp…';row.pending.hidden=false;row.stage.dataset.ready='false';queue.set(key,{row,key});}}
    if(active===row){if(previousGeometry&&previousGeometry!==row.geometryKey)deactivate(false);else if(!drag&&!wheelTimer&&previousImage!==key){camera=preferred(step)||camera;scheduleFrame();}}
-   if(root.children[index]!==row.article)root.insertBefore(row.article,root.children[index]||null);
+   if(root.children[index+1]!==row.article)root.insertBefore(row.article,root.children[index+1]||null);
   }
+  if(api.batchEdit)showFolders(next.steps,next.steps.map(s=>rows.get(stepKey(s)).article),api.preferences());
+  selection.refresh();
   if(!next.steps.length){const empty=el('article');empty.className='guide-live-card guide-empty-card';const message=el('p',busy?'Đang tự sửa liên kết và tạo bước…':next.blockers?.join(' ')||'Thêm và nối chi tiết để tạo hướng dẫn.');message.className='guide-live-note';if(!busy&&next.focusIssues?.length&&api.focusIssue){for(const issue of next.focusIssues){const button=el('button',issue.message);button.type='button';button.className='guide-connection-help';button.title='Chọn và phóng tới vị trí cần kiểm tra';button.onclick=()=>api.focusIssue(issue);empty.append(button);}}else if(!busy&&api.suggest&&/separate mechanical|separate .*assembl|starting part/i.test(next.blockers?.join(' ')||'')){const help=el('button','Xem gợi ý chi tiết cần lắp');help.type='button';help.className='guide-connection-help';help.onclick=()=>api.suggest();message.tabIndex=0;message.setAttribute('role','button');message.setAttribute('aria-label','Xem gợi ý ghép các cụm rời');message.onclick=()=>api.suggest();message.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();api.suggest();}};empty.append(message,help);}else empty.append(message);root.append(empty);}
   for(const [key,job] of queue)if(!rows.has(job.row.key)||job.row.imageKey!==key)queue.delete(key);
   if(follow&&next.steps.length>oldCount)requestAnimationFrame(()=>scroll.scrollTo({top:scroll.scrollHeight,behavior:'smooth'}));schedule();
@@ -143,7 +162,7 @@ export function installGuideWorkbench(api){
  return {
   element:root,update,
   releaseLive(){finishWheel();deactivate(false);},
-  clear(){deactivate(false);clearTimeout(backgroundTimer);queue.clear();cache.clear();for(const row of rows.values())cardVisibility.unobserve(row.article);rows.clear();root.replaceChildren();guide=null;},
+  clear(){deactivate(false);clearTimeout(backgroundTimer);queue.clear();cache.clear();for(const row of rows.values())cardVisibility.unobserve(row.article);rows.clear();selection.update([]);root.replaceChildren();guide=null;},
   currentIndex:()=>Math.min(currentIndex,Math.max(0,(guide?.steps.length||1)-1)),
   open(){if(document.getElementById('panel-toggle')?.getAttribute('aria-expanded')==='false')document.getElementById('panel-toggle').click();document.getElementById('inspector-tab-2')?.click();schedule();},
   resume(redraw=true){schedule();if(redraw)scheduleFrame();},

@@ -137,8 +137,14 @@ function withoutSeatedTips(mesh,part,other,references,lateralTolerance){
    }
   }
   if(seatedDepth>0){
-   const r=(ref.radius??(ref.width?ref.width*.75:2.3))+.2;
-   zones.push({tip:pin.point.multiplyScalar(.001).applyMatrix4(inverse),normal:pin.normal.transformDirection(inverse),radius:r*.001*scale,depth:(seatedDepth+.25)*.001*scale});
+   // The split IQ tip flexes inside the square bore. Its CAD triangles
+   // span the full tip to the shoulder, including the square corners.
+   const split=ref.id==='idler-drive-tip';
+   const r=split?Math.SQRT1_2*ref.width+.05:(ref.radius??(ref.width?ref.width*.75:2.3))+.2;
+   if(split)seatedDepth=ref.maxDepth;
+   // IQ 1x1: the flexible lip reaches 6.14 mm, beyond the 5.439 mm reference.
+   const blue=/^(?:vexiq__)?228-2500-060$/.test(part.sku);
+   zones.push({tip:pin.point.multiplyScalar(.001).applyMatrix4(inverse),normal:pin.normal.transformDirection(inverse),radius:(blue?2.32:r)*.001*scale,depth:(seatedDepth+.25)*.001*scale,overhang:(blue?.75:.2)*.001*scale});
   }
  }
  if(!zones.length)return mesh;
@@ -147,10 +153,18 @@ function withoutSeatedTips(mesh,part,other,references,lateralTolerance){
  let geometry=variants.get(key);
  if(!geometry){
   const source=mesh.geometry,index=source.index,attr=source.attributes.position,count=index?index.count:attr.count,kept=[],p=new THREE.Vector3(),delta=new THREE.Vector3();
-  const within=(i,z)=>{p.fromBufferAttribute(attr,i);delta.copy(p).sub(z.tip);const depth=-delta.dot(z.normal);return depth>=-.0002*scale&&depth<=z.depth&&delta.addScaledVector(z.normal,depth).lengthSq()<=z.radius*z.radius;};
+  const within=(i,z)=>{p.fromBufferAttribute(attr,i);delta.copy(p).sub(z.tip);const depth=-delta.dot(z.normal);return depth>=-z.overhang&&depth<=z.depth&&delta.addScaledVector(z.normal,depth).lengthSq()<=z.radius*z.radius;};
   for(let i=0;i+2<count;i+=3){const ids=[0,1,2].map(n=>index?index.getX(i+n):i+n);if(!zones.some(z=>ids.every(id=>within(id,z))))kept.push(...ids);}
   if(kept.length===count)geometry=source;
-  else{geometry=source.clone();geometry.setIndex(kept);}
+  else{
+   geometry=source.clone();geometry.setIndex(kept);
+   // Vertex probes read the position buffer directly. Discard unused tip
+   // vertices as well as their triangles and rebuild the reduced bounds.
+   if(/^(?:vexiq__)?228-2500-(060|084)$/.test(part.sku)){
+    geometry=geometry.toNonIndexed();
+    geometry.computeBoundingBox();
+   }
+  }
   if(variants.size>=24){const oldest=variants.keys().next().value,old=variants.get(oldest);if(old!==mesh.geometry)old.dispose();variants.delete(oldest);}
   variants.set(key,geometry);
  }
