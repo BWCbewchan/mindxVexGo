@@ -6,7 +6,7 @@ import {newInfo,save,type Info} from './storage'
 type Row={slug:string;title:string;folder:string;ticket:string;pages:number;revision:number}
 type Version={revision:number;content:Deck|null}
 export type Collaboration={save:(deck:Deck)=>Promise<boolean>;dirty:(flag:boolean)=>void;version:number;draft?:boolean;live?:boolean}
-import {isPublicLesson,publicCoeditSlug,publicLessonFilter,studioFetch} from "./studio-auth"
+import {isPublicLesson,isPublicCoedit,publicLessonFilter,studioFetch} from "./studio-auth"
 import {lessonSearchKey} from "./lesson-search"
 async function base(r:Row,legacyRead:boolean){
  const key='shared-slide:'+r.ticket
@@ -62,12 +62,12 @@ export default function Shared({Studio,query="",sort=false,legacyRead=false}:{St
  if(live&&!dirty.current&&latest.revision>version.current)apply(latest)
  }
  }catch{}
- },target===publicCoeditSlug?4000:8000)
+ },isPublicCoedit(target)?4000:8000)
  }
  load().catch(()=>{if(live)M('Chưa tải được bài dùng chung. Hãy tải lại trang.')})
  return ()=>{live=false;clearInterval(timer)}
  },[target,legacyRead])
- if(lesson)return <>{msg&&<div className="sh-alert" role="alert">{msg} <button onClick={()=>location.reload()}>Mở lại bản chung</button></div>}<Studio key={info.id} initial={lesson} info={info} shared={legacyRead&&target!==publicCoeditSlug?undefined:{version:revision,live:target===publicCoeditSlug,dirty:flag=>dirty.current=flag,save:async deck=>{
+ if(lesson)return <>{msg&&<div className="sh-alert" role="alert">{msg} <button onClick={()=>location.reload()}>Mở lại bản chung</button></div>}<Studio key={info.id} initial={lesson} info={info} shared={legacyRead&&!isPublicCoedit(target)?undefined:{version:revision,live:isPublicCoedit(target),dirty:flag=>dirty.current=flag,save:async deck=>{
  const draft=transform(deck,images.current,true)
  transform(draft,images.current,false)
  if(!await api('rpc/robotics_slide_commit',{target,expected:revision,draft})){
@@ -85,7 +85,7 @@ export default function Shared({Studio,query="",sort=false,legacyRead=false}:{St
   {msg&&<small role="status">{msg}</small>}
   {!msg&&!shown.length&&<p className="sh-meta">{query?"Không tìm thấy bài dùng chung khớp từ khóa.":"Chưa có bài dùng chung."}</p>}
   <div className="sh-source-grid">{shown.map(r=><a className="sh-source-card" key={r.slug} href={'#shared='+r.slug}>
-   <span className="sh-source-icon" aria-hidden="true">BG</span><span><b>{r.title}</b><small>{r.folder} · {r.pages} trang{r.slug===publicCoeditSlug?" · Cùng chỉnh sửa":""}</small></span>
+   <span className="sh-source-icon" aria-hidden="true">BG</span><span><b>{r.title}</b><small>{r.folder} · {r.pages} trang{isPublicCoedit(r.slug)?" · Cùng chỉnh sửa":""}</small></span>
   </a>)}</div>
  </section>
 }

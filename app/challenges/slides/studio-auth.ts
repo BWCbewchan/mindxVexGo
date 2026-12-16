@@ -3,8 +3,9 @@ import {createClient,type SupabaseClient,type User} from "@supabase/supabase-js"
 
 let client:SupabaseClient|undefined;
 export const legacyLessonSlug="semib-01";
-export const publicCoeditSlug="semib-02";
-export const publicLessonSlugs=[legacyLessonSlug,publicCoeditSlug] as const;
+export const publicCoeditSlugs=["semib-02","semib-03"] as const;
+export const isPublicCoedit=(slug:unknown)=>publicCoeditSlugs.some(s=>s===slug);
+export const publicLessonSlugs=[legacyLessonSlug,...publicCoeditSlugs] as const;
 export const isPublicLesson=(slug:unknown)=>publicLessonSlugs.some(s=>s===slug);
 export const publicLessonFilter="in.("+publicLessonSlugs.join(",")+")";
 export const legacyLessonEnabled=process.env.NEXT_PUBLIC_SLIDE_STUDIO_PRIVATE_ONLY!=="1";
@@ -34,7 +35,7 @@ export async function studioFetch(resource:string,data?:unknown,legacyRead=false
   const args=data&&typeof data==="object"?data as {target?:string;ticket?:string}:null;
   const permitted=target.pathname==="/rest/v1/robotics_slide_catalog"&&data===undefined&&(target.searchParams.get("slug")===publicLessonFilter||publicLessonSlugs.some(s=>target.searchParams.get("slug")==="eq."+s))
    ||target.pathname==="/rest/v1/rpc/robotics_slide_current"&&isPublicLesson(args?.target)
-   ||target.pathname==="/rest/v1/rpc/robotics_slide_commit"&&args?.target===publicCoeditSlug
+   ||target.pathname==="/rest/v1/rpc/robotics_slide_commit"&&isPublicCoedit(args?.target)
    ||target.pathname==="/rest/v1/rpc/robotics_slide_read"&&typeof args?.ticket==="string"&&/^[a-f0-9]{64}$/.test(args.ticket);
   if(!legacyLessonEnabled||!permitted)throw Error("Không có quyền mở bài này.");
  }else{
