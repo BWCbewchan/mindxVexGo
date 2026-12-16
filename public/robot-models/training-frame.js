@@ -9,10 +9,16 @@ window.mxTrainingFrame=function(objects){
  const height=Math.max(1.2,...walls.map(o=>o.height));
  return {x,z,width,depth,edges,
   grid(Grid){
-   const size=Math.ceil(Math.max(width,depth)/2)*2;
-   const mesh=new Grid(size,size,0xb3c6db,0xd4e0ed);
+   // RoboCode uses metres. Keep the original metre lines as counting guides.
+   const cell=200/1000;
+   const divisions=2*Math.ceil(Math.max(width,depth)/(2*cell));
+   const mesh=new Grid(divisions*cell,divisions,0xb3c6db,0xd4e0ed);
    const pos=mesh.geometry.attributes.position;
+   const colors=mesh.geometry.attributes.color;
+   const center=divisions/2*4;
    for(let i=0;i<pos.count;i++){
+    // GridHelper emits four vertices per pair of perpendicular lines.
+    if((Math.floor(i/4)-divisions/2)%5===0)colors.copyAt(i,colors,center);
     pos.setX(i,Math.max(-width/2,Math.min(width/2,pos.getX(i))));
     pos.setZ(i,Math.max(-depth/2,Math.min(depth/2,pos.getZ(i))));
    }
