@@ -25,7 +25,7 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{renderer.setAnimati
 renderer.setPixelRatio(Math.min(devicePixelRatio,isDelivery?1.25:2))
 const scene=new T.Scene(),vehicle=isDelivery?new T.Group():scene
 if(isDelivery)scene.add(vehicle)
-const [pack,list]=await Promise.all([go||!['wind','228-2536','228-2560','228-2677','228-3010','228-6480','iq-200mm-travel-wheel','m-semib02'].includes(sku)?null:loadPack('/slides/cad/'+encodeURIComponent(sku)+'.cadp').catch(()=>null),sku==='wind'?fetch('./wind.json').then(r=>r.json()):/^m-[-a-z0-9]+$/.test(sku)?fetch('./models/'+sku.slice(2)+'.json').then(r=>r.json()):[{sku,position:[0,0,0],rotation:[0,0,0]}]])
+const [pack,list]=await Promise.all([go||!['wind','228-2536','228-2560','228-2677','228-3010','228-6480','iq-200mm-travel-wheel','m-semib02','m-semib03'].includes(sku)?null:loadPack('/slides/cad/'+encodeURIComponent(sku)+'.cadp').catch(()=>null),sku==='wind'?fetch('./wind.json').then(r=>r.json()):/^m-[-a-z0-9]+$/.test(sku)?fetch('./models/'+sku.slice(2)+'.json').then(r=>r.json()):[{sku,position:[0,0,0],rotation:[0,0,0]}]])
 const rotor=new T.Group();vehicle.add(rotor)
 if(sku==='wind')rotor.position.set(0,list[75].position[1]/1000,list[75].position[2]/1000)
 const place=(i,o)=>{o.position.set(...i.position.map(x=>x/1000));o.rotation.set(...i.rotation.map(T.MathUtils.degToRad));if(i.rotor)o.position.sub(rotor.position);o.updateMatrix();return o}

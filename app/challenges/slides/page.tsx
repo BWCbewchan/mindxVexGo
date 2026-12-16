@@ -67,7 +67,7 @@ const warmed=new Set<string>()
 function Cad({item,auto}:{item:Item;auto:boolean}){
  const [active,setActive]=useState(auto)
  // Warm the baked 3D pack while the slide is on screen so “Xoay 3D” opens from cache.
- useEffect(()=>{if(item.cad&&["wind","228-2536","228-2560","228-2677","228-3010","228-6480","iq-200mm-travel-wheel","m-semib02"].includes(item.cad)&&!warmed.has(item.cad)){warmed.add(item.cad);void fetch('/slides/cad/'+encodeURIComponent(item.cad)+'.cadp',{priority:'low'} as RequestInit).catch(()=>warmed.delete(item.cad!))}},[item.cad])
+ useEffect(()=>{if(item.cad&&["wind","228-2536","228-2560","228-2677","228-3010","228-6480","iq-200mm-travel-wheel","m-semib02","m-semib03"].includes(item.cad)&&!warmed.has(item.cad)){warmed.add(item.cad);void fetch('/slides/cad/'+encodeURIComponent(item.cad)+'.cadp',{priority:'low'} as RequestInit).catch(()=>warmed.delete(item.cad!))}},[item.cad])
  return <div style={{width:'100%',height:'100%',position:'relative'}} onClick={e=>e.stopPropagation()}>
  {active?<iframe title="Kéo xoay 3D" data-cad={item.cad} style={{width:'100%',height:'100%',border:0}} src={'/slides/cad.html#'+encodeURIComponent(item.cad!)}/>:<img style={{width:'100%',height:'100%',objectFit:'contain'}} src={item.image} alt=""/>}
  {!auto&&<button style={{position:'absolute',bottom:0,right:0,fontSize:'1.2cqw',background:'#ede8ff',color:'#401485'}} onPointerDown={e=>e.stopPropagation()} onClick={()=>setActive(!active)}>{active?'Đóng 3D':'↻ Xoay 3D'}</button>}
