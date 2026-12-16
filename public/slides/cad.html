@@ -17,22 +17,33 @@ window.addEventListener('keydown',e=>{
 const key=location.hash.slice(1),go=key.startsWith('go-'),sku=go?key.slice(3):key
 const root=go?'/assembly/':'/assembly/iq/'
 const isDelivery=sku==='m-semib02'&&new URLSearchParams(location.search).has('delivery')
-function report(status){if(parent!==window&&(sku==='wind'||isDelivery))parent.postMessage({channel:isDelivery?'slide-delivery-cad':'studio-wind-cad',status:isDelivery&&status==='unavailable'?'failed':status},location.origin)}
+const isWinch=sku==='m-semib03'&&new URLSearchParams(location.search).has('winch')
+function report(status){if(parent!==window&&(sku==='wind'||isDelivery||isWinch))parent.postMessage({channel:isWinch?'slide-winch-cad':isDelivery?'slide-delivery-cad':'studio-wind-cad',status:(isDelivery||isWinch)&&status==='unavailable'?'failed':status},location.origin)}
 async function run(){
-const renderer=new T.WebGLRenderer({alpha:!isDelivery,antialias:!isDelivery,powerPreference:isDelivery?"high-performance":"default"})
+const renderer=new T.WebGLRenderer({alpha:!isDelivery&&!isWinch,antialias:!isDelivery&&!isWinch,powerPreference:(isDelivery||isWinch)?"high-performance":"default"})
 document.body.append(renderer.domElement)
 renderer.domElement.addEventListener('webglcontextlost',()=>{renderer.setAnimationLoop(null);window.cadReady=false;report('unavailable')})
-renderer.setPixelRatio(Math.min(devicePixelRatio,isDelivery?1.25:2))
+renderer.setPixelRatio(Math.min(devicePixelRatio,(isDelivery||isWinch)?1.25:2))
 const scene=new T.Scene(),vehicle=isDelivery?new T.Group():scene
 if(isDelivery)scene.add(vehicle)
 const [pack,list]=await Promise.all([go||!['wind','228-2536','228-2560','228-2677','228-3010','228-6480','iq-200mm-travel-wheel','m-semib02','m-semib03'].includes(sku)?null:loadPack('/slides/cad/'+encodeURIComponent(sku)+'.cadp').catch(()=>null),sku==='wind'?fetch('./wind.json').then(r=>r.json()):/^m-[-a-z0-9]+$/.test(sku)?fetch('./models/'+sku.slice(2)+'.json').then(r=>r.json()):[{sku,position:[0,0,0],rotation:[0,0,0]}]])
 const rotor=new T.Group();vehicle.add(rotor)
 if(sku==='wind')rotor.position.set(0,list[75].position[1]/1000,list[75].position[2]/1000)
 const place=(i,o)=>{o.position.set(...i.position.map(x=>x/1000));o.rotation.set(...i.rotation.map(T.MathUtils.degToRad));if(i.rotor)o.position.sub(rotor.position);o.updateMatrix();return o}
+const winchDrive=isWinch?list.find(i=>i.sku==='228-2500-214'):null;
+const winchParts=new T.Group(),gearPivot=new T.Group();
+if(isWinch){
+ if(!winchDrive)throw Error('Missing winch drive gear');
+ gearPivot.position.fromArray(winchDrive.position.map(x=>x/1000));winchParts.add(gearPivot);scene.add(winchParts);
+}
+function addWinchGear(mesh,i){
+ place(i,mesh);mesh.position.sub(gearPivot.position);mesh.updateMatrix();gearPivot.add(mesh);
+}
+const physicalList=isWinch?list.filter(i=>i.sku!=='228-2500-438'):list;
 if(pack){
  // Fast path: baked pack, one InstancedMesh per part material (static and rotor separately).
  const groups=new Map()
- for(const i of list){const k=i.sku+'|'+(i.rotor?1:0);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)}
+ for(const i of physicalList){if(i===winchDrive){for(const {geometry,material} of pack.get(i.sku)||[])addWinchGear(new T.Mesh(geometry,material),i);continue;}const k=i.sku+'|'+(i.rotor?1:0);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)}
  const tmp=new T.Object3D()
  for(const [k,items] of groups){
   const meshes=pack.get(k.split('|')[0]);if(!meshes)throw Error()
@@ -52,7 +63,7 @@ if(pack){
  const obj=(await loader.loadAsync(root+'parts/'+id+'/model.glb')).scene
  if(!go)applyIQAppearance(obj,{...part,sku:id});models.set(id,obj)
  }))
- for(const i of list){const model=place(i,models.get(i.sku).clone());(i.rotor?rotor:vehicle).add(model)}
+ for(const i of physicalList){if(i===winchDrive){addWinchGear(models.get(i.sku).clone(),i);continue;}const model=place(i,models.get(i.sku).clone());(i.rotor?rotor:vehicle).add(model)}
 }
 const box=new T.Box3().setFromObject(vehicle),mid=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3()).length()
 scene.add(new T.HemisphereLight(0xffffff,0xcbd5e1,2.1));const light=new T.DirectionalLight(0xffffff,1.7);light.position.set(-4,6,2);scene.add(light)
@@ -60,6 +71,28 @@ if(isDelivery){deliveryView(T,renderer,scene,vehicle,box,()=>{document.querySele
 const cam=new T.PerspectiveCamera(34,1,size/100,size*20),ctrl=new OrbitControls(cam,renderer.domElement)
 ctrl.minDistance=size*.45;ctrl.maxDistance=size*6;ctrl.enablePan=false
 function draw(){renderer.render(scene,cam)}
+let cable,load,simulationLength=90,simulationAngle=0;
+if(isWinch){
+ const anchor=new T.Vector3(.051,.205,-.092);
+ cable=new T.Mesh(new T.CylinderGeometry(.0011,.0011,1,8),new T.MeshStandardMaterial({color:0x263c52}));
+ load=new T.Mesh(new T.BoxGeometry(.027,.023,.027),new T.MeshStandardMaterial({color:0x00a89d,roughness:.85}));
+ winchParts.add(cable,load);
+ scene.background=new T.Color(0xeaf0fa);
+ const applyPose=()=>{
+  const l=simulationLength/1000;
+  cable.position.set(anchor.x,anchor.y-l/2,anchor.z);cable.scale.y=l;
+  load.position.set(anchor.x,anchor.y-l-.012,anchor.z);
+  gearPivot.rotation.x=simulationAngle;
+ };
+ window.addEventListener('message',event=>{
+  if(parent!==event.source||event.origin!==location.origin||event.data?.channel!=='slide-winch-pose')return;
+  const {length,angle}=event.data;
+  if(typeof length!=='number'||typeof angle!=='number'||!Number.isFinite(length)||!Number.isFinite(angle)||length<20||length>160||Math.abs(angle)>500)return;
+  simulationLength=length;simulationAngle=angle;applyPose();draw();
+ });
+ applyPose();
+}
+
 function reset(){ctrl.target.copy(mid);cam.position.copy(mid).addScaledVector(new T.Vector3(-1,.42,.8).normalize(),size*1.55/Math.min(1,cam.aspect));ctrl.update();draw()}
 function resize(){if(!innerWidth||!innerHeight)return;renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();reset()}
 ctrl.addEventListener('change',draw);onresize=resize;resize();document.querySelector('button').onclick=reset

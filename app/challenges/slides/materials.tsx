@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {get,set,del} from 'idb-keyval'
 import {catalog,newInfo,save,uid,type Folder} from './storage'
 import type {Deck} from './deck'
+import {packageImage,packageSource,packageVideo} from "./editable-package"
 type FileEntry={id:string;name:string}
 export type ClassFolder=Folder&{files?:FileEntry[]}
 const fileKey=(id:string)=>'material:'+id
@@ -21,12 +22,12 @@ export async function importLesson(file:File){
  for(const p of d.deck.pages){
  if(!Array.isArray(p.items)||!/^#[a-f0-9]{6}$/i.test(p.bg))throw Error()
  for(const i of p.items){
- if(i.image&&!(typeof i.image==="string"&&/^data:image\/(png|jpeg|svg\+xml);base64,[a-zA-Z0-9+/=]+$/.test(i.image)))throw Error()
+ if(i.image&&!(typeof i.image==="string"&&packageImage(i.image)))throw Error()
  if(i.image?.startsWith("data:image/svg+xml;")){
    const encoded=i.image.slice(i.image.indexOf(",")+1), decoded=new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)));
    if(decoded.length>150000||/<!DOCTYPE|<\?(?:xml-stylesheet)|<(?:script|foreignObject|iframe|object|embed|image|use)\b|\son[a-z]+\s*=|(?:xlink:)?href\s*=/i.test(decoded))throw Error()
  }
- if(i.source||i.youtube||(i.video&&!(typeof i.video==="string"&&(["/slides/semib01.mp4","/slides/wind-energy.mp4","/slides/fan-vi.mp4","/slides/brooklyn.mp4"].includes(i.video)||/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[a-zA-Z0-9_./%()~-]+\.webm$/.test(i.video))))||i.fill&&!/^#[a-f0-9]{6}$/i.test(i.fill))throw Error()
+ if(i.source&&!(typeof i.source==="string"&&packageSource(i.source))||i.youtube&&!(typeof i.youtube==="string"&&/^[\w-]{11}$/.test(i.youtube))||i.video&&!(typeof i.video==="string"&&packageVideo(i.video))||i.fill&&!/^#[a-f0-9]{6}$/i.test(i.fill))throw Error()
  }
  }
  const folders=(await get<ClassFolder[]>('folders',catalog()))||[]

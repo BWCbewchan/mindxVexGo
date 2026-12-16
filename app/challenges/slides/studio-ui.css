@@ -150,3 +150,5 @@
 .wind-rotor-running{animation-play-state:running}
 @keyframes studio-wind-rotation{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.wind-rotor-running{animation:none}}
+
+.ss-lab-preview{display:flex;align-items:center;gap:14px}.ss-lab-preview img{width:104px;height:72px;object-fit:contain}.ss-model-picker{padding:20px}.ss-model-picker header{display:flex;align-items:center;justify-content:space-between}.ss-model-picker input{display:block;width:100%;padding:8px;margin:6px 0 12px}.ss-model-grid{display:grid;grid-template-columns:repeat(3,minmax(90px,1fr));gap:8px}.ss-model-grid button{display:grid;gap:5px;justify-items:center;align-items:center;padding:8px;border:1px solid #d3c6df;border-radius:8px;background:#fff}.ss-model-grid img{width:92px;height:78px;object-fit:contain}.ss-show .winchLab output{color:#005d50}.ss-model-picker::backdrop{background:#20153c88}

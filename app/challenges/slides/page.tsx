@@ -31,8 +31,12 @@ import Geometry from "./geometry";
 import WindLab from "./wind-lab"
 import DeliveryLab from "./delivery-lab"
 import {isDeliveryLab} from "./delivery-run"
-import LabAuthorDialog from "./lab-author-dialog";
-import {authorWindLab,canAttachWindLab,labPartner,windExercises,type LabAuthorMode,type WindExercise,type WindLabPresets} from "./lab-author";
+import WinchLab from "./winch-lab";
+import {winchLabSlug} from "./winch-run";
+import StudioLabDialog,{StudioModelDialog} from "./studio-tool-dialogs";
+import {addStudioLab,labCaption,type LabInsertMode} from "./studio-tools";
+import {canAttachWindLab,labPartner,type WindLabPresets} from "./lab-author";
+import {downloadEditable} from "./editable-package";
 import {visiblePresentationPages,nextPresentationPage,safePresentationStart} from "./presentation-pages";
 import LessonTimer from "./timer"
 import Countdown, { SOUNDS, AMBIENTS, ring, pulse } from "./countdown"
@@ -208,6 +212,7 @@ export default function SlidePage() {
 function Studio({ info, initial, shared }: { shared?:import("./shared").Collaboration; info: Info; initial: Deck }) {
   const [lab,setLab]=useState(false)
   const [labAuthor,openLabAuthor]=useState(false)
+  const [modelPicker,openModelPicker]=useState<false|"new"|"replace">(false)
   const [previewLab,setPreviewLab]=useState(false)
   const {ask:askEditor,dialog:editorDialog}=useFormDialog();
   const [hideSolutions,setHideSolutions]=useState(false)
@@ -414,9 +419,9 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
     items([...page.items, i], page.items.length);
     Z(1);
   }
-  async function applyLab(exercise:WindExercise,mode:LabAuthorMode,minutes:number){
-    const preset=mode==="insert"?(await import("./wind-lab-presets.json")).default as WindLabPresets:undefined;
-    const next=authorWindLab(deck,at,exercise,mode,uid(),preset?.[String(exercise)],minutes);
+  async function applyLab(exercise:string,mode:LabInsertMode,minutes:number){
+    const preset=mode==="insert"&&exercise.startsWith("wind-")?(await import("./wind-lab-presets.json")).default as WindLabPresets:undefined;
+    const next=addStudioLab(deck,at,exercise,mode,uid(),preset,minutes);
     change(next.pages,next.index);S(-1);openLabAuthor(false);
   }
   function closeActiveLab(){
@@ -777,7 +782,12 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
   return (
     <div className="ss">
       {editorDialog}
-      {labAuthor&&<LabAuthorDialog pageNumber={at+1} canAttach={canAttachWindLab(deck.pages,at)} onApply={applyLab} onClose={()=>openLabAuthor(false)}/>}
+      {labAuthor&&<StudioLabDialog pageNumber={at+1} canOne={!page.lab} canAttach={canAttachWindLab(deck.pages,at)} onApply={applyLab} onClose={()=>openLabAuthor(false)}/>}
+      {modelPicker&&<StudioModelDialog onClose={()=>openModelPicker(false)} onPick={model=>{
+        if(modelPicker==="replace"&&item)patch({cad:model.id,image:model.thumb,slot:false});
+        else add({x:520,y:185,w:570,h:355,cad:model.id,image:model.thumb,name:model.label});
+        openModelPicker(false);
+      }}/>}
       <div className="ss-bar">
         <button
           onClick={async () => {
@@ -828,8 +838,9 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
             }
           }}
         >
-          {busy ? "Đang xuất…" : "Tải PPTX ↓"}
+          {busy ? "Đang xuất…" : "PPTX tĩnh ↓"}
         </button>
+        <button type="button" onClick={()=>{void downloadEditable(deck).catch(error=>T(error instanceof Error?error.message:"Không xuất được gói bài."));}}>Gói chỉnh sửa .mindx ↓</button>
       </div>
       <div className="ss-grid">
         <div className="ss-list">
@@ -1012,11 +1023,9 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
               if(notes!==null&&notes!==(page.notes??""))update({...page,notes:notes||undefined});
             }}>Ghi chú GV</button>
             <button type="button" className="ss-author-lab" aria-haspopup="dialog" onClick={()=>openLabAuthor(true)}>＋ Lab lập trình 3D</button>
+              <button type="button" className="ss-author-lab" aria-haspopup="dialog" onClick={()=>openModelPicker("new")}>＋ Mô hình 3D</button>
             {page.lab&&<button type="button" className="ss-preview-lab" onClick={previewCurrentLab}>Chạy thử lab</button>}
-            {page.lab&&<span className="ss-lab-pair-status" role="status">{labPartner(deck.pages,at)===null
-              ?"Cặp nhiệm vụ–đáp án không liền nhau."
-              :(page.lab.challenge?"RoboCode 3D":windExercises.find(e=>e.id===page.lab?.id)?.label||"VEX IQ 3D")
-               +" · Trang ghép "+(labPartner(deck.pages,at)!+1)}</span>}
+            {page.lab&&<span className="ss-lab-pair-status" role="status">{labCaption(page)+(labPartner(deck.pages,at)===null?" · Gắn trên slide này":" · Trang ghép "+(labPartner(deck.pages,at)!+1))}</span>}
           </div>
         </div>
         <div className="ss-dock">
@@ -1280,7 +1289,7 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
                     </>
                   ) : item.image || item.slot ? (
                     <><button onClick={() => upload.current?.click()}>Chọn ảnh</button>
-                    <button onClick={()=>{const sku=prompt("Mã CAD VEX IQ (ví dụ 228-2677). Xóa mã để bỏ 3D.",item.cad||"");if(sku!==null&&/^[-a-z0-9]*$/i.test(sku))patch({cad:sku||undefined})}}>Gắn mô hình 3D</button></>
+                    <button type="button" onClick={()=>openModelPicker("replace")}>{item.cad?"Đổi mô hình 3D":"Gắn mô hình 3D"}</button>{item.cad&&<button type="button" onClick={()=>patch({cad:undefined})}>Bỏ 3D, giữ ảnh</button>}</>
                   ) : (
                     <label>
                       Màu
@@ -1366,7 +1375,7 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
       )}
       {present && (
         <div className="ss-overlay ss-show" onClick={() => showStep(1)}>
-          <Surface page={page} play onLaunchLab={()=>setLab(true)} />{!page.items.some(i=>i.countdown)&&<LessonTimer page={page}/>}{lab&&page.lab&&page.items.filter(i=>i.countdown).slice(0,1).map((i,k)=><div key={k} className="cd-float" onClick={e=>e.stopPropagation()}><Countdown item={i} live/></div>)}{page.lab ? lab ? isDeliveryLab(page.lab) ? <DeliveryLab key={at} course={page.lab.challenge!.slice(8)} solution={page.lab.solution} workspaceKey={(location.hash.slice(1)||info.id)+":"+at+(previewLab?":teacher":":class")} starterXml={page.lab.starterXml} onSaveStarter={previewLab&&!page.lab.solution?(xml)=>{if(page.lab&&page.lab.starterXml!==xml)update({...page,lab:{...page.lab,starterXml:xml}});}:undefined} close={closeActiveLab}/> : page.lab.challenge ? <div className="robo-lab" onClick={e=>e.stopPropagation()}><iframe title="RoboCode" src={'/blocky?challenge='+encodeURIComponent(page.lab.challenge)}/><button onClick={closeActiveLab}>Đóng ×</button></div> : <WindLab key={at} id={page.lab.id} solution={page.lab.solution} workspaceKey={(location.hash.slice(1)||info.id)+":"+(page.lab.instance??at)+(previewLab?":teacher":":class")} starterXml={page.lab.starterXml} onSaveStarter={previewLab&&!page.lab.solution?(xml)=>{if(page.lab&&page.lab.starterXml!==xml)update({...page,lab:{...page.lab,starterXml:xml}});}:undefined} close={closeActiveLab}/> : !page.items.some(i=>i.labLaunch&&!hidden(i)&&!locked(i))&&<button className="launchWind" onClick={e=>{e.stopPropagation();setLab(true)}}>{page.lab.challenge&&!isDeliveryLab(page.lab)?'Mở sân RoboCode 3D':page.lab.solution?'Chạy đáp án 3D':'Lập trình và chạy 3D'}</button> : page.demo&&<Trial key={at}/>}
+          <Surface page={page} play onLaunchLab={()=>setLab(true)} />{!page.items.some(i=>i.countdown)&&<LessonTimer page={page}/>}{lab&&page.lab&&page.items.filter(i=>i.countdown).slice(0,1).map((i,k)=><div key={k} className="cd-float" onClick={e=>e.stopPropagation()}><Countdown item={i} live/></div>)}{page.lab ? lab ? page.lab.challenge===winchLabSlug ? <WinchLab key={at} solution={page.lab.solution} workspaceKey={(location.hash.slice(1)||info.id)+":"+(page.lab.instance??at)+(previewLab?":teacher":":class")} starterXml={page.lab.starterXml} onSaveStarter={previewLab&&!page.lab.solution?(xml)=>{if(page.lab&&page.lab.starterXml!==xml)update({...page,lab:{...page.lab,starterXml:xml}});}:undefined} close={closeActiveLab}/> : isDeliveryLab(page.lab) ? <DeliveryLab key={at} course={page.lab.challenge!.slice(8)} solution={page.lab.solution} workspaceKey={(location.hash.slice(1)||info.id)+":"+(page.lab.instance??at)+(previewLab?":teacher":":class")} starterXml={page.lab.starterXml} onSaveStarter={previewLab&&!page.lab.solution?(xml)=>{if(page.lab&&page.lab.starterXml!==xml)update({...page,lab:{...page.lab,starterXml:xml}});}:undefined} close={closeActiveLab}/> : page.lab.challenge ? <div className="robo-lab" onClick={e=>e.stopPropagation()}><iframe title="RoboCode" src={'/blocky?challenge='+encodeURIComponent(page.lab.challenge)}/><button onClick={closeActiveLab}>Đóng ×</button></div> : <WindLab key={at} id={page.lab.id} solution={page.lab.solution} workspaceKey={(location.hash.slice(1)||info.id)+":"+(page.lab.instance??at)+(previewLab?":teacher":":class")} starterXml={page.lab.starterXml} onSaveStarter={previewLab&&!page.lab.solution?(xml)=>{if(page.lab&&page.lab.starterXml!==xml)update({...page,lab:{...page.lab,starterXml:xml}});}:undefined} close={closeActiveLab}/> : !page.items.some(i=>i.labLaunch&&!hidden(i)&&!locked(i))&&<button className="launchWind" onClick={e=>{e.stopPropagation();setLab(true)}}>{page.lab.challenge&&page.lab.challenge!==winchLabSlug&&!isDeliveryLab(page.lab)?'Mở sân RoboCode 3D':page.lab.solution?'Chạy đáp án 3D':'Lập trình và chạy 3D'}</button> : page.demo&&<Trial key={at}/>}
           <div className="ss-nav ss-teach-dock" onClick={(e) => e.stopPropagation()} role="group" aria-label="Điều khiển trình chiếu">
             <button aria-label="Trang trước" disabled={shownIndex<=0} onClick={() => showStep(-1)}>&lt;</button>{" "}
             <span className="ss-count"><span aria-live="polite">{shownIndex+1} / {visibleInShow.length}</span><progress aria-label="Tiến độ trình chiếu" max={Math.max(1,visibleInShow.length)} value={shownIndex+1}/></span>{" "}
