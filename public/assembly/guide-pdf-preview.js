@@ -1,3 +1,6 @@
+import {folderView} from './guide-folders.js';
+import {partTools} from './guide-part-tools.js';
+import {guideSelection} from './guide-selection.js';
 import {stepKey} from './guide-editing.js';
 import {guidePage,frameSettings,markerPoint} from './guide-page-settings.js';
 import {orbitGuideCamera} from './guide-camera.js';
@@ -29,6 +32,18 @@ top.append(heading,layoutLabel,print,close);
  stepOrderForm.append(stepOrderLabel,stepOrderSubmit);
  toolbar.insertBefore(stepOrderForm,viewLabel);
  const body=node('div');body.className='pdf-body';const pages=node('div');pages.className='pdf-pages';pages.setAttribute('aria-label','Các trang PDF');const workspace=node('div');workspace.className='pdf-workspace';const holder=node('div');holder.className='pdf-paper-holder';workspace.append(holder);const inspector=node('div');inspector.className='pdf-controls';
+ const showFolders=folderView(pages,applyBatch);
+ const selection=guideSelection(pages,api.batchEdit&&applyBatch);
+ function applyBatch(...args){
+  if(loading||printing)return;
+  flushKeyboard();cancelGesture();
+  const result=api.batchEdit(...args);
+  selection.report(result.error);
+  if(result.error){message(result.error);return;}
+  undoCount=Math.min(undoCount+1,api.undoDepth?.()??undoCount+1);redoCount=0;
+  guide=api.guide();project=api.project();index=result.index;selectedMarker=null;
+  rebuildPages();showPage();
+ }
  let orbitSession=null,orbitTicket=0,orbitRAF=0;
  function stopOrbitDraw(){
   if(orbitRAF)cancelAnimationFrame(orbitRAF);
@@ -79,7 +94,7 @@ top.append(heading,layoutLabel,print,close);
  const frameLabel=node('label','Khung đang chỉnh'),frameSelect=node('select');frameSelect.id='pdf-frame-select';for(const [value,label] of [['detail','Bên trái · Hướng lắp'],['assembled','Bên phải · Tổng thể']]){const opt=node('option',label);opt.value=value;frameSelect.append(opt);}frameLabel.append(frameSelect);
  const hint=node('p');hint.className='pdf-hint';
  const zoomLabel=node('label','Phóng ảnh'),zoom=node('input');zoom.type='range';zoom.min=25;zoom.max=300;zoom.step=5;zoom.id='pdf-image-zoom';zoomLabel.append(zoom);const zoomValue=node('output');zoomLabel.append(zoomValue);
- const cameraRow=node('div');cameraRow.className='pdf-camera-tools';for(const [id,text,delta] of [['left','↶',{yaw:-15}],['right','↷',{yaw:15}],['up','↑',{elevation:10}],['down','↓',{elevation:-10}]]){const b=node('button');b.id='pdf-camera-'+id;const names={left:['rotate-ccw','Xoay trái'],right:['rotate-cw','Xoay phải'],up:['chevron-up','Nhìn cao hơn'],down:['chevron-down','Nhìn thấp hơn']},i=node('i');i.dataset.lucide=names[id][0];b.append(i);b.title=names[id][1];b.setAttribute('aria-label',names[id][1]);b.onclick=()=>rotate(delta);cameraRow.append(b);}const cameraLabel=node('p','Góc 3D riêng cho khung này');cameraLabel.className='pdf-hint';
+ const cameraRow=node('div');cameraRow.className='pdf-camera-tools';for(const [id,text,delta] of [['left','↶',{yaw:-15}],['right','↷',{yaw:15}],['up','↑',{elevation:10}],['down','↓',{elevation:-10}]]){const b=node('button');b.id='pdf-camera-'+id;const names={left:['rotate-ccw','Xoay trái'],right:['rotate-cw','Xoay phải'],up:['chevron-up','Nhìn cao hơn'],down:['chevron-down','Nhìn thấp hơn']},i=node('i');i.dataset.lucide=names[id][0];b.append(i);b.title=names[id][1];b.setAttribute('aria-label',names[id][1]);b.onclick=()=>rotate(delta);cameraRow.append(b);}const cameraLabel=node('p','Xoay cùng khung ở các bước đã chọn');cameraLabel.className='pdf-hint';
  const outlineLabel=node('label','Viền đỏ chi tiết mới '),outline=node('input');outline.type='checkbox';outline.id='pdf-red-outline';outlineLabel.append(outline);outline.onchange=async()=>{row().redOutline=outline.checked;await commit();await showPage();};
  const outlineStrengthLabel=node('label','Độ đậm viền đỏ'),outlineStrength=node('input'),outlineStrengthValue=node('output');outlineStrength.type='range';outlineStrength.min=0;outlineStrength.max=100;outlineStrength.step=5;outlineStrength.id='pdf-red-outline-strength';outlineStrengthLabel.append(outlineStrength,outlineStrengthValue);outlineStrength.oninput=()=>{
   if(!canEdit())return;
@@ -116,7 +131,10 @@ top.append(heading,layoutLabel,print,close);
   await showPage();
   if(allSteps&&!failed)message('Đã áp dụng khoảng cách tách cho tất cả các bước lắp.');
  };
- const resetImage=node('button','Đặt lại ảnh'),resetFrame=node('button','Đặt lại khung'),automatic=node('button','Khôi phục chấm tự động'),remove=node('button','Xóa chấm đã chọn'),clear=node('button','Xóa hết chấm');resetImage.id='pdf-image-reset';resetFrame.id='pdf-frame-reset';automatic.id='pdf-markers-auto';remove.id='pdf-marker-delete';clear.id='pdf-markers-clear';const radiusLabel=node('label','Độ lớn chấm'),radius=node('input');radius.type='range';radius.min=3;radius.max=40;radius.step=1;radius.id='pdf-marker-radius';radiusLabel.append(radius);const coordinates=node('p');coordinates.className='pdf-coordinates';inspector.append(frameLabel,hint,outlineLabel,outlineStrengthLabel,gapLabel,gapScopeLabel,zoomLabel,cameraLabel,cameraRow,resetImage,resetFrame,radiusLabel,remove,clear,automatic,coordinates);body.append(pages,workspace,inspector);
+ const resetImage=node('button','Đặt lại ảnh'),resetFrame=node('button','Đặt lại khung'),automatic=node('button','Khôi phục chấm tự động'),remove=node('button','Xóa chấm đã chọn'),clear=node('button','Xóa hết chấm');resetImage.id='pdf-image-reset';resetFrame.id='pdf-frame-reset';automatic.id='pdf-markers-auto';remove.id='pdf-marker-delete';clear.id='pdf-markers-clear';const radiusLabel=node('label','Độ lớn chấm'),radius=node('input');radius.type='range';radius.min=3;radius.max=40;radius.step=1;radius.id='pdf-marker-radius';radiusLabel.append(radius);const coordinates=node('p');coordinates.className='pdf-coordinates';inspector.append(frameLabel,hint,outlineLabel,outlineStrengthLabel,gapLabel,gapScopeLabel,zoomLabel,cameraLabel,cameraRow,resetImage,resetFrame,radiusLabel,remove,clear,automatic,coordinates);const sidebar=node('div');
+ sidebar.className='pdf-step-sidebar';
+ sidebar.append(selection.bar,pages);
+ body.append(sidebar,workspace,inspector);
  const footer=node('div');footer.className='pdf-footer';const status=node('span','Kéo để căn ảnh. Chọn Chỉnh khung để di chuyển và đổi kích thước.');status.id='pdf-preview-status';status.setAttribute('role','status');footer.append(status,node('small','16:9 · 16 × 9 inch · Cùng mẫu trang với PDF'));dialog.append(top,toolbar,body,footer);document.body.append(dialog);globalThis.lucide?.createIcons({root:dialog});
  let guide=null,project=null,index=0,state={},selected='assembled',selectedMarker=null,paper=null,shots=null,drag=null,token=0,loading=false,printing=false,failed=false,scale=1,settingsTimer=0,undoCount=0,redoCount=0;const cache=new Map();
  const step=()=>guide?.steps[index],figure=()=>paper?.querySelector(`[data-paper-frame="${selected}"]`),config=()=>frameSettings(state,selected),canEdit=()=>!loading&&!printing&&!failed&&!!step()&&!!figure();
@@ -187,17 +205,19 @@ top.append(heading,layoutLabel,print,close);
   return best&&{anchor:best.anchor,x:clamp(best.x,0,1),y:clamp(best.y,0,1)};
  }
  function markers(){const r=row();r.markers??=clone(figure()._paperFrame.autoMarkers);return r.markers;}
- async function commit({allExplode=false}={}){
+ async function commit({allExplode=false,rotateGroup=false}={}){
   if(!step())return false;
   try{
    state=guidePage(state);
-   const saved=allExplode?api.saveExplodeForAll(state.frames.detail.explodeMM):api.save(stepKey(step()),clone(state));
+   const targets=rotateGroup?selection.targets(stepKey(step())):undefined;
+   const saved=allExplode?api.saveExplodeForAll(state.frames.detail.explodeMM):api.save(stepKey(step()),clone(state),targets,selected);
    if(saved===false)throw Error('Không lưu được thiết lập trang.');
    undoCount=Math.min(undoCount+1,api.undoDepth?.()??undoCount+1);
    redoCount=0;
    guide=api.guide();
    project=api.project();
    syncTools();
+   if(targets?.length>1)rebuildPages();
    message('Đã lưu cách trình bày trang.');
    updatePageLabels();
    return true;
@@ -250,6 +270,7 @@ top.append(heading,layoutLabel,print,close);
   thumbObserver.disconnect();
   thumbQueue.clear();
   visibleThumbs.clear();
+  selection.update(guide.steps);
   pages.replaceChildren();
   for(let i=-1;i<=guide.steps.length;i++){
    const isStep=i>=0&&i<guide.steps.length;
@@ -298,11 +319,13 @@ top.append(heading,layoutLabel,print,close);
       pages.querySelector(`button[data-page="${index}"]`)?.nextElementSibling?.focus({preventScroll:true});
      }
     };
-    tile.append(input);
+    tile.append(input,selection.box(stepKey(guide.steps[i])));
    }
    pages.append(tile);
    thumbObserver.observe(button);
   }
+  if(api.batchEdit)showFolders(guide.steps,[...pages.querySelectorAll('.pdf-page-tile')].slice(1,-1),project.guidePreferences);
+  selection.refresh();
   updatePageLabels();
  }
  function updatePageLabels(){for(const b of pages.querySelectorAll('button[data-page]')){const i=Number(b.dataset.page);b.classList.toggle('pdf-page-edited',!!guide.steps[i]?.page?.frames&&Object.keys(guide.steps[i].page.frames).length>0);}}
@@ -369,13 +392,16 @@ top.append(heading,layoutLabel,print,close);
   stepOrder.removeAttribute('aria-invalid');
  };
  function navigate(i){if(printing)return;flushKeyboard();cancelGesture();index=i;selectedMarker=null;showPage();}
- async function showPage({keepOrbit=false}={}){cancelFrameDraft();const ticket=++token,alive=()=>ticket===token&&dialog.open;loading=true;failed=false;stepOrder.value=step()?String(index+1):'';stepOrder.max=String(guide.steps.length);stepOrder.removeAttribute('aria-invalid');syncTools();message('Đang dựng trang xem trước…');try{let next;
+ async function showPage({keepOrbit=false}={}){
+  inspector.querySelector('.guide-part-tools')?.remove();
+  if(api.batchEdit&&step())inspector.prepend(partTools(guide.steps,index,applyBatch));
+  cancelFrameDraft();const ticket=++token,alive=()=>ticket===token&&dialog.open;loading=true;failed=false;stepOrder.value=step()?String(index+1):'';stepOrder.max=String(guide.steps.length);stepOrder.removeAttribute('aria-invalid');syncTools();message('Đang dựng trang xem trước…');try{let next;
    if(index<0)next=prepPaper(project,api.catalog(),api.platform);
    else if(index>=guide.steps.length){const key='finished|'+JSON.stringify([project.parts,project.kit]);let src=cache.get(key);if(!src){src=await api.completed({alive});if(!alive()||!src)return;cache.set(key,src);}next=finishedPaper(project,src);}
    else{const s=step(),key=JSON.stringify([s.parts,s.added,s.pinJoints,s.twinContacts,s.twinSupport,s.groupPhase,s.type,s.joint,s.insertion,s.insertionBlocked,!!s.closingNote,s.guideSupport,s.view,s.camera,s.page?.frames?.assembled?.camera,s.page?.frames?.detail?.camera,s.page?.frames?.detail?.explodeMM,s.page?.frames?.detail?.redOutline,s.page?.frames?.assembled?.redOutline,s.page?.frames?.detail?.redOutlineOpacity,s.page?.frames?.assembled?.redOutlineOpacity,project.kit]);shots=cache.get(key);if(!shots){shots=await api.render(s,{alive});if(!alive()||!shots)return;cache.set(key,shots);if(cache.size>12)cache.delete(cache.keys().next().value);}next=stepPaper(s,index,guide.steps.length,shots,api.platform,project.kit?.kitId);}
    if(ticket!==token||!dialog.open)return;await readyPaperImages(next);if(ticket!==token||!dialog.open)return;paper=next;paper.id='pdf-preview-paper';holder.replaceChildren(paper);state=guidePage(step()?.page);if(!paper.querySelector(`[data-paper-frame="${selected}"]`))selected='assembled';decorate();apply();fitPaper();mountOrbit();paintThumbnail(index,paper);scheduleThumbs();message(index<0?'Trang chuẩn bị · cùng bố cục với PDF.':index>=guide.steps.length?'Trang sản phẩm hoàn chỉnh · cùng bố cục với PDF.':'Trang xem trước đúng bố cục PDF. Chọn khung để căn chỉnh.');
   }catch(error){if(alive()){failed=true;message('Không dựng được trang: '+error.message);}}finally{if(ticket===token){loading=false;syncTools();if(!keepOrbit||!mountOrbit()||orbitSession.geometry!==orbitGeometry(step(),selected))prepareOrbit();}}}
- async function rotate(delta){if(!canEdit())return;const base=config().camera||figure()._paperFrame.camera;if(!base)return;row().camera=orbitGuideCamera(base,delta);await commit();await showPage();}
+ async function rotate(delta){if(!canEdit())return;const base=config().camera||figure()._paperFrame.camera;if(!base)return;row().camera=orbitGuideCamera(base,delta);await commit({rotateGroup:true});await showPage();}
  async function history(redo=false){if(loading||printing)return;flushKeyboard();if(redo?redoCount===0:undoCount===0)return;cancelGesture();loading=true;syncTools();await api.undo(redo);if(redo){redoCount--;undoCount++;}else{undoCount--;redoCount++;}guide=api.guide();project=api.project();index=clamp(index,-1,guide.steps.length);selectedMarker=null;rebuildPages();await showPage();}
  function point(e,{inverse,width,height}){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(inverse);return {x:p.x/width,y:p.y/height};}
  function frameBox(f,parent){const r=f.getBoundingClientRect();return {x:clamp((r.x-parent.x)/parent.width,0,1),y:clamp((r.y-parent.y)/parent.height,0,1),width:clamp(r.width/parent.width,.1,1),height:clamp(r.height/parent.height,.1,1)};}
@@ -424,7 +450,7 @@ top.append(heading,layoutLabel,print,close);
   holder.releasePointerCapture(e.pointerId);
   if(changed){
    if(!orbit)paintGesture();
-   const saved=await commit();
+   const saved=await commit({rotateGroup:orbit});
    if(orbit&&saved)await showPage({keepOrbit:true});
   }else{state=before;apply();}
  });holder.addEventListener('pointercancel',cancelGesture);holder.addEventListener('lostpointercapture',()=>{if(drag)cancelGesture();});
@@ -438,6 +464,7 @@ top.append(heading,layoutLabel,print,close);
  function shut(){cancelFrameDraft();++thumbEpoch;clearTimeout(thumbTimer);thumbQueue.clear();visibleThumbs.clear();++orbitTicket;stopOrbitDraw();orbitSession?.canvas.remove();orbitSession=null;flushKeyboard();cancelGesture();++token;dialog.close();thumbObserver.disconnect();pages.replaceChildren();holder.replaceChildren();cache.clear();paper=shots=project=guide=null;state={};api.closed?.();api.focus?.();}close.onclick=shut;dialog.addEventListener('cancel',e=>{e.preventDefault();shut();});dialog.addEventListener('keydown',e=>{e.stopPropagation();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();printPDF();return;}if(e.target===stepOrder||e.target.classList.contains('pdf-page-number-input'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();history(e.shiftKey);return;}if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteMarker();}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&canEdit()){e.preventDefault();const delta=e.shiftKey?.01:.002,dx=e.key==='ArrowLeft'?-delta:e.key==='ArrowRight'?delta:0,dy=e.key==='ArrowUp'?-delta:e.key==='ArrowDown'?delta:0;if(selectedMarker!==null){const m=markers()[selectedMarker];if(m.anchor)return;m.x=clamp(m.x+dx,0,1);m.y=clamp(m.y+dy,0,1);}else{row().image.x=clamp(config().image.x+dx,-1,1);row().image.y=clamp(config().image.y+dy,-1,1);}apply();clearTimeout(settingsTimer);settingsTimer=setTimeout(()=>{settingsTimer=0;commit();},180);}});
  return {active:()=>dialog.open,async open(start=0,check){
   if(dialog.open)return;
+  selection.update([]);
   api.opened?.();
   undoCount=0;redoCount=0;gapScope.value='page';
   guide=api.guide();project=api.project();

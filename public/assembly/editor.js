@@ -12,6 +12,7 @@ import {assemblyMatingContext,movingAssemblyIds} from './assembly-mating.js?v=dr
 import {installChainBuilder,buildChain,isChainLink} from './chain-builder.js';
 import {installConnectionSuggestions} from './connection-suggestions.js?v=cad-distance-122';
 import {installAutomaticGuideRepair} from './automatic-guide-repair.js?v=physical-snap-112';
+import {copyGuideDirection} from './guide-selection.js';
 import {installGuideWorkbench} from './guide-workbench.js?v=focus-issue-119';
 import {SNAP_PRESETS,snapPreset,snapPosition} from './snap-settings.js';
 import {guideCamera} from './guide-camera.js';
@@ -36,7 +37,9 @@ import {seatedConnections,groupAncestors,groupMembers,layerLocked,layerVisible,v
 import {copySelection,ungroupSelection as ungroupParts} from './selection-operations.js';
 import {createGuideEditor,stepKey} from './guide-editing.js?v=group-export-107';
 import {generateGroupGuide} from './group-guide.js?v=group-chain-121';
-const editGuide=createGuideEditor();
+import {folderChange,folderSettings} from './guide-folders.js';
+import {changeBatches,validBatches} from './guide-batches.js';
+const editGuide=createGuideEditor(PLATFORM.id==='vexiq');
 import {installDrivePreview} from './drive-preview.js';
 import {renderLayers} from './layers-tree-panel.js?v=group-export-108';
 let layerAnchor=null;
@@ -173,7 +176,7 @@ async function prepareGuideObjects(step,kitId=project.kit?.kitId,frame=null){
 }
 async function renderGuideCard(step,options={}){const map=await prepareGuideObjects(step,Object.hasOwn(options,'kitId')?options.kitId||null:project.kit?.kitId,options.frame);if(options.alive&&!options.alive())return null;previewRenderer??=createGuideRenderer();const current=new Map(project.parts.map(p=>[p.id,p])),same=step.parts.every(p=>JSON.stringify([p.position,p.rotation])===JSON.stringify([current.get(p.id)?.position,current.get(p.id)?.rotation]));const contacts=same?guideContacts():seatedConnections(step.parts,jointReferences);if(options.frame==='detail'){const shot=previewRenderer.render(map,step,jointReferences,{width:320,height:240,detailScale:.4,frameOnly:'detail',contacts});return shot.detail||shot.assembled;}return previewRenderer.render(map,step,jointReferences,{width:options.width||1000,height:options.height||680,detail:false,contacts});}
 guidePreviews=installGuidePreviews({enabled:!renderer.isDataRenderer,prepare:prepareGuideObjects,render(map,step){previewRenderer??=createGuideRenderer();return previewRenderer.render(map,step,jointReferences,{width:400,height:300,detail:false,contacts:guideContacts()}).assembled;}});
-guideWorkbench=installGuideWorkbench({platform:PLATFORM.id,enabled:!renderer.isDataRenderer,suspended:()=>!!pdfPreview?.active()||controls.dragging||!!directTools?.active(),appearance:()=>project.kit?.kitId||'',live:()=>project.editorSettings?.liveGuidePreview!==false,setLive(value){checkpoint();project.editorSettings={...project.editorSettings,liveGuidePreview:!!value};save(false);guideUIStamp='';renderStudentGuide();},render:renderGuideCard,prepareLive:async(step,appearance,alive)=>{const map=await prepareGuideObjects(step,appearance||null,'detail');if(!alive())return null;liveGuideRenderer??=createGuideRenderer();const shot=liveGuideRenderer.render(map,{...step,view:'auto',camera:undefined},jointReferences,{width:480,height:360,detail:true,live:true,liveFrame:'detail',contacts:guideContacts()});return {canvas:liveGuideRenderer.renderCanvas,framing:shot.detailFrame?.camera||shot.framing,draw:(camera,w,h)=>liveGuideRenderer.drawView(camera,w,h),thumbnail:()=>liveGuideRenderer.thumbnail()};},sceneCamera:()=>guideCamera({direction:camera.position.clone().sub(orbit.target).normalize().toArray(),up:new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion).toArray(),zoom:1}),camera(key,value,all){const preferences=copy(project.guidePreferences||{});preferences.steps||={};const keys=all?studentGuide.steps.map(stepKey):[key];if(all&&value)preferences.defaultCamera=value;for(const id of keys){const row={...preferences.steps[id]},page=copy(row.page||{});page.frames||={};page.frames.detail={...page.frames.detail};if(value)page.frames.detail.camera=value;else delete page.frames.detail.camera;row.page=page;Object.defineProperty(preferences.steps,id,{value:row,enumerable:true,writable:true,configurable:true});}return changeGuidePreferences(preferences,{allowPreview:true,cameraOnly:true});},focusIssue:focusGuideIssue,suggest:()=>connectionSuggestions?.open(),reorder:reorderInlineGuide,export:zip=>exportStudentGuide({zip})});$('guide-summary').before(guideWorkbench.element);const guideAdvanced=node('details');guideAdvanced.className='guide-advanced-settings';const guideAdvancedLabel=node('summary','Thứ tự & ghi chú bước');guideAdvanced.append(guideAdvancedLabel);$('guide-steps').before(guideAdvanced);guideAdvanced.append($('guide-steps'));
+guideWorkbench=installGuideWorkbench({preferences:()=>project.guidePreferences,batchEdit:PLATFORM.id==='vexiq'?batchEdit:null,platform:PLATFORM.id,enabled:!renderer.isDataRenderer,suspended:()=>!!pdfPreview?.active()||controls.dragging||!!directTools?.active(),appearance:()=>project.kit?.kitId||'',live:()=>project.editorSettings?.liveGuidePreview!==false,setLive(value){checkpoint();project.editorSettings={...project.editorSettings,liveGuidePreview:!!value};save(false);guideUIStamp='';renderStudentGuide();},render:renderGuideCard,prepareLive:async(step,appearance,alive)=>{const map=await prepareGuideObjects(step,appearance||null,'detail');if(!alive())return null;liveGuideRenderer??=createGuideRenderer();const shot=liveGuideRenderer.render(map,{...step,view:'auto',camera:undefined},jointReferences,{width:480,height:360,detail:true,live:true,liveFrame:'detail',contacts:guideContacts()});return {canvas:liveGuideRenderer.renderCanvas,framing:shot.detailFrame?.camera||shot.framing,draw:(camera,w,h)=>liveGuideRenderer.drawView(camera,w,h),thumbnail:()=>liveGuideRenderer.thumbnail()};},sceneCamera:()=>guideCamera({direction:camera.position.clone().sub(orbit.target).normalize().toArray(),up:new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion).toArray(),zoom:1}),camera(key,value,all,targets){const preferences=copy(project.guidePreferences||{});preferences.steps||={};const keys=all?studentGuide.steps.map(stepKey):[key];if(all&&value)preferences.defaultCamera=value;copyGuideDirection(preferences,studentGuide.steps,targets,key,'detail',value);for(const id of keys){const row={...preferences.steps[id]},page=copy(row.page||{});page.frames||={};page.frames.detail={...page.frames.detail};if(value)page.frames.detail.camera=value;else delete page.frames.detail.camera;row.page=page;Object.defineProperty(preferences.steps,id,{value:row,enumerable:true,writable:true,configurable:true});}return changeGuidePreferences(preferences,{allowPreview:true,cameraOnly:true});},focusIssue:focusGuideIssue,suggest:()=>connectionSuggestions?.open(),reorder:reorderInlineGuide,export:zip=>exportStudentGuide({zip})});$('guide-summary').before(guideWorkbench.element);const guideAdvanced=node('details');guideAdvanced.className='guide-advanced-settings';const guideAdvancedLabel=node('summary','Thứ tự & ghi chú bước');guideAdvanced.append(guideAdvancedLabel);$('guide-steps').before(guideAdvanced);guideAdvanced.append($('guide-steps'));
 let pdfOrbitRenderer=null;
 async function preparePDFOrbit(step,name,alive){const map=await prepareGuideObjects(step,project.kit?.kitId,name);if(!alive())return null;pdfOrbitRenderer??=createGuideRenderer();pdfOrbitRenderer.render(map,step,jointReferences,{live:true,liveFrame:name,detail:name==='detail',width:480,height:360,detailScale:.55,contextEdges:step.parts.length<=32,contacts:guideContacts()});return {canvas:pdfOrbitRenderer.renderCanvas,draw:(camera,w,h)=>pdfOrbitRenderer.drawView(camera,w,h)};}
 async function renderPDFStep(step,{quick=false,thumbnail=false,frame,alive}={}){
@@ -183,11 +186,11 @@ async function renderPDFStep(step,{quick=false,thumbnail=false,frame,alive}={}){
  const width=thumbnail?200:quick?420:900;
  return previewRenderer.render(map,step,jointReferences,{markers2D:true,frameOnly:frame,contacts:guideContacts(),width,height:width,detailScale:thumbnail?.23:quick?.5:1,contextEdges:!thumbnail&&step.parts.length<=32});
 }
-pdfPreview=installPDFPreview({opened:releaseGuideResources,closed:releaseGuideResources,platform:PLATFORM,guide:()=>studentGuide,project:()=>copy(project),catalog:()=>catalog,render:renderPDFStep,prepareLive:preparePDFOrbit,completed:async({thumbnail=false,alive}={})=>{const map=await prepareGuideObjects({parts:project.parts});if(alive&&!alive())return null;previewRenderer??=createGuideRenderer();return previewRenderer.completed(map,thumbnail?{width:280,height:153,contextEdges:false}:{width:1000,height:546,contextEdges:project.parts.length<=32});},reorder(from,to){
+pdfPreview=installPDFPreview({batchEdit:PLATFORM.id==='vexiq'?batchEdit:null,opened:releaseGuideResources,closed:releaseGuideResources,platform:PLATFORM,guide:()=>studentGuide,project:()=>copy(project),catalog:()=>catalog,render:renderPDFStep,prepareLive:preparePDFOrbit,completed:async({thumbnail=false,alive}={})=>{const map=await prepareGuideObjects({parts:project.parts});if(alive&&!alive())return null;previewRenderer??=createGuideRenderer();return previewRenderer.completed(map,thumbnail?{width:280,height:153,contextEdges:false}:{width:1000,height:546,contextEdges:project.parts.length<=32});},reorder(from,to){
  const result=reorderInlineGuide(from,to);
  if(result?.ok===false)throw Error(result.error);
  return result;
-},saveExplodeForAll,save(key,value){const prefs=copy(project.guidePreferences||{});prefs.steps||={};Object.defineProperty(prefs.steps,key,{value:{...prefs.steps[key],page:guidePage(value)},writable:true,enumerable:true,configurable:true});return changeGuidePreferences(prefs,{allowPreview:true,cameraOnly:true});},undo,undoDepth:()=>history.length,layout:()=>project.guidePreferences?.layout|| (project.guidePreferences?.mode==='connections'?'vex':'single'),setLayout(value){const prefs=copy(project.guidePreferences||{});prefs.layout=value==='single'?'single':'vex';return changeGuidePreferences(prefs,{allowPreview:true,cameraOnly:true});},export:async()=>{if(!await exportStudentGuide())throw Error($('status').textContent);},focus:()=>{guideWorkbench.resume();renderLoop?.invalidate();scheduleProjectThumbnail();$('guide-export').focus();}});
+},saveExplodeForAll,save(key,value,targets,frame){const prefs=copy(project.guidePreferences||{});prefs.steps||={};copyGuideDirection(prefs,studentGuide.steps,targets,key,frame,value.frames?.[frame]?.camera);Object.defineProperty(prefs.steps,key,{value:{...prefs.steps[key],page:guidePage(value)},writable:true,enumerable:true,configurable:true});return changeGuidePreferences(prefs,{allowPreview:true,cameraOnly:true});},undo,undoDepth:()=>history.length,layout:()=>project.guidePreferences?.layout|| (project.guidePreferences?.mode==='connections'?'vex':'single'),setLayout(value){const prefs=copy(project.guidePreferences||{});prefs.layout=value==='single'?'single':'vex';return changeGuidePreferences(prefs,{allowPreview:true,cameraOnly:true});},export:async()=>{if(!await exportStudentGuide())throw Error($('status').textContent);},focus:()=>{guideWorkbench.resume();renderLoop?.invalidate();scheduleProjectThumbnail();$('guide-export').focus();}});
 function saveExplodeForAll(mm){
  const preferences=copy(project.guidePreferences||{});
  preferences.steps||={};
@@ -334,14 +337,40 @@ function warnings(){
 }
 
 function renderGroups(){const list=$('groups');if(!list)return;list.replaceChildren();$('group-count').textContent=String(project.groups.length);for(const group of project.groups){const row=document.createElement('div');row.className='layer-row';const selectButton=document.createElement('button');selectButton.className='layer-select';selectButton.textContent=group.name;selectButton.setAttribute('aria-label',`Select group ${group.name}`);selectButton.setAttribute('aria-pressed',String(project.parts.filter(part=>part.groupId===group.id).every(part=>selectedIds.has(part.id))&&selectedIds.size>0));selectButton.onclick=()=>{const ids=project.parts.filter(part=>part.groupId===group.id).map(part=>part.id);if(!ids.length)return;selectGroupMember(ids[0]);};const rename=document.createElement('input');rename.value=group.name;rename.maxLength=60;rename.setAttribute('aria-label',`Rename group ${group.name}`);rename.onchange=()=>{const name=rename.value.trim();if(!name){rename.value=group.name;return;}checkpoint();group.name=name;renderLists();save();};const visible=document.createElement('button');visible.textContent=group.visible?'◉':'○';visible.title=group.visible?'Hide group':'Show group';visible.setAttribute('aria-label',`${group.visible?'Hide':'Show'} group ${group.name}`);visible.onclick=()=>{checkpoint();group.visible=!group.visible;for(const part of project.parts.filter(part=>part.groupId===group.id)){const obj=objects.get(part.id);if(obj)obj.visible=group.visible;}if(!group.visible&&[...selectedIds].some(id=>project.parts.some(part=>part.id===id&&part.groupId===group.id)))select(null);else renderLists();save();};const lock=document.createElement('button');lock.textContent=group.locked?'🔒':'🔓';lock.title=group.locked?'Unlock group':'Lock group';lock.setAttribute('aria-label',`${group.locked?'Unlock':'Lock'} group ${group.name}`);lock.setAttribute('aria-pressed',String(group.locked));lock.onclick=()=>{checkpoint();group.locked=!group.locked;refreshSelection();save();};const remove=document.createElement('button');remove.textContent='Ungroup';remove.title=`Ungroup ${group.name}`;remove.onclick=()=>ungroup(group.id);for(const control of [selectButton,rename,visible,lock,remove])control.disabled=busy||preview;row.append(selectButton,rename,visible,lock,remove);list.append(row);}}
+function batchEdit(...args){
+ try{
+  if(['folder','unfolder','folderMove'].includes(args[0])){
+   const preferences=copy(project.guidePreferences||{});
+   const change=folderChange(studentGuide.steps,preferences,...args);
+   if(!changeGuidePreferences(preferences,{allowPreview:true,cameraOnly:true,expectedBatches:change.group?null:preferences.batches,keepSteps:true}))return {error:'Đang xử lý, hãy thử lại.'};
+   return {index:change.group?Math.max(0,studentGuide.steps.findIndex(s=>s.guideGroup===change.group)):change.index};
+  }
+  const {batches,index}=changeBatches(studentGuide.steps,...args);
+  const preferences={...copy(project.guidePreferences||{}),batches};
+  if(!changeGuidePreferences(preferences,{allowPreview:true,cameraOnly:true,expectedBatches:batches}))return {error:'Đang xử lý, hãy thử lại.'};
+  return {index};
+ }catch(e){status(e.message);return {error:e.message};}
+}
 function reorderInlineGuide(from,to){
+ if(PLATFORM.id==='vexiq'){
+  const result=batchEdit('reorder',from,[],to);
+  return result.error?{ok:false,error:result.error}:true;
+ }
  const order=studentGuide.steps.map(stepKey);if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=order.length||to>=order.length)return {ok:false,error:'Số thứ tự không hợp lệ.'};
  const [id]=order.splice(from,1);order.splice(to,0,id);const preferences={...copy(project.guidePreferences||{}),order};
  const changed=changeGuidePreferences(preferences,{allowPreview:true,cameraOnly:true});if(changed)status(`Đã chuyển bước ${from+1} đến ${to+1}; đã cập nhật các bước và ảnh phía sau. Ctrl+Z để hoàn tác.`);return changed;
 }
-function changeGuidePreferences(preferences,{allowPreview=false,cameraOnly=false}={}){
+function changeGuidePreferences(preferences,{allowPreview=false,cameraOnly=false,expectedBatches=null,keepSteps=false}={}){
  if(busy||preview&&!allowPreview)return false;
  const candidate=editGuide(baseStudentGuide(preferences),preferences,guidePaths(),jointReferences);
+ if(keepSteps&&(!candidate.ready||candidate.staleBatches||JSON.stringify(candidate.steps.map(stepKey).sort())!==JSON.stringify(studentGuide.steps.map(stepKey).sort())))throw Error('Chưa đổi nhóm vì danh sách bước không khớp.');
+ if(expectedBatches){
+  const expected=expectedBatches.flat();
+  if(!candidate.ready||candidate.staleBatches||candidate.steps.length!==expected.length||
+    candidate.steps.some((step,i)=>step.added.length!==expected[i].length||step.added.some((p,j)=>p.id!==expected[i][j]))){
+   throw Error('Chưa lưu vì danh sách bước sau chỉnh sửa không khớp. Hướng dẫn hiện tại vẫn được giữ nguyên.');
+  }
+ }
  checkpoint();project.guidePreferences=preferences;studentGuide=candidate;guideDataStamp=JSON.stringify([project.parts,project.groups,project.guidePreferences,catalog]);save(false,{skipThumbnail:cameraOnly});renderLists();status('Đã cập nhật hướng dẫn. Ctrl+Z để hoàn tác.');return true;
 }
 function moveGuideStep(from,to){
@@ -363,8 +392,8 @@ let guideDraftStamp='',guideDrafts=new Map();
 const guidePaths=()=>guideAuditResult?.stamp===JSON.stringify(project.parts)?guideAuditResult.paths:null;
 function baseStudentGuide(preferences=project.guidePreferences){
  if(preferences?.mode!=='connections'){
-  const stamp=JSON.stringify(['groups',project.parts,project.groups,catalog]);
-  if(stamp!==guideBaseStamp){guideBase=generateGroupGuide(project,{nameFor:partName,references:jointReferences});guideBaseStamp=stamp;}
+  const stamp=JSON.stringify(['groups',project.parts,project.groups,catalog,preferences?.groupOrder]);
+  if(stamp!==guideBaseStamp){guideBase=generateGroupGuide({...project,guidePreferences:preferences},{nameFor:partName,references:jointReferences});guideBaseStamp=stamp;}
   return guideBase;
  }
  const poseStamp=JSON.stringify(project.parts),audited=guideAuditResult?.stamp===poseStamp?guideAuditResult:null,checked=audited?.guide;
@@ -416,6 +445,7 @@ function renderStudentGuide(force=false){
  guidePreviews?.begin();list.replaceChildren();
  if(!studentGuide.ready){summary.textContent=studentGuide.blockers[0]||'Connect the model parts to generate a build sequence.';for(const issue of studentGuide.blockers.slice(1)){const p=node('p',issue);p.className='guide-blocker';list.append(p);}}
  else summary.textContent=studentGuide.orderMode==='groups'?`${studentGuide.steps.length} bước theo group trong Layers. Lắp chi tiết trong từng cụm, sau đó ghép các cụm đã chuẩn bị.`:`${studentGuide.steps.length} steps generated from the saved part connections. Preview a step or export the complete PDF.`;
+ if(studentGuide.staleBatches)summary.textContent+=' Mô hình đã thay đổi. Những cụm không còn khớp được chia bước tự động.';
  for(const note of studentGuide.notes){const warning=node('p',note);warning.className='guide-warning';list.append(warning);}
  for(let i=0;guideAdvanced.open&&i<studentGuide.steps.length;i++){
   const step=studentGuide.steps[i],article=node('article');article.className='student-guide-step';
@@ -436,18 +466,18 @@ function renderStudentGuide(force=false){
  auditGuide.hidden=renderer.isDataRenderer||guideMode.value==='groups';
  if($('guide-repair'))$('guide-repair').disabled=busy||preview||project.parts.length<2;if($('guide-path-audit'))$('guide-path-audit').disabled=busy||preview||!studentGuide.ready;
  if($('guide-auto-order')){
-  $('guide-auto-order').hidden=!project.guidePreferences?.order?.length;
+  $('guide-auto-order').hidden=!project.guidePreferences?.order?.length&&!project.guidePreferences?.batches&&!project.guidePreferences?.groupOrder;
   $('guide-auto-order').disabled=busy||preview||!studentGuide.ready;
  }
  if(!busy&&!preview&&studentGuide.ready&&document.body.classList.contains('guide-active'))queueMicrotask(()=>{if(!busy&&!preview)void ensureGuideAudit();});
 }
 const auditGuide=node('button','Kiểm tra đường lắp 3D');auditGuide.id='guide-path-audit';auditGuide.hidden=renderer.isDataRenderer;
-const autoOrder=node('button','Sắp xếp lại tự động');autoOrder.id='guide-auto-order';autoOrder.hidden=true;
+const autoOrder=node('button',PLATFORM.id==='vexiq'?'Khôi phục chia bước và thứ tự tự động':'Sắp xếp lại tự động');autoOrder.id='guide-auto-order';autoOrder.hidden=true;
 const auditResult=node('p');auditResult.id='guide-path-audit-status';auditResult.className='hint';$('guide-summary').after(auditGuide,autoOrder,auditResult);
 const guideModeLabel=node('label','Xuất bước theo '),guideMode=node('select');guideMode.id='guide-order-mode';guideMode.setAttribute('aria-label','Cách tạo bước hướng dẫn');
 for(const [value,text] of [['groups','Group của tôi'],['connections','Tự động theo khớp']]){const option=node('option',text);option.value=value;guideMode.append(option);}
 guideModeLabel.append(guideMode);$('guide-summary').before(guideModeLabel);
-guideMode.onchange=()=>{const preferences=copy(project.guidePreferences||{});preferences.mode=guideMode.value;delete preferences.order;changeGuidePreferences(preferences,{cameraOnly:true});};
+guideMode.onchange=()=>{const preferences=copy(project.guidePreferences||{});preferences.mode=guideMode.value;delete preferences.order;delete preferences.batches;delete preferences.groupOrder;delete preferences.folders;changeGuidePreferences(preferences,{cameraOnly:true});};
 async function ensureGuideAudit(){
  if(project.guidePreferences?.mode!=='connections')return true;
  if(renderer.isDataRenderer||project.parts.length<2)return true;
@@ -489,7 +519,7 @@ auditGuide.onclick=()=>{if(!busy&&!preview&&studentGuide.ready)void ensureGuideA
 autoOrder.onclick=async()=>{
  if(busy||preview||!await ensureGuideAudit()||busy||preview)return;
  const preferences=copy(project.guidePreferences||{});
- delete preferences.order;
+ delete preferences.order;delete preferences.batches;delete preferences.groupOrder;
  if(changeGuidePreferences(preferences,{cameraOnly:true}))status(preferences.mode==='connections'?'Đã áp dụng thứ tự lắp tự động. Ctrl+Z để hoàn tác.':'Đã áp dụng thứ tự group trong Layers. Ctrl+Z để hoàn tác.');
 };
 document.addEventListener('assembly-inspector-change',()=>{if(document.body.classList.contains('guide-active'))renderStudentGuide();});
@@ -773,6 +803,8 @@ $('save').onclick=async()=>{if(busy)return;quickAttach?.close();connectTool?.can
 function validateGuidePreferences(value){
  if(!value||typeof value!=='object')return {};
  const result={steps:Object.create(null)};if(guideCamera(value.defaultCamera))result.defaultCamera=guideCamera(value.defaultCamera);if(Array.isArray(value.order)&&value.order.length<=250&&value.order.every(id=>typeof id==='string'&&id.length<26000))result.order=[...new Set(value.order)];
+ Object.assign(result,folderSettings(value));
+ if(validBatches(value.batches))result.batches=copy(value.batches);
  if(['groups','connections'].includes(value.mode))result.mode=value.mode;
  if(['single','vex'].includes(value.layout))result.layout=value.layout;
  for(const [key,row] of Object.entries(value.steps||{}).slice(0,250)){if(!row||typeof row!=='object')continue;result.steps[key]={...(typeof row.title==='string'?{title:row.title.slice(0,160)}:{}),...(typeof row.note==='string'?{note:row.note.slice(0,1200)}:{}),...(row.view!==undefined?{view:['auto','custom','front','rear','left','right','top','bottom'].includes(row.view)?row.view:'auto'}:{}),...(guideCamera(row.camera)?{camera:guideCamera(row.camera)}:{}),...(row.page?{page:guidePage(row.page)}:{})};}return result;
