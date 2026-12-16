@@ -1,9 +1,11 @@
+import type { GearSettings } from "./gear-dialog";
 import { hidden, type Folder } from "./groups";
 export type Item = {
   /** Countdown element: black box with big digits; shared clock by name + seconds. */
   countdown?: { name: string; seconds: number; sound?: "bell" | "beep" | "gong" | "none"; running?: "none" | "tick" | "last10" | "calm"; volume?: number; label?: boolean };
   cad?:string;
   labLaunch?:boolean;
+  gearDiagram?:GearSettings;
   source?: string;
   credit?: string;
   video?: string;

@@ -37,6 +37,7 @@ import StudioLabDialog,{StudioModelDialog} from "./studio-tool-dialogs";
 import {addStudioLab,labCaption,type LabInsertMode} from "./studio-tools";
 import {canAttachWindLab,labPartner,type WindLabPresets} from "./lab-author";
 import {downloadEditable} from "./editable-package";
+import GearDialog from "./gear-dialog";
 import {visiblePresentationPages,nextPresentationPage,safePresentationStart} from "./presentation-pages";
 import LessonTimer from "./timer"
 import Countdown, { SOUNDS, AMBIENTS, ring, pulse } from "./countdown"
@@ -213,6 +214,7 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
   const [lab,setLab]=useState(false)
   const [labAuthor,openLabAuthor]=useState(false)
   const [modelPicker,openModelPicker]=useState<false|"new"|"replace">(false)
+  const [gearDialog,openGear]=useState<false|"new"|"edit">(false)
   const [previewLab,setPreviewLab]=useState(false)
   const {ask:askEditor,dialog:editorDialog}=useFormDialog();
   const [hideSolutions,setHideSolutions]=useState(false)
@@ -783,6 +785,11 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
     <div className="ss">
       {editorDialog}
       {labAuthor&&<StudioLabDialog pageNumber={at+1} canOne={!page.lab} canAttach={canAttachWindLab(deck.pages,at)} onApply={applyLab} onClose={()=>openLabAuthor(false)}/>}
+      {gearDialog&&<GearDialog initial={gearDialog==="edit"?item?.gearDiagram:undefined} onClose={()=>openGear(false)} onApply={diagram=>{
+        if(gearDialog==="edit"&&item?.gearDiagram)patch(diagram);
+        else add({x:560,y:175,w:636,h:358,...diagram});
+        openGear(false);
+      }}/> }
       {modelPicker&&<StudioModelDialog onClose={()=>openModelPicker(false)} onPick={model=>{
         if(modelPicker==="replace"&&item)patch({cad:model.id,image:model.thumb,slot:false});
         else add({x:520,y:185,w:570,h:355,cad:model.id,image:model.thumb,name:model.label});
@@ -1024,6 +1031,7 @@ function Studio({ info, initial, shared }: { shared?:import("./shared").Collabor
             }}>Ghi chú GV</button>
             <button type="button" className="ss-author-lab" aria-haspopup="dialog" onClick={()=>openLabAuthor(true)}>＋ Lab lập trình 3D</button>
               <button type="button" className="ss-author-lab" aria-haspopup="dialog" onClick={()=>openModelPicker("new")}>＋ Mô hình 3D</button>
+              <button type="button" className="ss-author-lab" aria-haspopup="dialog" onClick={()=>openGear(item?.gearDiagram?"edit":"new")}>{item?.gearDiagram?"Sửa sơ đồ bánh răng":"＋ Sơ đồ bánh răng"}</button>
             {page.lab&&<button type="button" className="ss-preview-lab" onClick={previewCurrentLab}>Chạy thử lab</button>}
             {page.lab&&<span className="ss-lab-pair-status" role="status">{labCaption(page)+(labPartner(deck.pages,at)===null?" · Gắn trên slide này":" · Trang ghép "+(labPartner(deck.pages,at)!+1))}</span>}
           </div>
