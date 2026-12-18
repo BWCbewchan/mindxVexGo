@@ -87,3 +87,8 @@
 #guide-pdf-preview button:not([data-thumb-ready]) .pdf-page-mini:empty::before {
  content: "Đang tải ảnh…";
 }
+
+#guide-pdf-preview .pdf-pages .guide-folder{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center}
+#guide-pdf-preview .pdf-pages .guide-folder button{width:auto;margin:0;padding:4px;min-width:0;white-space:nowrap}
+#guide-pdf-preview .pdf-pages .guide-folder button:first-child{grid-column:1/-1;white-space:normal;overflow-wrap:break-word;text-align:left;line-height:1.4}
+#guide-pdf-preview .pdf-pages .guide-folder button:nth-child(2){grid-column:2}
