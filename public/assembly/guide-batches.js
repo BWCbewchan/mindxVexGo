@@ -4,7 +4,7 @@ const ids=s=>s.added.map(p=>p.id);
 export const validBatches=value=>Array.isArray(value)&&value.length<=1000&&value.every(run=>
  Array.isArray(run)&&run.length>0&&run.length<=1000&&run.every(batch=>Array.isArray(batch)&&batch.length>0&&batch.length<=1000&&batch.every(id=>typeof id==='string')));
 
-export function teachingPlan(plan,layouts){
+export function teachingPlan(plan,layouts,contacts=[]){
  if(!plan.ready)return plan;
  const runs=[],saved=new Map();
  // Preparation and the later join can use exactly the same part IDs.
@@ -46,6 +46,18 @@ export function teachingPlan(plan,layouts){
    steps.push(...run.map(step=>({...step,scope})));
    continue;
   }
+  const links=new Map();
+  function record(c){
+   if(!c||!parts.has(c.part)||!parts.has(c.target)||!c.targetRef)return;
+   if(!links.has(c.part))links.set(c.part,[]);
+   links.get(c.part).push(c);
+  }
+  const pairs=[...run.flatMap(s=>[s.joint,...(s.pinJoints||[]),...(s.insertion?.contacts||[]),...(s.twinContacts||[])]),
+   ...contacts,...[...parts.values()].filter(p=>p.mate).map(p=>({...p.mate,part:p.id}))];
+  for(const c of pairs)if(c){
+   record(c);
+   record({...c,part:c.target,target:c.part,sourceRef:c.targetRef,targetRef:c.sourceRef});
+  }
   const built=run[0].parts.filter(p=>!entries.has(p.id));
   for(const batch of custom){
    const source=sources.get(batch[0]),added=batch.map(id=>entries.get(id));
@@ -59,12 +71,28 @@ export function teachingPlan(plan,layouts){
    const step={scope,guideGroup:source.guideGroup,parts:[...built],added,groupId:source.groupId,groupName:source.groupName,
     groupPhase:source.groupPhase,type:'assembly',title:(built.length===batch.length?'Chuẩn bị ':'Lắp ')+label,
     note:'Kiểm tra thứ tự và hướng lắp của các linh kiện đã chỉnh.',reviewRequired:true};
-   const joints=[...new Set(batch.flatMap(id=>{
-    const s=sources.get(id);
-    return (s.pinJoints||[s.joint]).filter(j=>j&&j.part===id&&built.some(p=>p.id===j.target));
-   }))];
-   if(joints.length)step.joint=joints[0];
-   if(joints.length>1)step.pinJoints=joints;
+   // Resolve every moving part against its own socket, including reverse CAD contacts.
+   const prior=new Set(built.slice(0,-batch.length).map(p=>p.id));
+   const joints=batch.map(id=>links.get(id)?.find(c=>prior.has(c.target))).filter(Boolean);
+   if(!joints.length){
+    const future=batch.flatMap(id=>links.get(id)||[]).find(c=>!batch.includes(c.target));
+    if(future){
+     step.guideSupport=parts.get(future.target);
+     for(const id of batch){
+      const link=links.get(id)?.find(c=>c.target===future.target);
+      if(link)joints.push(link);
+     }
+    }else{
+     const internal=batch.flatMap(id=>links.get(id)||[]).find(c=>batch.includes(c.target));
+     if(internal)joints.push(internal);
+    }
+   }
+   if(joints.length){
+    step.joint=joints[0];
+    if(joints.length>1)step.pinJoints=joints;
+    const names=[...new Set(joints.map(c=>entries.get(c.target)?.name||parts.get(c.target)?.label||parts.get(c.target)?.sku))];
+    step.note=step.guideSupport?'Hình mờ chỉ vị trí gắn trên '+names.join(', ')+' ở bước sau.':'Gắn vào vị trí đánh dấu trên '+names.join(', ')+'.';
+   }else if(prior.size)step.showAssemblyContext=true;
    steps.push(step);
   }
  }

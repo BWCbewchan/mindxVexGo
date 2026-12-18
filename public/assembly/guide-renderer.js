@@ -252,9 +252,11 @@ export function createGuideRenderer(){
      if(!pinDirections.has(movingId))pinDirections.set(movingId,normal);
     }
     for(const c of step.pinJoints||[]){
-     const ref=references[target.sku]?.find(r=>r.id===c.targetRef);
+     const support=step.parts.find(p=>p.id===c.target)||(reference?.id===c.target?reference:null);
+     if(!support)continue;
+     const ref=references[support.sku]?.find(r=>r.id===c.targetRef);
      if(!ref)continue;
-     const socket=worldReference(target,ref);
+     const socket=worldReference(support,ref);
      pinDirections.set(c.part,socket.normal);
      pinPaths.push({location:socket.point.multiplyScalar(.001),direction:socket.normal});
     }
@@ -276,7 +278,7 @@ export function createGuideRenderer(){
    }
    if(!detailFrame&&addedSet.size){
     const focus=new THREE.Box3();
-    for(const [id,obj] of copies){obj.visible=addedSet.has(id);if(obj.visible)focus.union(visibleBounds(obj));}
+    for(const [id,obj] of copies){obj.visible=!!step.showAssemblyContext||addedSet.has(id);if(obj.visible)focus.union(visibleBounds(obj));}
     if(!focus.isEmpty())detail=captureDetail(focus,detailCustom?null:directions[0],900,650);
    }
    return {assembled,detail,framing,assembledFrame,detailFrame};

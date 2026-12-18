@@ -287,7 +287,7 @@ export function editGuide(guide,preferences={},paths=null,references=emptyRefere
 
 // The editor replaces its immutable CAD guide/path inputs when the model changes.
 // Reuse the computed order and snapshots across edits to text, framing, and camera.
-export function createGuideEditor(teaching=false){
+export function createGuideEditor(teaching=false,contacts=null){
  let cached;
  return (guide,preferences={},paths=null,references=emptyReferences)=>{
   if(!guide.ready){cached=null;return guide;}
@@ -296,6 +296,6 @@ export function createGuideEditor(teaching=false){
    cached.order.length!==order.length||cached.order.some((key,i)=>key!==order[i])){
    cached={guide,paths,references,order:[...order],plan:prepareGuideOrder(guide,order,paths,references)};
   }
-  return presentGuide(teaching?teachingPlan(cached.plan,preferences.batches):cached.plan,preferences);
+  return presentGuide(teaching?teachingPlan(cached.plan,preferences.batches,preferences.batches?contacts?.():[]):cached.plan,preferences);
  };
 }

@@ -39,7 +39,7 @@ import {createGuideEditor,stepKey} from './guide-editing.js?v=group-export-107';
 import {generateGroupGuide} from './group-guide.js?v=group-chain-121';
 import {folderChange,folderSettings} from './guide-folders.js';
 import {changeBatches,validBatches} from './guide-batches.js';
-const editGuide=createGuideEditor(PLATFORM.id==='vexiq');
+const editGuide=createGuideEditor(PLATFORM.id==='vexiq',guideContacts);
 import {installDrivePreview} from './drive-preview.js';
 import {renderLayers} from './layers-tree-panel.js?v=group-export-108';
 let layerAnchor=null;
