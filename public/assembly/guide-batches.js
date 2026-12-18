@@ -90,11 +90,7 @@ export function changeBatches(steps,action,index,chosen=[],target){
   if(action==='split'){
    if(!source.batch.length)throw Error('Giữ lại ít nhất một linh kiện ở bước gốc.');
    destination={scope:source.scope,batch:moved};rows.splice(index+1,0,destination);
-  }else{
-   destination=rows[target];check(destination);
-   if(destination===source)throw Error('Chọn bước đích khác bước hiện tại.');
-   destination.batch.push(...moved);
-  }
+  }else throw Error('Thao tác không hỗ trợ.');
  }
  const remaining=rows.filter(r=>r.batch.length);
  const runs=new Map();

@@ -7,7 +7,7 @@ export function partTools(steps,index,apply){
  const add=(tag,text,parent=panel)=>{
   const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
  };
- add('summary','Tách bước / Chuyển linh kiện');
+ add('summary','Tách bước');
  const list=add('div',''),choices=[];
  for(const [i,p] of steps[index].added.entries()){
   const label=add('label','',list),box=add('input','',label);
@@ -30,27 +30,11 @@ export function partTools(steps,index,apply){
  const split=add('button','Tách thành bước mới');
  split.type='button';split.disabled=true;
  split.onclick=()=>apply('split',index,chosen());
- const select=add('select','');
- select.setAttribute('aria-label','Bước nhận linh kiện');
- function populate(){
-  if(select.length)return;
-  steps.forEach((s,i)=>{
-   if(i!==index&&s.scope===steps[index].scope)add('option','Đến bước '+(i+1),select).value=i;
-  });
-  sync();
-  if(!select.length)hint.textContent='Tách một phần linh kiện để tạo bước mới trong cụm này.';
- }
- panel.ontoggle=()=>{if(panel.open)populate();};
- const move=add('button','Chuyển linh kiện');
- move.type='button';move.disabled=!select.length;
- move.onclick=()=>apply('move',index,chosen(),Number(select.value));
- const hint=add('small','Chọn linh kiện để tách hoặc chuyển. Chuyển hết sẽ xóa bước trống.');
- function sync(){
+ const hint=add('small',choices.length===1?'Cần ít nhất 2 linh kiện để tách bước.':'Chọn linh kiện để tách sang bước mới phía sau.');
+ list.onchange=()=>{
   const n=chosen().length;
   split.disabled=!n||n===choices.length;
-  move.disabled=!n||!select.length;
-  if(select.length)hint.textContent=choices.length===1?'Chỉ có 1 linh kiện. Chuyển linh kiện sẽ xóa bước này.':n===choices.length?'Để tách, hãy giữ lại ít nhất 1 linh kiện. Chuyển hết sẽ xóa bước này.':'Chọn linh kiện để tách sang bước mới phía sau hoặc chuyển tới bước khác.';
- }
- list.onchange=sync;
+  hint.textContent=n===choices.length?'Giữ lại ít nhất 1 linh kiện ở bước này.':'Chọn linh kiện để tách sang bước mới phía sau.';
+ };
  return panel;
 }
