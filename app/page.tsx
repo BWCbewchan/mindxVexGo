@@ -13,7 +13,7 @@ const news=[
 ] as const;
 
 const zones=[
- {id:'build',no:'01',name:'Lắp ráp',title:'Ý tưởng có hình hài.',text:'Lắp robot từ chi tiết CAD thật, căn chốt và lỗ, giới hạn theo bộ kit, rồi xuất hướng dẫn lắp từng bước.',href:'/assembly/projects',cta:'Bắt đầu lắp ráp',links:[['Dự án của tôi','/assembly/projects'],['Thư viện mẫu','/library']]},
+ {id:'build',no:'01',name:'Lắp ráp',title:'Ý tưởng có hình hài.',text:'Lắp robot từ chi tiết CAD thật, căn chốt và lỗ, giới hạn theo bộ kit, rồi xuất hướng dẫn lắp từng bước.',href:'/assembly/projects',cta:'Bắt đầu lắp ráp',links:[['Dự án của tôi','/assembly/projects'],['Thư viện mẫu','/library'],['In 3D VEX IQ','/iq-print/index.html']]},
  {id:'code',no:'02',name:'Lập trình',title:'Cho bản lắp chuyển động.',text:'Khối lệnh VEXcode GO trên sân 3D, hoặc nạp thẳng vào VEX GO Brain qua Bluetooth.',href:'/blocky',cta:'Mở RoboCode',links:[['Thử thách','/challenges'],['Robot thật','/studio']]},
  {id:'mission',no:'03',name:'Thử thách',title:'Tìm một cách đi khác.',text:'Chọn bài theo độ khó, xem trước sa bàn rồi mở đúng nhiệm vụ trong RoboCode.',href:'/challenges',cta:'Chọn thử thách',links:[['Luyện tập 2D','/training'],['Tạo sa bàn','/training/custom']]},
  {id:'compete',no:'04',name:'Thi đấu',title:'Sẵn sàng cho sân thi.',text:'Sa bàn FLL và WRO, mỗi sa bàn có robot mindX riêng; lập trình bằng khối hoặc Python.',href:'/robolab?view=competitions',cta:'Vào RoboLab',links:[['Sa bàn FLL / WRO','/robolab?view=competitions'],['Đấu trường','/robolab?tool=arena']]},
@@ -28,7 +28,7 @@ const steps=[
 ] as const;
 
 const allTools=[
- {group:'Thiết kế & lắp ráp',items:[['Lắp ráp · Dự án của tôi','/assembly/projects','Lắp VEX GO / IQ / LEGO, xuất hướng dẫn PDF'],['Lắp ráp · Thư viện mẫu','/library','Mẫu đã duyệt, xem 3D và mở bản sao'],['Cài đặt bộ kit','/assembly/projects','Trong dự án: File → Cài đặt bộ kit'],['API Assembly cho AI','/assembly/api-demo.html','Điều khiển mô hình bằng lệnh'],['Demo xe thi đấu','/assembly/competition-demo.html','Xe 2 motor dựng qua API']]},
+ {group:'Thiết kế & lắp ráp',items:[['Lắp ráp · Dự án của tôi','/assembly/projects','Lắp VEX GO / IQ / LEGO, xuất hướng dẫn PDF'],['Lắp ráp · Thư viện mẫu','/library','Mẫu đã duyệt, xem 3D và mở bản sao'],['In 3D VEX IQ','/iq-print/index.html','Xoay xem linh kiện, tải STL và 3MF màu'],['Cài đặt bộ kit','/assembly/projects','Trong dự án: File → Cài đặt bộ kit'],['API Assembly cho AI','/assembly/api-demo.html','Điều khiển mô hình bằng lệnh'],['Demo xe thi đấu','/assembly/competition-demo.html','Xe 2 motor dựng qua API']]},
  {group:'Lập trình & mô phỏng',items:[['Studio robot thật','/studio','Khối lệnh và kết nối VEX GO'],['RoboCode','/blocky','Khối lệnh, sân 3D, mê cung và bóng đá robot'],['Lắp & lập trình RoboLab','/robolab','Lắp robot, lập trình, mô phỏng']]},
  {group:'Thi đấu FLL / WRO',items:[['Sa bàn FLL / WRO','/robolab?view=competitions','38 sa bàn, robot riêng từng sa bàn'],['Bài luyện tập','/robolab?view=practice','21 bài từ dễ đến khó'],['Thiết kế robot','/robolab?tool=configurator','Tự chọn cảm biến, động cơ, tay gắp'],['Tạo sa bàn thi đấu','/robolab?tool=builder','Dựng thảm, tường và vật thể'],['Đấu trường','/robolab?tool=arena','Tối đa 4 robot thi cùng lúc']]},
  {group:'Học tập & lớp học',items:[['Thử thách nhiệm vụ','/challenges','Nhiệm vụ điều hướng và cảm biến'],['Tự thiết kế thử thách','/training/custom','Đặt vật cản, vùng đích riêng'],['Quiz & bài tập','/quiz','Ôn tập khối lệnh ở lớp và ở nhà'],['Lớp học','/classroom','Điểm, nhóm và hoạt động lớp'],['8 kịch bản STEM','/simulation/teacher.html','Giáo án, gợi ý và bản in'],['Tài khoản','/account','Đăng nhập và lưu bản lắp']]},
@@ -61,7 +61,7 @@ export default function Home(){
     <p className="lp-eyebrow">VEX GO · VEX IQ · LEGO · FLL · WRO</p>
     <h1>Lắp robot, lập trình, rồi mang đi <em>thi đấu.</em></h1>
     <p className="lp-lead">Một nơi cho cả buổi học robotics: lắp mô hình 3D từ chi tiết CAD thật, chạy code trên robot ảo hoặc robot thật, luyện thử thách và vào sa bàn thi đấu.</p>
-    <div className="lp-actions"><Link className="lp-btn lp-btn-lime" href="/assembly/projects">Bắt đầu lắp ráp <Arrow/></Link><Link className="lp-btn lp-btn-line" href="/challenges">Mở thử thách</Link></div>
+    <div className="lp-actions"><Link className="lp-btn lp-btn-lime" href="/assembly/projects">Bắt đầu lắp ráp <Arrow/></Link><Link className="lp-btn lp-btn-line" href="/challenges">Mở thử thách</Link><a className="lp-btn lp-btn-line" href="/iq-print/index.html">In 3D VEX IQ <Arrow/></a></div>
    </div>
    <div className="lp-hero-visual">
     <figure className="lp-window">
