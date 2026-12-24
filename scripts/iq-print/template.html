@@ -1,0 +1,108 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>In 3D VEX IQ · mindX Robotics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#123632;font:15px/1.5 system-ui,sans-serif}main,header{max-width:1520px;margin:auto;padding:0 4%}header{display:flex;align-items:center;gap:20px;height:72px}a{color:inherit;font-weight:600;text-decoration:none}header a:last-child{margin-left:auto}header img{width:90px;display:block}section{background:#113d39;color:white;padding:clamp(20px,3vw,42px);border-radius:20px;display:flex;align-items:center;justify-content:space-between;gap:18px}h1{font-size:clamp(26px,4vw,46px);line-height:1.1;letter-spacing:-.04em;margin:8px 0 16px}section p{max-width:780px;margin:0;color:#d0ebe6}section b{color:#9cf2cf;letter-spacing:2px;font-size:12px}section img{width:22%;max-width:230px;mix-blend-mode:screen}form{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 12px}input,select,button{min-width:0;max-width:100%;padding:12px;border:1px solid #cddbd8;border-radius:10px;background:white;color:inherit;font:inherit}input{flex:1 1 260px}select{flex:1 1 155px}button{cursor:pointer}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,252px),1fr));gap:16px;margin:16px 0}article{background:white;border:1px solid #dae4e2;border-radius:16px;padding:15px;display:flex;flex-direction:column}figure{background:#ecf1f4;margin:0 0 14px;border-radius:10px;position:relative}figure img{width:100%;height:152px;object-fit:contain;display:block}figure span{position:absolute;left:8px;top:8px;background:white;padding:3px 7px;font-size:12px;border-radius:6px}small{color:#476762;font-size:13px}h2{font-size:17px;line-height:1.3;margin:6px 0 auto;padding-bottom:10px;overflow-wrap:anywhere}i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0002;vertical-align:middle;margin-right:3px}aside{font-size:13px;margin:8px 0;color:#057556}.warn{color:#9b4900}footer{display:flex;gap:8px}footer a{flex:1;text-align:center;border:1px solid #086658;border-radius:9px;color:#086658;padding:10px 0}footer a:last-child{background:#086658;color:white}footer a:hover,button:hover{box-shadow:0 0 0 3px #74debf}#more{display:block;margin:16px auto 48px}#more[hidden]{display:none}details{margin:12px 0}summary{cursor:pointer;font-weight:600}@media(max-width:600px){section img{display:none}header{font-size:13px;gap:10px}header img{width:68px}}
+
+[hidden]{display:none!important}
+.part-link{display:block;color:#086658;font-size:14px;margin:5px 0 12px}
+.part-link:hover,h2 a:hover{text-decoration:underline}
+#panel{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:20px;margin:16px 0}
+#stage{height:clamp(320px,56vh,700px);background:radial-gradient(white,#e1ebef);border-radius:12px;display:grid;place-items:center;overflow:hidden}
+#stage canvas,#stage img{display:block;width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
+#stage canvas{cursor:grab}#stage canvas:active{cursor:grabbing}
+#angles{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#angles button{padding:7px 12px}
+#info{padding:24px;gap:12px}
+#info h1{font-size:30px;margin:0}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:12px;font-size:14px}
+#info dd{text-align:right;margin:0;font-weight:600}
+#info footer{margin-top:auto}
+@media(max-width:800px){#panel{grid-template-columns:minmax(0,1fr)}#info{padding:16px}}
+</style>
+<header><img src="logo.png" alt="mindX"><strong>Robotics</strong><a id="back" href="/library">← Thư viện mẫu</a></header>
+<main id="catalog"><section><div><b>VEX IQ &nbsp; / &nbsp; 228-7755</b><h1>Thư viện in 3D</h1><p id="intro"></p></div></section>
+<details><summary>Chọn file và kiểm tra trước khi in</summary><p>STL chỉ lưu hình học. 3MF có màu tham khảo, phần mềm cắt lớp có thể yêu cầu gán lại màu nhựa. Mở ở đơn vị mm, giữ tỉ lệ 100%. Màu dựa trên hình bộ kit, nhóm linh kiện, CAD hoặc ảnh mẫu, chưa xác nhận mã màu nhựa của hãng.</p><p>Kiểm tra lưới kín không đảm bảo độ khít, độ bền hoặc khả năng vận hành. Hãy in thử một chiếc. Các cụm, thiết bị điện tử, dây và chi tiết cao su chỉ dùng tham khảo hình dáng. Xem <a href="https://kb.vex.com/hc/en-us/articles/360044560952-Creating-Your-Own-Parts-for-VEX-IQ">hướng dẫn của VEX ↗</a>.</p></details>
+<form><input type="search" aria-label="Tìm linh kiện" placeholder="Tên, mã, nhóm… VD 060, trục"><select aria-label="Bộ kit"><option value="">Toàn bộ thư viện</option><option value="kit">Trong bộ 228-7755</option><option value="extra">Mở rộng</option></select><select aria-label="Nhóm"><option value="">Tất cả nhóm</option></select><select aria-label="Kiểm tra lưới"><option value="">Mọi trạng thái</option><option value="ok">Một khối kín</option><option value="review">Cần kiểm tra</option></select><button type="reset">Đặt lại</button></form>
+<strong id="count" aria-live="polite"></strong><div id="grid"></div><button id="more">Xem thêm</button></main>
+<main hidden id="detail"><a href="#catalog" id="return">← Tất cả linh kiện</a>
+<div id="panel"><article><div id="stage"></div><div id="angles" hidden><button>Đặt lại</button><button>Trước</button><button>Bên</button><button>Trên</button><button>Sau</button></div>
+<p id="hint" role="status"></p><input hidden type="file" id="localMesh" accept=".stl" aria-label="Mở STL từ máy"></article>
+<article id="info"></article></div></main>
+<script>
+const data=__CATALOG__,offline=location.protocol==='file:',el=id=>document.getElementById(id);
+el('back').hidden=offline;
+el('intro').textContent=data.length+' mẫu · '+data.filter(x=>x.qty).length+' mã trong cấu hình kit của Assembly. Tải từng linh kiện theo kích thước thật, đơn vị mm.';
+const form=document.querySelector('form'),[search,kit,group,status]=form.elements;
+for(const g of [...new Set(data.map(x=>x.group))].sort())group.add(new Option(g,g));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('×','x');
+const check=p=>!p.solid||p.bodies!==1||p.source==='GLB'||p.group==='Điện tử'||/rope|rubber|tire|belt|cable |spring/i.test(p.name);
+let list=[],limit;
+function show(){
+ const q=norm(search.value.trim()).split(/\s+/);
+ list=data.filter(p=>(!group.value||group.value===p.group)&&(!kit.value||(kit.value==='kit')===!!p.qty)&&(!status.value||(status.value==='review')===check(p))&&q.every(v=>norm(p.name+' '+p.id+' '+p.group).includes(v)));
+ el('count').textContent=list.length?list.length+' linh kiện':'Không tìm thấy linh kiện. Thử đổi từ khóa hoặc bộ lọc.';
+ el('grid').replaceChildren();limit=0;more();
+}
+function more(){
+ for(const p of list.slice(limit,limit+24)){
+ const dir=offline?p.path+'/':'',file=dir+p.id,card=document.createElement('article');
+ const label=({kit:'Theo kit',family:'Theo nhóm',preview:'Theo ảnh',CAD:'Theo CAD','manufacturer-cad':'Theo CAD'})[p.evidence]||'Tham khảo';
+ card.innerHTML=`<figure><img loading="lazy" alt="" src="${offline?dir+'preview.png':'/assembly/iq/parts/'+p.id+'/preview.png'}"><span>${p.qty?p.qty+' / bộ':'Mở rộng'}</span></figure><small>${p.group} · ${p.id}</small><h2></h2><small>${p.size.join(' × ')} mm · ${p.source}</small><small>${p.colors.map(c=>'<i title="'+c+'" style="background:'+c+'"></i>').join('')} ${label}</small><aside class="${check(p)?'warn':''}">${!p.solid?'Cần kiểm tra lưới trước khi in':p.bodies>1?'Cụm nhiều khối · kiểm tra trước khi in':check(p)?'Tham khảo hình dáng':'✓ Một khối kín'}</aside><footer><a download href="${file}.stl">↓ STL</a><a download href="${file}.3mf">↓ 3MF màu</a></footer>`;
+ const link=document.createElement('a');
+ link.href='#part/'+p.id;link.textContent=p.name;
+ card.querySelector('h2').append(link);
+ const photo=link.cloneNode(false);photo.setAttribute('aria-label','Xem 3D '+p.name);
+ photo.append(card.querySelector('figure'));card.prepend(photo);
+ const detail=link.cloneNode(false);detail.className='part-link';detail.textContent='Xem chi tiết 3D →';
+ card.querySelector('footer').before(detail);
+ el('grid').append(card);
+ }
+ limit+=24;el('more').hidden=limit>=list.length;
+}
+form.oninput=show;form.onreset=()=>setTimeout(show);form.onsubmit=e=>e.preventDefault();el('more').onclick=more;show();
+
+let viewer,request,bundle,previousY=0;
+const homeTitle=document.title;
+el('grid').addEventListener('click',e=>{if(e.target.closest('a[href^="#part/"]'))previousY=scrollY});
+function loadViewer(){
+ return bundle??=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.onload=resolve;script.onerror=reject;script.src='viewer.js';document.head.append(script);
+ });
+}
+function route(){
+ request?.abort();viewer?.dispose();viewer=null;
+ const p=data.find(x=>location.hash==='#part/'+x.id);
+ el('catalog').hidden=!!p;el('detail').hidden=!p;
+ if(!p){document.title=homeTitle;scrollTo(0,previousY);return}
+ document.title=p.name+' · '+p.id+' · mindX';
+ scrollTo(0,0);
+ const dir=offline?p.path+'/':'',file=dir+p.id;
+ el('info').innerHTML=`<small>VEX IQ / ${p.group}</small><h1></h1><strong>${p.id}</strong>
+ <dl><dt>Kích thước</dt><dd>${p.size.join(' × ')} mm</dd><dt>Bộ 228-7755</dt><dd>${p.qty?p.qty+' chi tiết':'Mở rộng'}</dd><dt>Nguồn</dt><dd>${p.source}</dd><dt>Số khối</dt><dd>${p.bodies}</dd><dt>Màu tham khảo</dt><dd>${p.colors.map(c=>'<i style="background:'+c+'"></i>'+c).join('<br>')}</dd></dl>
+ <aside class="${check(p)?'warn':''}">${!p.solid?'Chưa xác nhận lưới kín. Kiểm tra trong phần mềm cắt lớp trước khi in.':check(p)?'Dùng tham khảo hình dáng. Kiểm tra vật liệu và từng khối trước khi in.':'✓ Một khối kín. Nên in thử để kiểm tra độ khít.'}</aside>
+ <small>Giữ tỉ lệ 100% theo mm. STL chỉ có hình học. Chọn 3MF để lấy màu tham khảo.</small>
+ <footer><a download href="${file}.stl">↓ STL</a><a download href="${file}.3mf">↓ 3MF màu</a></footer>`;
+ el('info').querySelector('h1').textContent=p.name;
+ const image=new Image();image.alt=p.name;image.src=offline?dir+'preview.png':'/assembly/iq/parts/'+p.id+'/preview.png';
+ el('stage').replaceChildren(image);el('angles').hidden=true;
+ const input=el('localMesh');input.hidden=!offline;input.value='';
+ request=new AbortController();const {signal}=request;
+ async function openMesh(local){
+  el('hint').textContent='Đang mở mô hình 3D…';
+  try{
+   const [bytes]=await Promise.all([local?local.arrayBuffer():fetch(file+'.stl',{signal}).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}),loadViewer()]);
+   if(signal.aborted)return;
+   viewer?.dispose();
+   viewer=window.mountPart(el('stage'),bytes,p.colors[0]);
+   el('angles').hidden=false;input.hidden=true;
+   el('hint').textContent='Kéo để xoay · Cuộn hoặc chụm hai ngón để thu phóng. Hình STL hiển thị một màu tham khảo.';
+  }catch{if(!signal.aborted)el('hint').textContent='Không mở được 3D. Kiểm tra WebGL hoặc tải file để xem trên máy.'}
+ }
+ if(offline){
+  el('hint').textContent='Chọn '+p.id+'.stl trong thư mục linh kiện để xem 3D ngoại tuyến.';
+  input.onchange=()=>{const f=input.files[0];if(f?.name===p.id+'.stl')openMesh(f);else el('hint').textContent='Vui lòng chọn đúng '+p.id+'.stl'};
+ }else openMesh();
+}
+el('angles').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>viewer?.view(i));
+addEventListener('hashchange',route);route();
+</script></html>

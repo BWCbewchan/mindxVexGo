@@ -4,6 +4,7 @@ import {usePathname} from 'next/navigation';
 import styles from './build-tabs.module.css';
 
 const tabs=[
+ {href:'/iq-print/index.html',label:'In 3D VEX IQ',match:(p:string)=>p.startsWith('/iq-print')},
  {href:'/assembly/projects',label:'Dự án của tôi',match:(p:string)=>p.startsWith('/assembly')},
  {href:'/library',label:'Thư viện mẫu',match:(p:string)=>p.startsWith('/library')},
 ];
