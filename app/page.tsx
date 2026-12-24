@@ -51,7 +51,7 @@ export default function Home(){
    <div className="lp-container lp-nav-row">
     <Link href="/" className="lp-brand" aria-label="mindX Robotics Lab, trang chủ"><MindxLogo/><span className="lp-brand-text">ROBOTICS LAB</span></Link>
     <nav aria-label="Điều hướng chính" className="lp-nav-links">{nav.map(([label,href])=><Link key={href} href={href}>{label}</Link>)}</nav>
-    <div className="lp-nav-end"><a className="lp-nav-all" href="#all-tools">Tất cả chức năng</a><Link className="lp-btn lp-btn-dark lp-btn-sm" href="/account">Đăng nhập</Link></div>
+    <div className="lp-nav-end"><a className="lp-nav-all" href="#all-tools">Tất cả chức năng</a><a className="lp-btn lp-btn-sm lp-btn-lime lp-print" href="/iq-print/index.html">In 3D VEX IQ</a><Link className="lp-btn lp-btn-dark lp-btn-sm" href="/account">Đăng nhập</Link></div>
    </div>
   </header>
 
