@@ -4,6 +4,16 @@ Next.js web shell with the VEXcode GO editor extracted from the supplied APK.
 The prepared editor assets are included in `public/editor`, so cloning this
 repository does not require the APK.
 
+## Chạy trên Windows
+
+Cài Node.js kèm npm, sau đó nhấp đúp vào [Chay-MindX.cmd](./Chay-MindX.cmd)
+trong thư mục chứa `package.json`. Lần đầu, nếu chưa có Next.js, file sẽ
+chạy `npm install` trước khi khởi động dự án và mở [localhost:3100](http://localhost:3100/).
+
+Giữ cửa sổ CMD mở khi sử dụng. Nhấn **Ctrl+C** trong cửa sổ đó để dừng server.
+Nếu cổng 3100 đang được sử dụng, file chỉ mở địa chỉ trên. Hãy kiểm tra ứng dụng
+đang chiếm cổng nếu trình duyệt hiển thị trang khác.
+
 ## Run locally
 
 Requires Node.js 20.9 or newer.
