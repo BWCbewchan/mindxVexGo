@@ -212,3 +212,19 @@
  .lp-footer{margin-top:56px}
 }
 @media (prefers-reduced-motion:reduce){.lp-btn,.lp-zone,.lp-teach-links a{transition:none}.lp-btn:hover,.lp-zone:hover{transform:none}}
+
+.lp-nav-end{flex:none;white-space:nowrap}
+@media(max-width:1260px){
+ .lp-brand-text{display:none}
+ .lp-nav-row{gap:12px}
+ .lp-nav-links a{padding-inline:9px}
+}
+@media(min-width:761px) and (max-width:1000px){
+ .lp-nav-links{min-width:0;overflow-x:auto}
+ .lp-nav-links a{flex:none}
+}
+@media(max-width:440px){
+ .lp-nav-end .lp-btn{padding-inline:9px;font-size:12px}
+ .lp-brand .mindx-official-logo{width:84px;height:auto}
+ .lp-nav-row{column-gap:6px}
+}
