@@ -10,19 +10,54 @@ if(document.body.classList.contains('student')){
  const key=location.hash.slice(1),client=localStorage.getItem('paired:'+key)||sessionStorage.getItem('paired:'+key)||token();
  localStorage.setItem('paired:'+key,client);
  const msg=$('span'),frame=$('iframe'),studentFull=$('#student-fullscreen');
- if(studentFull){
-  studentFull.hidden=!document.fullscreenEnabled;
-  studentFull.onclick=async()=>{
-   try{
-    if(document.fullscreenElement)await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-   }catch{}
-  };
-  document.addEventListener('fullscreenchange',()=>{
-   studentFull.title=document.fullscreenElement?'Thoát toàn màn hình':'Toàn màn hình';
+ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+ const canNativeFs=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled||document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+ const isStudentFs=()=>!!fsEl()||document.body.classList.contains('student-pseudo-fs');
+ const pseudoExitBtn=document.createElement('button');
+ pseudoExitBtn.type='button';
+ pseudoExitBtn.className='student-pseudo-fs-exit';
+ pseudoExitBtn.textContent='⤢ Thoát toàn màn hình';
+ pseudoExitBtn.hidden=true;
+ document.body.append(pseudoExitBtn);
+ function syncStudentFsUI(){
+  const active=isStudentFs();
+  const pseudo=document.body.classList.contains('student-pseudo-fs')&&!fsEl();
+  pseudoExitBtn.hidden=!pseudo;
+  if(studentFull){
+   studentFull.hidden=false;
+   studentFull.title=active?'Thoát toàn màn hình':'Toàn màn hình';
    studentFull.setAttribute('aria-label',studentFull.title);
-   studentFull.textContent=document.fullscreenElement?'⤢':'⛶';
-  });
+   studentFull.innerHTML=active?'⤢ <b>Thoát</b>':'⛶ <b>Toàn màn hình</b>';
+  }
+ }
+ async function enterStudentFs(){
+  const root=document.documentElement;
+  try{
+   if(root.requestFullscreen){await root.requestFullscreen();syncStudentFsUI();return true}
+   if(root.webkitRequestFullscreen){root.webkitRequestFullscreen();syncStudentFsUI();return true}
+  }catch{}
+  document.body.classList.add('student-pseudo-fs');
+  syncStudentFsUI();
+  return true;
+ }
+ async function exitStudentFs(){
+  document.body.classList.remove('student-pseudo-fs');
+  try{
+   if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen();
+   else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }catch{}
+  syncStudentFsUI();
+ }
+ pseudoExitBtn.onclick=exitStudentFs;
+ if(studentFull){
+  studentFull.hidden=false;
+  studentFull.onclick=async()=>{
+   if(isStudentFs())await exitStudentFs();
+   else await enterStudentFs();
+  };
+  document.addEventListener('fullscreenchange',syncStudentFsUI);
+  document.addEventListener('webkitfullscreenchange',syncStudentFsUI);
+  syncStudentFsUI();
  }
  let session,studentP2P=null,disconnected=false,studentMap=null,lastSimRunId=null,lastSimStopId=null,lastSimMapId=null;
  const room=localStorage.getItem('room:'+key)||sessionStorage.getItem('room:'+key)||token().slice(0,24);
@@ -76,25 +111,25 @@ if(document.body.classList.contains('student')){
  fsPrompt.innerHTML='<div class="student-fs-card"><strong>⛶ Mở toàn màn hình</strong><p>Giáo viên yêu cầu mở chế độ toàn màn hình để tập trung làm bài.</p><button type="button">Bấm để vào toàn màn hình</button></div>';
  let wantFullscreen=false;
  const enterFs=async()=>{
-  try{
-   if(!document.fullscreenElement&&document.fullscreenEnabled)await document.documentElement.requestFullscreen();
-  }catch{}
+  await enterStudentFs();
   fsPrompt.hidden=true;
  };
  fsPrompt.onclick=enterFs;
- document.addEventListener('fullscreenchange',()=>{
-  if(document.fullscreenElement)fsPrompt.hidden=true;
-  else if(wantFullscreen&&!disconnected&&document.fullscreenEnabled)fsPrompt.hidden=false;
- });
+ const onFsStateChange=()=>{
+  if(isStudentFs())fsPrompt.hidden=true;
+  else if(wantFullscreen&&!disconnected)fsPrompt.hidden=false;
+ };
+ document.addEventListener('fullscreenchange',onFsStateChange);
+ document.addEventListener('webkitfullscreenchange',onFsStateChange);
  document.body.append(fsPrompt);
  function onFullscreen(enabled){
   if(disconnected)return;
   wantFullscreen=!!enabled;
   if(wantFullscreen){
-   if(!document.fullscreenElement&&document.fullscreenEnabled)fsPrompt.hidden=false;
+   if(!isStudentFs())fsPrompt.hidden=false;
   }else{
    fsPrompt.hidden=true;
-   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+   if(isStudentFs())exitStudentFs().catch(()=>{});
   }
  }
  function onLock(locked){
