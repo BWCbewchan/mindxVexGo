@@ -1,5 +1,5 @@
 // The shared editor has no Bluetooth access. Submitted jobs are separate snapshots.
-function collaborate(frame,auth,label,onDisconnect){
+function collaborate(frame,auth,label,onDisconnect,p2p){
  const student=!!auth.client;
  let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0,lastMode='';
  const edits=[];
@@ -91,6 +91,7 @@ function collaborate(frame,auth,label,onDisconnect){
      if(value!==(edits.at(-1)||base)){
       edits.push(value);
       if(edits.length>80)edits.shift();
+      if(p2p?.isOpen?.())p2p.send({type:'draft',draft:value});
      }
     }
     for(const event of ['pointerup','keyup','change'])doc.addEventListener(event,()=>setTimeout(capture,25),true);
@@ -100,7 +101,8 @@ function collaborate(frame,auth,label,onDisconnect){
     }
     frame.contentWindow.addEventListener('blur',()=>pointer=false);
    }
-   if(!student&&frame.closest('[hidden]'))delay=1800;
+   if(p2p?.isOpen?.())delay=8000;
+   if(!student&&frame.closest('[hidden]'))delay=p2p?.isOpen?.()?12000:1800;
    const blocked=busy()||conflict;
    if(blocked&&(!student||Date.now()-beat<3000))return;
    const local=bay.draft();
@@ -133,7 +135,8 @@ function collaborate(frame,auth,label,onDisconnect){
    if(revision){
     if(!edits.length&&bay.draft()===base&&localStorage.getItem(pendingKey))localStorage.removeItem(pendingKey);
     if(!(student&&result.locked))frame.inert=false;
-    notify(student?(result.locked?'🔒 Màn hình đang bị khóa · Chỉ xem':'Đã kết nối Studio'):'Đang cùng sửa · Quyền chạy do giáo viên quản lý',true);
+    const p2pTag=p2p?.isOpen?.()?(' · ⚡ '+(p2p.getPath?.()||'LAN P2P')):'';
+    notify(student?(result.locked?'🔒 Màn hình đang bị khóa · Chỉ xem':'Đã kết nối Studio'+p2pTag):('Đang cùng sửa · Quyền chạy do giáo viên quản lý'+p2pTag),true);
    }
   }catch(e){
    delay=1700;
@@ -141,7 +144,18 @@ function collaborate(frame,auth,label,onDisconnect){
    if(/hết hạn|không có quyền/.test(e.message)){closed=true;controls.hidden=true;onDisconnect?.(e.message)}
   }finally{inFlight=false;if(!closed)timer=setTimeout(tick,pending?40:delay);pending=false}
  }
+ async function receiveP2P(msg){
+  if(closed||!msg||typeof msg.draft!=='string')return;
+  const bay=bridge();
+  if(!bay?.canvas?.())return;
+  if(!msg.force&&busy())return;
+  try{
+   const now=bay.draft();
+   if(now===msg.draft)return;
+   await apply({draft:msg.draft,revision:msg.revision||revision});
+  }catch{}
+ }
  if(!student)frame.inert=true;
  tick();
- return {refresh,get revision(){return revision},get synced(){return ready&&!edits.length&&!closed&&!conflict&&!busy()&&bridge()?.draft()===base},get ready(){return ready},close(){window.removeEventListener('pagehide',checkpoint);localStorage.removeItem(pendingKey);closed=true;controls.remove()}};
+ return {refresh,receiveP2P,get revision(){return revision},get synced(){return ready&&!edits.length&&!closed&&!conflict&&!busy()&&bridge()?.draft()===base},get ready(){return ready},close(){window.removeEventListener('pagehide',checkpoint);localStorage.removeItem(pendingKey);closed=true;controls.remove()}};
 }

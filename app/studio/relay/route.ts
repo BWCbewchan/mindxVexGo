@@ -48,9 +48,10 @@ async function groupQr(key:string,address?:string,origin?:string){
 type Control={grant:string,nonce:string,beat:number,student:number,phase:string,
  command?:{id:string,revision:number,until:number},stop:boolean};
 type SimState={mode:'real'|'virtual',mapId:string,runId:number,stopId:number,customBoard?:unknown};
+type RtcSignal={offer?:string,answer?:string,hostIce:string[],guestIce:string[],epoch:number};
 type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
-type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,modeDrafts?:ModeDrafts,locked?:boolean};
+type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,modeDrafts?:ModeDrafts,locked?:boolean,rtc?:RtcSignal};
 const defaultSim=():SimState=>({mode:'real',mapId:'straight',runId:0,stopId:0});
 const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',rconfig:[],workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
 // Only durable lesson data crosses a restart. Hardware grants and commands stay in memory.
@@ -283,6 +284,16 @@ export async function POST(req:Request){
    persist(nextSlot);
    return reply({revision:nextRev});
   }
+  if(d.action==='rtc_host'){
+   if(d.reset||!slot.rtc)slot.rtc={hostIce:[],guestIce:[],epoch:(slot.rtc?.epoch||0)+1};
+   const rtc=slot.rtc;
+   if(typeof d.offer==='string'&&d.offer.length<16000)rtc.offer=d.offer;
+   if(Array.isArray(d.ice)){
+    for(const c of d.ice.slice(0,24))if(typeof c==='string'&&c.length<2000&&!rtc.hostIce.includes(c))rtc.hostIce.push(c);
+   }
+   slots.set(slot.key,slot);
+   return reply({answer:rtc.answer||'',ice:rtc.guestIce,epoch:rtc.epoch});
+  }
   if(d.action==='network')return reply(await groupQr(d.key,d.address,origin));
   if(d.action==='close'){rmSync(folder(slot.key),{recursive:true,force:true});slots.delete(d.key);return reply({closed:true})}
   if(d.action==='clear'&&slot.job?.id===d.id)persist({...slot,job:undefined});
@@ -308,6 +319,16 @@ export async function POST(req:Request){
   }
   c.student=now;
   return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,locked});
+ }
+ if(d.action==='rtc_guest'){
+  const rtc=slot.rtc;
+  if(!rtc)return reply({offer:'',ice:[],epoch:0});
+  if(typeof d.answer==='string'&&d.answer.length<16000)rtc.answer=d.answer;
+  if(Array.isArray(d.ice)){
+   for(const c of d.ice.slice(0,24))if(typeof c==='string'&&c.length<2000&&!rtc.guestIce.includes(c))rtc.guestIce.push(c);
+  }
+  slots.set(slot.key,slot);
+  return reply({offer:rtc.offer||'',ice:rtc.hostIce,epoch:rtc.epoch});
  }
  if(d.action==='live'){
   slot.activeAt=now;

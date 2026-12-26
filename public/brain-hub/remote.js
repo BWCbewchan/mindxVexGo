@@ -1,4 +1,4 @@
-function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock){
+function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p){
  const run=$('#run'),halt=$('#halt'),label=$('.remote output');
  let state={},epoch=0,pending=false;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
@@ -65,7 +65,10 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock){
     }
    }
   }
-  if(document.body.isConnected)setTimeout(poll,(state.allowed||state.sim?.mode==='virtual')?550:1200);
+  if(document.body.isConnected){
+   const interval=state.allowed?550:(p2p?.isOpen?.()?6000:(state.sim?.mode==='virtual'?850:1200));
+   setTimeout(poll,interval);
+  }
  }
  poll();
  window.addEventListener('pagehide',()=>{
