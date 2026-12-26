@@ -981,23 +981,7 @@
   stopAllBtn.title='Dừng robot tất cả các nhóm';
   stopAllBtn.onclick=()=>{for(const b of getBays())opts?.onStop?.(b);sync()};
 
-  const ovFullBtn=document.createElement('button');
-  ovFullBtn.type='button';
-  ovFullBtn.className='ov-btn';
-  ovFullBtn.textContent='⛶ Toàn màn hình';
-  ovFullBtn.title='Mở / Thoát toàn màn hình Tổng quan';
-  ovFullBtn.hidden=!document.fullscreenEnabled;
-  ovFullBtn.onclick=async()=>{
-   try{
-    if(document.fullscreenElement)await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-   }catch{}
-  };
-  document.addEventListener('fullscreenchange',()=>{
-   ovFullBtn.textContent=document.fullscreenElement?'⤢ Thoát toàn màn hình':'⛶ Toàn màn hình';
-  });
-
-  controls.append(simWrap,runAllBtn,stopAllBtn,selectModeBtn,lockAllBtn,ovFullBtn,density,addBtn,closeBtn);
+  controls.append(simWrap,runAllBtn,stopAllBtn,selectModeBtn,lockAllBtn,density,addBtn,closeBtn);
   bar.append(heading,filterBarEl,controls);
 
   const body=document.createElement('div');
