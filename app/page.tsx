@@ -18,6 +18,7 @@ const zones=[
  {id:'mission',no:'03',name:'Thử thách',title:'Tìm một cách đi khác.',text:'Chọn bài theo độ khó, xem trước sa bàn rồi mở đúng nhiệm vụ trong RoboCode.',href:'/challenges',cta:'Chọn thử thách',links:[['Luyện tập 2D','/training'],['Tạo sa bàn','/training/custom']]},
  {id:'compete',no:'04',name:'Thi đấu',title:'Sẵn sàng cho sân thi.',text:'Sa bàn FLL và WRO, mỗi sa bàn có robot mindX riêng; lập trình bằng khối hoặc Python.',href:'/robolab?view=competitions',cta:'Vào RoboLab',links:[['Sa bàn FLL / WRO','/robolab?view=competitions'],['Đấu trường','/robolab?tool=arena']]},
  {id:'class',no:'05',name:'Lớp học',title:'Mỗi buổi học thêm động lực.',text:'Quản lý lớp, cộng điểm, giao quiz ôn tập và trình chiếu bảng thành tích trên màn hình lớn.',href:'/classroom',cta:'Mở lớp học',links:[['Lớp của tôi','/classroom'],['Quiz & bài tập','/quiz']]},
+ {id:'brain',no:'06',name:'Trạm Brain',title:'Điều phối nhiều nhóm VEX GO.',text:'Quản lý tới 12 nhóm trên một màn hình: xem tổng quan khối lệnh kiểu Windows+Tab, đổi tên & xóa nhóm, ghép QR và cấp quyền chạy robot.',href:'/brain-hub/index.html',cta:'Mở Trạm Brain',links:[['Trạm giáo viên','/brain-hub/index.html'],['Studio robot thật','/studio']]},
 ] as const;
 
 const steps=[
@@ -29,7 +30,7 @@ const steps=[
 
 const allTools=[
  {group:'Thiết kế & lắp ráp',items:[['Lắp ráp · Dự án của tôi','/assembly/projects','Lắp VEX GO / IQ / LEGO, xuất hướng dẫn PDF'],['Lắp ráp · Thư viện mẫu','/library','Mẫu đã duyệt, xem 3D và mở bản sao'],['In 3D VEX IQ','/iq-print/index.html','Xoay xem linh kiện, tải STL và 3MF màu'],['Cài đặt bộ kit','/assembly/projects','Trong dự án: File → Cài đặt bộ kit'],['API Assembly cho AI','/assembly/api-demo.html','Điều khiển mô hình bằng lệnh'],['Demo xe thi đấu','/assembly/competition-demo.html','Xe 2 motor dựng qua API']]},
- {group:'Lập trình & mô phỏng',items:[['Studio robot thật','/studio','Khối lệnh và kết nối VEX GO'],['RoboCode','/blocky','Khối lệnh, sân 3D, mê cung và bóng đá robot'],['Lắp & lập trình RoboLab','/robolab','Lắp robot, lập trình, mô phỏng']]},
+ {group:'Lập trình & mô phỏng',items:[['Trạm giáo viên VEX GO','/brain-hub/index.html','Quản lý nhiều nhóm, tổng quan khối lệnh và ghép QR'],['Studio robot thật','/studio','Khối lệnh và kết nối VEX GO'],['RoboCode','/blocky','Khối lệnh, sân 3D, mê cung và bóng đá robot'],['Lắp & lập trình RoboLab','/robolab','Lắp robot, lập trình, mô phỏng']]},
  {group:'Thi đấu FLL / WRO',items:[['Sa bàn FLL / WRO','/robolab?view=competitions','38 sa bàn, robot riêng từng sa bàn'],['Bài luyện tập','/robolab?view=practice','21 bài từ dễ đến khó'],['Thiết kế robot','/robolab?tool=configurator','Tự chọn cảm biến, động cơ, tay gắp'],['Tạo sa bàn thi đấu','/robolab?tool=builder','Dựng thảm, tường và vật thể'],['Đấu trường','/robolab?tool=arena','Tối đa 4 robot thi cùng lúc']]},
  {group:'Học tập & lớp học',items:[['Thử thách nhiệm vụ','/challenges','Nhiệm vụ điều hướng và cảm biến'],['Tự thiết kế thử thách','/training/custom','Đặt vật cản, vùng đích riêng'],['Quiz & bài tập','/quiz','Ôn tập khối lệnh ở lớp và ở nhà'],['Lớp học','/classroom','Điểm, nhóm và hoạt động lớp'],['8 kịch bản STEM','/simulation/teacher.html','Giáo án, gợi ý và bản in'],['Tài khoản','/account','Đăng nhập và lưu bản lắp']]},
 ] as const;
@@ -41,6 +42,7 @@ function ZoneArt({id}:{id:string}){
  if(id==='code')return <div className="lp-art lp-art-code" aria-hidden="true"><img src="/landing/robocode.webp" width={1280} height={720} alt="" loading="lazy" decoding="async"/></div>;
  if(id==='mission')return <div className="lp-art lp-art-mission" aria-hidden="true"><svg viewBox="0 0 300 160"><defs><pattern id="lp-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#d4dcc9"/></pattern></defs><rect width="300" height="160" rx="14" fill="#f4f7ec"/><rect width="300" height="160" rx="14" fill="url(#lp-grid)"/><path d="M40 126H112V46H252" fill="none" stroke="#1f6b5e" strokeWidth="4" strokeDasharray="7 6" strokeLinecap="round"/><rect x="146" y="76" width="26" height="70" rx="5" fill="#3e5c57"/><circle cx="252" cy="46" r="18" fill="#c5f56a" stroke="#6f9a2c" strokeWidth="2"/><image href="/landing/training-robot.webp" x="20" y="104" width="42" height="42"/></svg></div>;
  if(id==='compete')return <div className="lp-art lp-art-compete" aria-hidden="true"><img src="/landing/wro-junior.webp" width={800} height={387} alt="" loading="lazy" decoding="async"/></div>;
+ if(id==='brain')return <div className="lp-art lp-art-brain" aria-hidden="true"><img src="/landing/part-go-brain.webp" width={320} height={320} alt="" loading="lazy" decoding="async"/><div className="lp-brain-cards"><span><b>Nhóm 1</b><i>when started</i></span><span><b>Nhóm 2</b><i>drive forward</i></span><span><b>Nhóm 3</b><i>turn right</i></span><span><b>Nhóm 4</b><i>12 nhóm · QR</i></span></div></div>;
  return <div className="lp-art lp-art-class" aria-hidden="true"><img src="/landing/classroom-team.webp" width={520} height={347} alt="" loading="lazy" decoding="async"/><span>★ +3 <small>Sáng tạo</small></span></div>;
 }
 
@@ -97,13 +99,13 @@ export default function Home(){
   </section>
 
   <section id="khu-vuc" className="lp-container lp-section" aria-labelledby="zones-title">
-   <div className="lp-head"><div><p className="lp-eyebrow">NĂM KHU, MỘT HÀNH TRÌNH</p><h2 id="zones-title">Chọn nơi bắt đầu.</h2></div><p>Mỗi khu gom các công cụ cùng mục đích, từ lần lắp đầu tiên đến ngày thi.</p></div>
+   <div className="lp-head"><div><p className="lp-eyebrow">SÁU KHU, MỘT HÀNH TRÌNH</p><h2 id="zones-title">Chọn nơi bắt đầu.</h2></div><p>Mỗi khu gom các công cụ cùng mục đích, từ lần lắp đầu tiên đến ngày thi.</p></div>
    <div className="lp-zones">{zones.map(z=><article key={z.id} className={`lp-zone lp-zone-${z.id}`}>
     <div className="lp-zone-top"><span>{z.no} / {z.name.toUpperCase()}</span></div>
     <ZoneArt id={z.id}/>
-    <h3><Link href={z.href} className="lp-zone-link">{z.title}</Link></h3>
+    <h3>{z.href.endsWith('.html')?<a href={z.href} className="lp-zone-link">{z.title}</a>:<Link href={z.href} className="lp-zone-link">{z.title}</Link>}</h3>
     <p>{z.text}</p>
-    <ul className="lp-zone-sub" aria-label={`Trong ${z.name}`}>{z.links.map(([label,href])=><li key={label}><Link href={href}>{label}</Link></li>)}</ul>
+    <ul className="lp-zone-sub" aria-label={`Trong ${z.name}`}>{z.links.map(([label,href])=><li key={label}>{href.endsWith('.html')?<a href={href}>{label}</a>:<Link href={href}>{label}</Link>}</li>)}</ul>
     <span className="lp-zone-cta" aria-hidden="true">{z.cta} <Arrow/></span>
    </article>)}</div>
   </section>
