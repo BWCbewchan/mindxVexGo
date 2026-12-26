@@ -1,13 +1,13 @@
 function groupHistory(b){
  const trigger=document.createElement('button');
- trigger.hidden=true;trigger.className='log-open';b.historyButton=trigger;document.querySelector('#switcher').after(trigger);
+ trigger.hidden=true;trigger.className='log-open';b.historyButton=trigger;(document.querySelector('#group-picker')||document.querySelector('#switcher')).after(trigger);
  const box=document.createElement('dialog');
  box.className='history';box.setAttribute('aria-label','Nhật ký nhóm '+b.n);
  box.innerHTML='<div class="log-head"><strong>Nhật ký · Nhóm '+b.n+'</strong><button class="halt">Dừng tất cả</button><button class="export">Tải lịch sử</button><button class="close">Đóng ×</button></div><div class="log-body"><div class="timeline"></div><div class="preview"><div class="caption"></div><div class="drawing"></div></div></div>';
  document.body.append(box);box.querySelector('.halt').onclick=()=>document.querySelector('#stop').click();
  const list=box.querySelector('.timeline');
  let selected,renderer,serial=0,chain=Promise.resolve();
- trigger.onclick=()=>{selected=undefined;box.showModal();render()};
+ trigger.onclick=()=>{selected=undefined;const label=b.label||('Nhóm '+b.n);box.setAttribute('aria-label','Nhật ký '+label);box.querySelector('.log-head strong').textContent='Nhật ký · '+label;box.showModal();render()};
  box.querySelector('.close').onclick=()=>box.close();
  box.onclose=()=>{serial++;renderer?.remove();renderer=null;list.replaceChildren();box.querySelector('.drawing').replaceChildren()};
  function preview(item){
@@ -126,7 +126,7 @@ function groupHistory(b){
    if(batch.length&&items.at(-1).revision<revision)setTimeout(()=>{if(auth===b.auth)sync(revision)},50);
   }catch{b.note='Đang thử tải lại lịch sử'}finally{loading=false}
  }
- return {sync,reset(){room=b.historyId=token();items=[];box.close();list.replaceChildren();trigger.hidden=true}};
+ return {sync,reset(){room=b.historyId=token();items=[];box.close();list.replaceChildren();trigger.hidden=true},destroy(){box.close();box.remove();trigger.remove()}};
 }
 const archiveDB=new Promise((resolve,reject)=>{
  const open=indexedDB.open('mindx-brain-lessons',1);

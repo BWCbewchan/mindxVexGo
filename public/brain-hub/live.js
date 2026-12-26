@@ -27,6 +27,7 @@ function collaborate(frame,auth,label){
   if(closed)return;
   if(text!==last){label.textContent=text;last=text}
 
+  label.hidden=!student&&ok;
   ready=ok;
  }
  function bridge(){return frame.contentWindow.brainBay}
@@ -125,7 +126,7 @@ function collaborate(frame,auth,label){
    if(revision){
     if(!edits.length&&bay.draft()===base&&localStorage.getItem(pendingKey))localStorage.removeItem(pendingKey);
     frame.inert=false;
-    notify(student?'Đã kết nối Studio · Bài có lưu lịch sử':'Đang cùng sửa · Quyền chạy do giáo viên quản lý',true);
+    notify(student?'Đã kết nối Studio':'Đang cùng sửa · Quyền chạy do giáo viên quản lý',true);
    }
   }catch(e){
    delay=1700;
