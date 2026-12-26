@@ -51,7 +51,7 @@ type SimState={mode:'real'|'virtual',mapId:string,runId:number,stopId:number,cus
 type RtcSignal={offer?:string,answer?:string,hostIce:string[],guestIce:string[],epoch:number};
 type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
-type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,modeDrafts?:ModeDrafts,locked?:boolean,rtc?:RtcSignal};
+type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal};
 const defaultSim=():SimState=>({mode:'real',mapId:'straight',runId:0,stopId:0});
 const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',rconfig:[],workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
 // Only durable lesson data crosses a restart. Hardware grants and commands stay in memory.
@@ -156,6 +156,7 @@ function reply(data:object,status=200){return Response.json(data,{status,headers
 export async function GET(){
  return Response.json({maps:loadChallengeMaps()},{headers:{'Cache-Control':'public, max-age=300'}});
 }
+const closedKeys=new Set<string>();
 export async function POST(req:Request){
  const origin=req.headers.get('origin');
  const contentType=(req.headers.get('content-type')||'').toLowerCase();
@@ -185,6 +186,27 @@ export async function POST(req:Request){
   if(hasDraft)write(key,'1.json',{revision:1,at:now,actor:'Giáo viên',content:d.draft});
   persist(slot);
   return reply({key,admin,...qr});
+ }
+ if(d.action==='rehydrate'){
+  if(typeof d.key!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(d.key))return reply({},400);
+  if(typeof d.admin!=='string'||d.admin.length<16||closedKeys.has(d.key))return reply({},410);
+  let existing=lookup(d.key);
+  if(!existing){
+   const hasDraft=validDraft(d.draft);
+   const mode=d.mode==='virtual'?'virtual':'real';
+   const mapId=typeof d.mapId==='string'&&/^[a-z0-9-]{1,64}$/.test(d.mapId)?d.mapId:'straight';
+   const sim:SimState={mode,mapId,runId:0,stopId:0,...(d.customBoard&&typeof d.customBoard==='object'?{customBoard:d.customBoard}:{})};
+   const modeDrafts:ModeDrafts={};
+   if(hasDraft)modeDrafts[mode]=d.draft;
+   existing={
+    key:d.key,admin:d.admin,client:typeof d.client==='string'?d.client:'',seen:new Set(),
+    sim,modeDrafts,locked:!!d.locked,fullscreen:!!d.fullscreen,
+    ...(hasDraft?{draft:d.draft,revision:Math.max(1,Number(d.revision)||1)}:{})
+   };
+   if(hasDraft)write(d.key,existing.revision+'.json',{revision:existing.revision,at:now,actor:'Giáo viên',content:d.draft});
+   persist(existing);
+  }
+  return reply({ok:true,revision:existing.revision||0});
  }
  const slot=lookup(d.key);
  if(!slot)return reply({},410);
@@ -273,6 +295,12 @@ export async function POST(req:Request){
    persist({...slot,locked});
    return reply({locked});
   }
+  if(d.action==='fullscreen'){
+   const fullscreen=!!d.fullscreen;
+   slot.fullscreen=fullscreen;
+   slots.set(slot.key,slot);
+   return reply({fullscreen});
+  }
   if(d.action==='broadcast'){
    if(typeof d.draft!=='string'||d.draft.length>450000)return reply({},413);
    if(!validDraft(d.draft))return reply({},422);
@@ -297,8 +325,12 @@ export async function POST(req:Request){
   if(d.action==='network')return reply(await groupQr(d.key,d.address,origin));
   if(d.action==='close'){rmSync(folder(slot.key),{recursive:true,force:true});slots.delete(d.key);return reply({closed:true})}
   if(d.action==='clear'&&slot.job?.id===d.id)persist({...slot,job:undefined});
-  if(d.action==='read'||d.action==='clear')return reply({paired:!!slot.client,online:!!slot.activeAt&&now-slot.activeAt<10000,
-   revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),locked:!!slot.locked});
+  if(d.action==='read'||d.action==='clear'){
+   const alive=!!slot.activeAt&&now-slot.activeAt<12000&&slot.studentState!=='offline';
+   const studentState=slot.studentState==='offline'||!alive?'offline':(slot.studentState==='away'?'away':'active');
+   return reply({paired:!!slot.client,online:alive,studentState,
+    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),locked:!!slot.locked});
+  }
  }
  if(typeof d.client!=='string'||!/^[0-9a-f]{48}$/.test(d.client))return reply({},403);
  if(d.action==='pair'&&!slot.client){persist({...slot,client:d.client});return reply({paired:true})}
@@ -308,7 +340,7 @@ export async function POST(req:Request){
   const sim=slot.sim||defaultSim();
   const locked=!!slot.locked;
   const c=slot.control;
-  if(!c||locked)return reply({allowed:false,sim,locked});
+  if(!c||locked)return reply({allowed:false,sim,locked,fullscreen:!!slot.fullscreen});
   if(d.action==='halt'){
    c.stop=true;c.command=undefined;c.nonce=randomUUID();c.phase='stopping';
   }
@@ -318,7 +350,7 @@ export async function POST(req:Request){
    c.command={id:randomUUID(),revision:slot.revision,until:now+1800};
   }
   c.student=now;
-  return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,locked});
+  return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,locked,fullscreen:!!slot.fullscreen});
  }
  if(d.action==='rtc_guest'){
   const rtc=slot.rtc;
@@ -330,8 +362,16 @@ export async function POST(req:Request){
   slots.set(slot.key,slot);
   return reply({offer:rtc.offer||'',ice:rtc.hostIce,epoch:rtc.epoch});
  }
+ if(d.action==='presence'){
+  const st=d.state==='away'||d.state==='offline'?'offline'===d.state?'offline':'away':'active';
+  slot.studentState=st;
+  if(st!=='offline')slot.activeAt=now;
+  slots.set(slot.key,slot);
+  return reply({ok:true,studentState:st});
+ }
  if(d.action==='live'){
   slot.activeAt=now;
+  if(slot.studentState==='offline')slot.studentState='active';
   return exchange(slot,d);
  }
  if(d.action!=='submit'||typeof d.id!=='string'||!/^[0-9a-f]{48}$/.test(d.id))return reply({},400);

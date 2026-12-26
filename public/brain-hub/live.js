@@ -1,7 +1,7 @@
 // The shared editor has no Bluetooth access. Submitted jobs are separate snapshots.
 function collaborate(frame,auth,label,onDisconnect,p2p){
  const student=!!auth.client;
- let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0,lastMode='';
+ let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0,lastMode='',goneCount=0;
  const edits=[];
  const pendingKey='brain-pending:'+auth.key+':'+(student?'student':'teacher');
  let resumed=false;
@@ -111,6 +111,7 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
    const result=await api({...auth,action:student?'live':'edit',revision,draft});
    if(closed)return;
    beat=Date.now();
+   goneCount=0;
    if(conflict||blocked)return;
    if(result.draft){
     const modeChanged=!!(result.mode&&lastMode&&result.mode!==lastMode);
@@ -140,8 +141,23 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
    }
   }catch(e){
    delay=1700;
-   notify(e instanceof TypeError?'Đang kết nối lại · Kiểm tra Wi-Fi của lớp':'Chưa đồng bộ · '+e.message);
-   if(/hết hạn|không có quyền/.test(e.message)){closed=true;controls.hidden=true;onDisconnect?.(e.message)}
+   const fatal=/hết hạn|không có quyền/.test(e.message);
+   if(fatal){
+    if(p2p?.isOpen?.()){
+     goneCount=0;
+     delay=8000;
+    }else if(++goneCount>=3){
+     notify(e.message);
+     closed=true;controls.hidden=true;
+     onDisconnect?.(e.message);
+    }else{
+     notify('Đang kết nối lại phiên…');
+     delay=1200;
+    }
+   }else{
+    goneCount=0;
+    notify(e instanceof TypeError?'Đang kết nối lại · Kiểm tra Wi-Fi của lớp':'Chưa đồng bộ · '+e.message);
+   }
   }finally{inFlight=false;if(!closed)timer=setTimeout(tick,pending?40:delay);pending=false}
  }
  async function receiveP2P(msg){

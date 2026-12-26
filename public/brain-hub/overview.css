@@ -271,6 +271,11 @@
  border-color:#f59e0b;
  background:#fffdf7;
 }
+.ov-card.away{
+ border-color:#ef4444;
+ box-shadow:0 0 0 2px rgba(239,68,68,.24),0 8px 20px rgba(185,28,28,.14);
+ background:#fffafa;
+}
 .ov-card.selected{
  border-color:#2e92f7;
  box-shadow:0 0 0 3px rgba(46,146,247,.32),0 10px 24px rgba(18,75,131,.16);
@@ -359,7 +364,39 @@
  flex:1 0 100%;
  order:5;
 }
-.ov-stop,.ov-more,.ov-remove{flex:none;white-space:nowrap}
+.ov-stop,.ov-run,.ov-lock-btn,.ov-more,.ov-remove{flex:none;white-space:nowrap}
+.ov-run{
+ padding:4px 8px;
+ min-height:28px;
+ min-width:28px;
+ font-size:12px;
+ font-weight:700;
+ border-radius:6px;
+ color:#0764ba;
+ background:#eef6ff;
+ border:1px solid #bfdcf8;
+ line-height:1;
+}
+.ov-run:hover{background:#0764ba;border-color:#0764ba;color:#fff}
+.ov-lock-btn{
+ padding:4px 7px;
+ min-height:28px;
+ min-width:28px;
+ font-size:13px;
+ border-radius:6px;
+ color:#4e6985;
+ background:#fff;
+ border:1px solid #d4e0ec;
+ line-height:1;
+}
+.ov-lock-btn:hover{background:#fff7ed;border-color:#f59e0b}
+.ov-lock-btn[aria-pressed=true]{background:#fef3c7;border-color:#d97706;color:#92400e}
+.ov-btn-run{background:#0764ba;border-color:#0764ba;color:#fff}
+.ov-btn-run:hover{background:#055299;border-color:#055299}
+.ov-btn-stop{background:#fff3f5;border-color:#f5c2ca;color:#b01c37}
+.ov-btn-stop:hover{background:#c9213f;border-color:#c9213f;color:#fff}
+.ov-bulk-run{background:#0b875b;border-color:#0b875b}
+.ov-bulk-run:hover:not(:disabled){background:#086e4a}
 .ov-grid.compact .ov-head{
  padding:7px 9px;
  gap:6px;
@@ -481,6 +518,15 @@
  color:#991b1b;
 }
 .ov-pill-lock::before{background:#dc2626}
+.ov-pill-away{
+ background:#fee2e2;
+ color:#b91c1c;
+ font-weight:800;
+}
+.ov-pill-away::before{
+ background:#ef4444;
+ animation:ov-pulse 1s ease-in-out infinite;
+}
 .ov-btn-lock[aria-pressed=true]{
  background:#c52238;
  border-color:#a8162c;

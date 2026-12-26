@@ -9,7 +9,21 @@ if(document.body.classList.contains('student')){
  window.addEventListener('hashchange',()=>location.reload());
  const key=location.hash.slice(1),client=localStorage.getItem('paired:'+key)||sessionStorage.getItem('paired:'+key)||token();
  localStorage.setItem('paired:'+key,client);
- const msg=$('span'),frame=$('iframe');
+ const msg=$('span'),frame=$('iframe'),studentFull=$('#student-fullscreen');
+ if(studentFull){
+  studentFull.hidden=!document.fullscreenEnabled;
+  studentFull.onclick=async()=>{
+   try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+   }catch{}
+  };
+  document.addEventListener('fullscreenchange',()=>{
+   studentFull.title=document.fullscreenElement?'Thoát toàn màn hình':'Toàn màn hình';
+   studentFull.setAttribute('aria-label',studentFull.title);
+   studentFull.textContent=document.fullscreenElement?'⤢':'⛶';
+  });
+ }
  let session,studentP2P=null,disconnected=false,studentMap=null,lastSimRunId=null,lastSimStopId=null,lastSimMapId=null;
  const room=localStorage.getItem('room:'+key)||sessionStorage.getItem('room:'+key)||token().slice(0,24);
  localStorage.setItem('room:'+key,room);
@@ -56,6 +70,33 @@ if(document.body.classList.contains('student')){
  lockShield.setAttribute('role','status');
  lockShield.innerHTML='<span class="student-lock-pill">🔒 Giáo viên đang khóa màn hình · Chỉ xem</span>';
  document.body.append(lockShield);
+ const fsPrompt=document.createElement('div');
+ fsPrompt.className='student-fs-prompt';
+ fsPrompt.hidden=true;
+ fsPrompt.innerHTML='<div class="student-fs-card"><strong>⛶ Mở toàn màn hình</strong><p>Giáo viên yêu cầu mở chế độ toàn màn hình để tập trung làm bài.</p><button type="button">Bấm để vào toàn màn hình</button></div>';
+ let wantFullscreen=false;
+ const enterFs=async()=>{
+  try{
+   if(!document.fullscreenElement&&document.fullscreenEnabled)await document.documentElement.requestFullscreen();
+  }catch{}
+  fsPrompt.hidden=true;
+ };
+ fsPrompt.onclick=enterFs;
+ document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement)fsPrompt.hidden=true;
+  else if(wantFullscreen&&!disconnected&&document.fullscreenEnabled)fsPrompt.hidden=false;
+ });
+ document.body.append(fsPrompt);
+ function onFullscreen(enabled){
+  if(disconnected)return;
+  wantFullscreen=!!enabled;
+  if(wantFullscreen){
+   if(!document.fullscreenElement&&document.fullscreenEnabled)fsPrompt.hidden=false;
+  }else{
+   fsPrompt.hidden=true;
+   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  }
+ }
  function onLock(locked){
   if(disconnected)return;
   document.body.classList.toggle('is-locked',!!locked);
@@ -65,7 +106,7 @@ if(document.body.classList.contains('student')){
  function leaveStudio(reason){
   if(disconnected)return;
   disconnected=true;
-  lockShield.remove();
+  lockShield.remove();fsPrompt.remove();wantFullscreen=false;
   document.body.classList.remove('is-locked');
   studentP2P?.close?.();studentP2P=null;
   studentMap?.destroy?.();
@@ -120,6 +161,7 @@ if(document.body.classList.contains('student')){
      if(m.type==='draft')session?.receiveP2P?.(m);
      else if(m.type==='sim'&&m.sim)onSim(m.sim);
      else if(m.type==='lock')onLock(!!m.locked);
+     else if(m.type==='fullscreen')onFullscreen(!!m.fullscreen);
      else if(m.type==='disconnect')leaveStudio('Phiên hết hạn');
     },
     onState:st=>{
@@ -130,7 +172,22 @@ if(document.body.classList.contains('student')){
    studentControls({key,client},session,leaveStudio,onSim,{
     run:()=>ensureStudentMap()?.run?.(),
     stop:()=>ensureStudentMap()?.stop?.()
-   },onLock,studentP2P);
+   },onLock,studentP2P,onFullscreen);
+   const reportPresence=state=>{
+    if(disconnected)return;
+    studentP2P?.send?.({type:'presence',state});
+    try{
+     navigator.sendBeacon('/studio/relay',new Blob([JSON.stringify({action:'presence',key,client,state})],{type:'application/json'}));
+    }catch{
+     api({action:'presence',key,client,state}).catch(()=>{});
+    }
+   };
+   const checkFocus=()=>reportPresence(document.hidden||!document.hasFocus()?'away':'active');
+   document.addEventListener('visibilitychange',checkFocus);
+   window.addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus()&&document.activeElement!==frame)reportPresence('away')},120));
+   window.addEventListener('focus',()=>reportPresence(document.hidden?'away':'active'));
+   window.addEventListener('pagehide',()=>reportPresence('offline'));
+   checkFocus();
   }catch(e){
    msg.textContent=e.message;
    if(/hết hạn|không có quyền/.test(e.message)){
@@ -439,9 +496,26 @@ if(document.body.classList.contains('student')){
     auth:b.auth,
     onMessage:m=>{
      if(m.type==='draft'&&!b.locked)b.session?.receiveP2P?.(m);
+     else if(m.type==='presence'){
+      b.studentState=m.state==='away'?'away':m.state==='offline'?'offline':'active';
+      b.online=b.studentState!=='offline';
+      b.network=b.studentState==='away'
+       ?'⚠ Mất học viên (rời tab / tắt màn)'
+       :b.online
+        ?('Học viên đã kết nối Studio'+(b.p2pPath?' · ⚡ '+b.p2pPath:''))
+        :'⚠ Học viên mất kết nối';
+      b.refresh?.();
+      updateGroupPicker();
+      window.brainOverview?.sync();
+     }
     },
     onState:st=>{
+     const wasOpen=!!b.p2pPath;
      b.p2pPath=st.open?(st.path||'LAN P2P'):'';
+     if(wasOpen&&!st.open&&b.paired){
+      sync(b);
+     }
+     window.brainOverview?.sync();
     }
    });
    b.session=collaborate(editor,b.auth,status,undefined,b.p2p);
@@ -461,7 +535,7 @@ if(document.body.classList.contains('student')){
   b.remote?.revoke();
   b.log?.reset();
   b.session?.close();b.room?.remove();b.room=null;b.session=null;
-  Object.assign(b,{paired:false,watch:false,online:false,seen:false,resuming:false});
+  Object.assign(b,{paired:false,watch:false,online:false,seen:false,resuming:false,studentState:'offline'});
   draw(b);
  }
  function select(b){
@@ -525,6 +599,7 @@ if(document.body.classList.contains('student')){
    }
    b.id=s.id;b.log.sync(s.revision);
    b.paired=s.paired;b.online=s.online;
+   b.studentState=s.studentState||(s.online?'active':'offline');
    if(typeof s.locked==='boolean'&&!b.lockBusy)b.locked=s.locked;
    if(s.sim&&!b.modeBusy){
     const srvMode=s.sim.mode==='virtual'?'virtual':'real';
@@ -542,9 +617,31 @@ if(document.body.classList.contains('student')){
     b.seen=true;
     if(b.row.classList.contains('active')&&matchMedia('(max-width:1060px)').matches)expand(false);
    }
-   b.network=(s.online?('Học viên đã kết nối Studio'+(b.p2pPath?' · ⚡ '+b.p2pPath:'')):s.paired?(b.seen?'Học viên mất kết nối':'Đã quét QR · Đợi Studio'):'Chờ quét QR')+(s.id?' · Có bản lưu cũ':'');
+   b.network=(b.studentState==='away'?'⚠ Mất học viên (rời tab / tắt màn)':s.online?('Học viên đã kết nối Studio'+(b.p2pPath?' · ⚡ '+b.p2pPath:'')):s.paired?(b.seen?'⚠ Học viên mất kết nối':'Đã quét QR · Đợi Studio'):'Chờ quét QR')+(s.id?' · Có bản lưu cũ':'');
    draw(b);
-  }catch(e){if(auth!==b.auth)return;b.online=false;draw(b);b.network=e.message;if(e.message.startsWith('Phiên hết hạn')){b.id=null;resetLive(b);b.auth=null;saveClass();b.urls=[];b.row.querySelector('.qr').textContent='QR nhóm';if(b.row.classList.contains('active'))select(b)}}finally{b.busy=false}
+  }catch(e){
+   if(auth!==b.auth)return;
+   if(e.message.startsWith('Phiên hết hạn')){
+    if(b.p2p?.isOpen?.()){return}
+    if(!b.rehydrating){
+     b.rehydrating=true;
+     let draft;
+     try{
+      const activeFrame=(b.paired&&b.room)?b.room.querySelector('iframe'):b.frame;
+      const st=activeFrame?.contentWindow?.brainBay;
+      if(st?.canvas?.())draft=st.draft();
+     }catch{}
+     const ok=await api({...auth,action:'rehydrate',draft,mode:b.simMode,mapId:b.simMap,locked:!!b.locked,fullscreen:!!b.studentFullscreen,revision:b.session?.revision||1}).then(()=>true).catch(()=>false);
+     b.rehydrating=false;
+     if(ok&&auth===b.auth){b.goneStrikes=0;return}
+    }
+    b.goneStrikes=(b.goneStrikes||0)+1;
+    if(b.goneStrikes<3){b.network='Đang nối lại phiên…';return}
+    b.id=null;resetLive(b);b.auth=null;saveClass();b.urls=[];b.row.querySelector('.qr').textContent='QR nhóm';if(b.row.classList.contains('active'))select(b);
+    return;
+   }
+   b.online=false;draw(b);b.network=e.message;
+  }finally{b.busy=false}
  }
  function nextGroupNumber(){
   for(let i=1;i<=12;i++)if(!bays.some(x=>x.n===i))return i;
@@ -954,7 +1051,8 @@ if(document.body.classList.contains('student')){
    after.disabled=before.disabled||!baseline;
    const issues=[];
    if(!online&&auto)issues.push('Mất Brain');
-   if(b.seen&&!b.online)issues.push('Mất học viên');
+   if(b.studentState==='away')issues.push('Mất học viên');
+   else if(b.seen&&!b.online)issues.push('Mất học viên');
    let readings;
    try{readings=bridge?.ports?.()}catch{}
    lines.forEach((line,i)=>{
@@ -1037,6 +1135,17 @@ if(document.body.classList.contains('student')){
   onModeOne:(b,mode,mapId,customBoard)=>{
    setBaySimMode(b,mode,mapId,customBoard);
    updateTeacherSimUI();
+  },
+  onFullscreen:async(targets,fullscreen)=>{
+   for(const b of targets){
+    if(ending||ended||b.removing)continue;
+    b.studentFullscreen=!!fullscreen;
+    if(b.auth){
+     b.p2p?.send({type:'fullscreen',fullscreen:b.studentFullscreen});
+     api({...b.auth,action:'fullscreen',fullscreen:b.studentFullscreen}).catch(()=>{});
+    }
+   }
+   window.brainOverview?.sync();
   },
   onLock:async(targets,locked)=>{
    for(const b of targets){
@@ -1129,15 +1238,15 @@ if(document.body.classList.contains('student')){
     b.historyButton?.click();
    }else if(action==='run'){
     if(b.simMode==='virtual'){
-     select(b);
-     teacherMap?.run?.();
-     if(b.auth)api({...b.auth,action:'sim_run'}).catch(()=>{});
+     if(b.row.classList.contains('active'))teacherMap?.run?.();
+     if(b.auth){
+      api({...b.auth,action:'sim_run'}).then(r=>{if(r?.sim)b.p2p?.send({type:'sim',sim:r.sim})}).catch(()=>{});
+     }
     }else if(b.paired){
      select(b);
      b.runFromTeacher?.();
     }else{
-     select(b);
-     window.brainOverview?.close();
+     try{b.frame.contentWindow?.brainBay?.run?.()}catch{}
     }
    }else if(action==='download'){
     try{

@@ -1,6 +1,6 @@
-function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p){
+function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,onFullscreen){
  const run=$('#run'),halt=$('#halt'),label=$('.remote output');
- let state={},epoch=0,pending=false;
+ let state={},epoch=0,pending=false,goneCount=0;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
  function render(){
   if(state.locked){
@@ -30,6 +30,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p)
    state=next;pending=false;
    if(next.sim)onSim?.(next.sim);
    onLock?.(!!next.locked);
+   onFullscreen?.(!!next.fullscreen);
    render();
   }catch{
    if(id!==epoch)return;
@@ -52,16 +53,22 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p)
     const next=await api({...auth,action:'access'});
     if(id===epoch){
      state=next;
+     goneCount=0;
      if(next.sim)onSim?.(next.sim);
      onLock?.(!!next.locked);
+     onFullscreen?.(!!next.fullscreen);
      render();
     }
    }
    catch(e){
     if(id===epoch){
-     state.phase='offline';run.disabled=true;halt.disabled=true;
-     if(/hết hạn|không có quyền/.test(e?.message||'')){onDisconnect?.(e.message);return}
-     label.textContent='Mất liên lạc với laptop';
+     if(/hết hạn|không có quyền/.test(e?.message||'')){
+      if(p2p?.isOpen?.()){goneCount=0}
+      else if(++goneCount>=3){state.phase='offline';run.disabled=true;halt.disabled=true;onDisconnect?.(e.message);return}
+     }else{
+      goneCount=0;
+      if(!p2p?.isOpen?.()){state.phase='offline';run.disabled=true;halt.disabled=true;label.textContent='Mất liên lạc với laptop'}
+     }
     }
    }
   }
