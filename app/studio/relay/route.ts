@@ -18,22 +18,31 @@ function isLocalOrigin(origin:string){
  }catch{return false}
 }
 async function groupQr(key:string,address?:string,origin?:string){
+ const lan=lanNetworks();
+ const port=process.env.PORT||(origin&&isLocalOrigin(origin)?new URL(origin).port:'')||'3100';
+ const networks=[...lan];
+ let domainHost='';
+ let domainOrigin='';
  if(origin&&!isLocalOrigin(origin)){
-  const cleanOrigin=origin.replace(/\/$/,'');
-  const url=cleanOrigin+'/brain-hub/student.html#'+key;
-  return {networks:[],urls:[{url,qr:await QRCode.toDataURL(url,{width:220,margin:4})}]};
+  try{
+   domainOrigin=origin.replace(/\/$/,'');
+   domainHost=new URL(domainOrigin).hostname;
+   if(domainHost&&!networks.some(n=>n.address===domainHost)){
+    networks.push({name:'Domain (Internet)',address:domainHost});
+   }
+  }catch{}
  }
- const networks=lanNetworks();
- const network=networks.find(n=>n.address===address)||networks[0];
- if(!network){
+ const selected=networks.find(n=>n.address===address)||lan[0]||networks[0];
+ if(!selected){
   if(origin){
    const url=origin.replace(/\/$/,'')+'/brain-hub/student.html#'+key;
    return {networks:[],urls:[{url,qr:await QRCode.toDataURL(url,{width:220,margin:4})}]};
   }
   return {networks,urls:[]};
  }
- const port=origin?(new URL(origin).port||'3100'):'3100';
- const url='http://'+network.address+(port?':'+port:'')+'/brain-hub/student.html#'+key;
+ const url=(domainHost&&selected.address===domainHost)
+  ?(domainOrigin+'/brain-hub/student.html#'+key)
+  :('http://'+selected.address+(port?':'+port:'')+'/brain-hub/student.html#'+key);
  return {networks,urls:[{url,qr:await QRCode.toDataURL(url,{width:220,margin:4})}]};
 }
 type Control={grant:string,nonce:string,beat:number,student:number,phase:string,
