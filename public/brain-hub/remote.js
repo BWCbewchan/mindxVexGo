@@ -4,20 +4,27 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
  function render(){
   if(state.locked){
+   run.hidden=true;
+   halt.hidden=true;
    halt.disabled=true;
    run.disabled=true;
    label.textContent='🔒 Chỉ xem · Giáo viên đang khóa';
    return;
   }
   if(state.sim?.mode==='virtual'){
+   run.hidden=false;
+   halt.hidden=false;
    halt.disabled=false;
    run.disabled=false;
    label.textContent='Chế độ mô hình ảo · Xem bản đồ';
    return;
   }
-  halt.disabled=!state.allowed;
-  run.disabled=pending||!state.allowed||state.phase!=='ready'||!session.synced;
-  label.textContent=state.allowed?(state.phase==='ready'&&!session.synced?'Chờ đồng bộ':phases[state.phase]):'Chờ cấp quyền';
+  const showControls=!!state.allowed;
+  run.hidden=!showControls;
+  halt.hidden=!showControls;
+  halt.disabled=!showControls;
+  run.disabled=pending||!showControls||state.phase!=='ready'||!session.synced;
+  label.textContent=showControls?(state.phase==='ready'&&!session.synced?'Chờ đồng bộ':phases[state.phase]):'Chờ cấp quyền';
  }
  async function request(action){
   const id=++epoch;

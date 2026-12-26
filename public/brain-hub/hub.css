@@ -900,6 +900,7 @@ body.student.student-pseudo-fs > header { display: none; }
 .student .remote { display: flex; align-items: center; gap: 6px; }
 .student .remote output { font-size: 12px; color: white; font-weight: 500; }
 .student header #run, .student header #halt { margin: 0; }
+.student header #run[hidden], .student header #halt[hidden] { display: none; }
 .student header :is(#run, #halt):disabled { color: #365678; background: #e1efff; }
 
 .grant { width: 100%; border: none; background: #106dcc; color: white; }
