@@ -1,0 +1,121 @@
+function studentControls(auth,session){
+ const run=$('#run'),halt=$('#halt'),label=$('.remote output');
+ let state={},epoch=0,pending=false;
+ const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
+ function render(){
+  halt.disabled=!state.allowed;
+  run.disabled=pending||!state.allowed||state.phase!=='ready'||!session.synced;
+  label.textContent=state.allowed?(state.phase==='ready'&&!session.synced?'Chờ đồng bộ':phases[state.phase]):'Chờ cấp quyền';
+ }
+ async function request(action){
+  const id=++epoch;
+  if(action==='start'&&(pending||!state.allowed||state.phase!=='ready'||!session.synced)){render();return}
+  pending=true;run.disabled=true;
+  if(action==='start')label.textContent='Đang gửi tới laptop';
+  try{
+   const next=await api({...auth,action,nonce:state.nonce,revision:session.revision});
+   if(id!==epoch)return;
+   state=next;pending=false;render();
+  }catch{
+   if(id!==epoch)return;
+   pending=false;run.disabled=true;
+   label.textContent=action==='halt'?'Báo giáo viên dừng ngay':'Kiểm tra kết nối';
+  }
+ }
+ run.onclick=()=>request('start');
+ halt.onclick=()=>request('halt');
+ async function poll(){
+  if(!pending){
+   const id=epoch;
+   try{const next=await api({...auth,action:'access'});if(id===epoch){state=next;render()}}
+   catch{if(id===epoch){state.phase='offline';run.disabled=true;label.textContent='Mất liên lạc với laptop'}}
+  }
+  if(document.body.isConnected)setTimeout(poll,state.allowed?550:1200);
+ }
+ poll();
+ window.addEventListener('pagehide',()=>{
+  if(state.allowed)navigator.sendBeacon('/studio/relay',new Blob([JSON.stringify({...auth,action:'halt'})],{type:'application/json'}));
+ });
+}
+function teacherControls(b,button){
+ const brain=()=>b.frame.contentWindow.brainBay;
+ const editor=()=>b.room?.querySelector('iframe')?.contentWindow.brainBay;
+ const config=()=>JSON.stringify(JSON.parse(editor().draft()).rconfig);
+ let access,sequence=0,lastBeat=0,phase='ready',started=0,until=0;
+ function revoke(reason){
+  sequence++;
+  const previous=access;access=null;
+  if(previous){
+   try{brain()?.stop()}catch{}
+   api({...previous,action:'revoke'}).catch(()=>{});
+   b.note=reason||'Đã thu quyền · Kiểm tra robot';
+  }
+  b.frame.inert=!!b.watch;
+ }
+ function safe(a){
+  try{return a===access&&b.auth?.key===a.key&&brain()?.connected()&&b.online&&
+   !document.hidden&&editor()&&config()===a.config}catch{return false}
+ }
+ function refresh(){
+  if(access&&(Date.now()-lastBeat>3000||!safe(access)))revoke('Mất tín hiệu hoặc đổi thiết bị · Kiểm tra robot');
+  button.hidden=!b.paired;
+  button.disabled=!access&&(!b.connected||!b.online||!b.session?.ready||brain()?.running());
+  button.textContent=access?'Thu quyền chạy':'Cấp quyền chạy';
+  button.title=access?'Dừng và thu hồi quyền':!b.connected?'Kết nối Brain trước':'Mở bài học viên và kiểm tra robot trước khi cấp quyền';
+  button.setAttribute('aria-pressed',String(!!access));
+ }
+ async function poll(a){
+  if(a!==access)return;
+  try{
+   if(!safe(a))return revoke();
+   if(phase==='running'&&!brain().running()){
+    if(Date.now()-started>900){phase='stopping';until=Date.now()+900;b.note='Studio kết thúc · Kiểm tra robot'}
+   }
+   if(phase==='stopping'&&Date.now()>until&&!brain().running())phase='ready';
+   const {grant,key,admin}=a;
+   const data=await api({grant,key,admin,action:'poll',phase});
+   if(a!==access)return;
+   if(!data.allowed||!safe(a)||Date.now()-lastBeat>3000)return revoke();
+   lastBeat=Date.now();
+   if(data.stop){
+    brain().stop();phase='stopping';until=Date.now()+1000;
+    b.note='Học viên yêu cầu dừng · Kiểm tra robot';
+   }else if(data.command){
+    const cmd=data.command;
+    const valid=()=>safe(a)&&phase==='ready'&&!brain().running()&&b.session.synced&&b.session.revision===cmd.revision;
+    if(!valid())return revoke('Bài chưa đồng bộ · Cần cấp lại quyền');
+    const stillReady=()=>safe(a)&&phase==='ready'&&Date.now()-lastBeat<1500&&b.session.synced&&b.session.revision===cmd.revision;
+    await brain().runShared(editor(),stillReady,async()=>{
+     const ok=await api({grant,key,admin,action:'claim',id:cmd.id});
+     return ok.allowed&&stillReady();
+    });
+    started=Date.now();phase='running';b.note='Đã gửi lệnh chạy của học viên';
+   }
+  }catch(e){if(a===access)revoke('Không thể tiếp tục · '+e.message)}
+  if(a===access)setTimeout(()=>poll(a),250);
+ }
+ button.onclick=async()=>{
+  if(access){revoke();refresh();return}
+  if(document.hidden||!b.session?.synced||!brain()?.connected()||brain().running()){b.note='Chờ Studio đồng bộ và kết nối Brain';return}
+  const auth=b.auth,id=++sequence,devices=config();
+  button.disabled=true;
+  try{
+   const {grant}=await api({...auth,action:'grant'});
+   if(id!==sequence||auth!==b.auth||document.hidden||!b.online||!brain()?.connected()||brain().running()||config()!==devices){
+    await api({...auth,action:'revoke',grant});return;
+   }
+   access={...auth,grant,config:devices};lastBeat=Date.now();phase='ready';
+   b.note='Học viên được chạy Brain của nhóm';b.frame.inert=true;
+   refresh();poll(access);
+  }catch(e){b.note=e.message}
+ };
+ function blocked(){return access?(!safe(access)||phase!=='ready'):Date.now()<until}
+ async function runTeacher(){
+  if(blocked()||brain().running()||!b.session.synced)throw Error('Chờ đồng bộ');
+  const grant=access,session=b.session;
+  await brain().runShared(editor(),()=>grant===access&&(!grant||safe(grant))&&b.row.classList.contains('active')&&b.online&&b.session===session&&session.synced);
+  started=Date.now();until=started+1000;
+  if(access)phase='running';
+ }
+ return {revoke,refresh,blocked,runTeacher,get enabled(){return !!access}};
+}

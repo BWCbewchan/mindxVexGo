@@ -1,5 +1,73 @@
 (function () {
   'use strict';
+  function createPortMonitor(isOnline,clock){
+    const samples=new Map(),lastResponse=new Map();
+    let eyeTime=-Infinity,lastSensor,eyeResponse=false;
+    function reset(){samples.clear();eyeTime=-Infinity;lastSensor=undefined;eyeResponse=false}
+    function update(sensor,status){
+      if(!isOnline()){reset();return}
+      // A port event reuses the last optical sample. Never refresh Eye from that cache.
+      if(sensor!==lastSensor){
+        lastSensor=sensor;
+        eyeTime=Number.isFinite(sensor?.proximity)?clock():-Infinity;
+        eyeResponse=[sensor?.brightness,sensor?.hue,sensor?.proximity].some(v=>Number.isFinite(v)&&v>0);
+      }
+      if(!Array.isArray(status?.ports))return;
+      for(const p of status.ports){
+        const id=p?.portNumber;
+        if(!Number.isInteger(id)||id<0||id>3)continue;
+        const old=samples.get(id);
+        const changed=!old||old.type!==p.deviceID||old.count!==p.updateCounter||old.position!==p.position||old.velocity!==p.velocity||old.state!==p.state||old.flags!==p.flags;
+        const now=clock();
+        const same=old&&old.type===p.deviceID&&now-old.time<=1500;
+        // GO reports the configured protocol even on an empty port.
+        // Use input changes only. PWM and the update counter are not device identification.
+        let evidence=same?old.evidence:undefined;
+        if(p.deviceID===32){
+          if(p.flags&63)evidence=undefined;
+          else if(same&&changed&&Number.isFinite(p.position)&&Number.isFinite(old.position)
+            &&p.position!==old.position&&p.updateCounter!==old.count)evidence=now;
+        }else if(p.deviceID===128&&same&&changed&&p.state!=null&&old.state!=null
+            &&!!old.state!==!!p.state&&p.updateCounter!==old.count)evidence=now;
+        if(evidence!==undefined&&lastResponse.get(id)?.tick!==evidence){
+          lastResponse.set(id,{tick:evidence,at:Date.now(),kind:p.deviceID===32?'Motor':'Bumper'});
+        }
+        samples.set(id,{type:p.deviceID,count:p.updateCounter,time:changed?now:old.time,
+          position:p.position,velocity:p.velocity,state:p.state,flags:p.flags,evidence});
+      }
+    }
+    function read(){
+      if(!isOnline()){reset();return []}
+      return [0,1,2,3].map(i=>{
+        const p=samples.get(i);
+        if(!p||clock()-p.time>1500)return 'Chờ tín hiệu';
+        if(p.type===32){
+          if(p.flags&4)return 'Cảnh báo · Quá dòng';
+          if(p.flags&48)return 'Cảnh báo · Kiểm tra kẹt trục';
+          if(p.flags&2)return 'Cảnh báo · Kiểm tra thiết bị và dây';
+          if(p.flags&1)return 'Cảnh báo · Quá thời gian phản hồi';
+        }
+        if(p.evidence===undefined||clock()-p.evidence>5000)return 'Chưa xác định';
+        if(p.type===32)return 'Motor · '+p.position+'° · '+(clock()-p.evidence<600?'Góc thay đổi':'Vừa có tín hiệu');
+        if(p.type===128)return 'Bumper · '+(p.state?'đang nhấn':'đã nhả');
+        return 'Chưa xác định';
+      });
+    }
+    function eye(data){
+      if(!isOnline()){eyeTime=-Infinity;return null}
+      if(!data||!eyeResponse||clock()-eyeTime>1500)return null;
+      const object=!!data.foundObject;
+      const color=!object?'':data.detectsRed?'red':data.detectsGreen?'green':data.detectsBlue?'blue':'';
+      return {object,color,proximity:lastSensor.proximity,brightness:lastSensor.brightness};
+    }
+    function diagnostics(){
+      return [0,1,2,3].map(i=>{
+        const p=samples.get(i);
+        return {last:lastResponse.get(i),fresh:!!(isOnline()&&p&&clock()-p.time<=1500)};
+      });
+    }
+    return {update,read,eye,reset,diagnostics};
+  }
   const requireModule = window.__vexStudioRequire;
   delete window.__vexStudioRequire;
   if (!requireModule) return;
@@ -9,6 +77,7 @@
   const interpreter = requireModule('./src/jsinterpreter/vexcodejsinterpreter.ts').JSInterpreter;
   const codeGen = requireModule('./src/codeGen.ts');
   const config = requireModule('./src/RobotConfiguration/Manager/RobotConfigManager.ts');
+  let stopGeneration=0;
   let hw = null, enabled = false, pending = false, stopUntil = 0, assignedKeys = new Set();
   hardware.getInterface().then(value => { hw = value; }).catch(console.error);
   const workspace = () => controllers.getCurrentMainController()?.blocklyWorkspace;
@@ -36,6 +105,137 @@
     const manager=requireModule('./src/FileSys/ProjectManager.ts');
     const project=manager.currentProject;
     if(!project){setTimeout(setupAutosave,100);return;}
+    if(new URLSearchParams(location.search).has('brainBay')&&!window.VexTraining){
+      document.documentElement.classList.add('brain-bay');
+      const go=requireModule('./src/HardwareInterface/controllers/VEXGOController.ts').goController;
+      const ports=createPortMonitor(connected,()=>performance.now());
+      requireModule('./src/GlobalEventSystem.ts').on('HWInterface.GOStatusUpdate',ports.update);
+      let powerBusy=false;
+      window.brainBay=Object.freeze({
+        ...(window.__bayRadio&&/^\d+$/.test(new URLSearchParams(location.search).get('brainBay'))?{
+          async power(mode){
+            if(powerBusy||!window.__bayRadio.linked()||!connected()||interpreter.isRunning||pending||
+              controllerDeviceActive||Date.now()<stopUntil||mode!=='off')throw Error('Chưa sẵn sàng');
+            const ble=requireModule('./node_modules/@rm-vca/vex-ble-device-manager/dist_lib/src/index.js');
+            powerBusy=true;ports.reset();
+            try{
+              await ble.powerOff();
+            }finally{powerBusy=false}
+          }
+        }:{}),
+        compileShared:()=>{
+          if(!/^coach\d+$/.test(new URLSearchParams(location.search).get('brainBay')))throw Error('Sai phòng học');
+          const code=codeGen.runGOCode(false);
+          if(!code)throw Error('Kiểm tra lại các khối lệnh');
+          return {code,names:controllers.javascriptVariableNames()};
+        },
+        runShared:async(editor,valid=()=>true,claim)=>{
+          if(!/^\d+$/.test(new URLSearchParams(location.search).get('brainBay'))||!connected()||
+             interpreter.isRunning||controllerDeviceActive||pending||Date.now()<stopUntil)throw Error('Brain chưa sẵn sàng');
+          const generation=stopGeneration, snapshot=editor.draft();
+          const data=JSON.parse(snapshot);
+          if(data.platform!=='GO'||!Array.isArray(data.rconfig))throw Error('Cấu hình GO không hợp lệ');
+          if(/type="go_drivetrain_/.test(data.workspace)&&!data.rconfig.length)
+            throw Error('Chọn hệ truyền động trong Thiết bị trước khi chạy');
+          const compiled=editor.compileShared();
+          const controller=go._configController;
+          const check=()=>{
+            if(generation!==stopGeneration||!connected()||document.hidden||powerBusy||
+               !valid()||editor.draft()!==snapshot)throw Error('Đã hủy chạy · Kiểm tra kết nối và bài');
+          };
+          check();
+          pending=true;
+          try{
+            const devices=()=>JSON.stringify(config.getRCSaveData());
+            const expected=JSON.stringify(data.rconfig);
+            if(devices()!==expected){
+              // VEX's configuration change listener forwards the new ports to the linked Brain.
+              config.loadDevices(data.rconfig);
+              await new Promise(resolve=>setTimeout(resolve,350));
+            }
+            await controller.resolveWhenSafeToSendCommands();
+            check();
+            if(devices()!==expected)throw Error('Cấu hình cổng chưa khớp');
+            // Verify the learner has not cancelled while the ports were being configured.
+            if(claim&&!(await claim()))throw Error('Lượt chạy đã hủy hoặc hết hạn');
+            check();
+            interpreter.setProgram(compiled.code);
+            interpreter.setVarNames(compiled.names);
+            interpreter.run();
+          }finally{pending=false}
+        },
+        canvas:()=>workspace()?.getCanvas(),
+        dock(action){
+          const ws=workspace();
+          if(!ws||document.body.inert)return;
+          if(action==='center')ws.scrollCenter();
+          else if(action==='in'||action==='out')ws.zoomCenter(action==='in'?1:-1);
+          else if(action==='undo'||action==='redo')ws.undo(action==='redo');
+        },
+        draft:()=>{
+          const data=JSON.parse(project.getFileContentString());
+          data.workspace=new XMLSerializer().serializeToString(B.Xml.workspaceToDom(workspace()));
+          return JSON.stringify(data);
+        },
+        applyDraft:async content=>{
+          if(interpreter.isRunning||pending||controllerDeviceActive)throw Error('Hãy dừng trước khi cập nhật');
+          const data=JSON.parse(content);
+          const xml=new DOMParser().parseFromString(data.workspace,'application/xml').documentElement;
+          if(xml.localName!=='xml'||xml.querySelector('parsererror,script,foreignObject,iframe')||
+             [...xml.querySelectorAll('block,shadow')].some(el=>!Object.hasOwn(B.Blocks,el.getAttribute('type'))))
+            throw Error('Khối lệnh không tương thích');
+          const prev=JSON.parse(project.getFileContentString());
+          if(JSON.stringify(prev.rconfig)!==JSON.stringify(data.rconfig)){
+            await project.loadProjectData(content,null);
+            await new Promise(resolve=>setTimeout(resolve,350));
+          }
+          const ws=workspace();
+          const original=B.Xml.workspaceToDom(ws);
+          B.Events.disable();
+          try{
+            ws.clear();
+            B.Xml.domToWorkspace(xml,ws);
+            ws.clearUndo();
+          }catch(err){
+            ws.clear();B.Xml.domToWorkspace(original,ws);throw err;
+          }finally{B.Events.enable()}
+          project.saveWorkspaceToStorage();
+        },
+        radio:()=>({
+          assigned:!!window.__bayRadio?.assigned(),
+          idle:!!hw&&hw.getConnectionState()===hardware.BrainConnectionState.Disconnected&&!window.__bayRadio?.linked()
+        }),
+        connect:async retry=>{
+          const radio=window.__bayRadio;
+          if(!radio||!hw||connected())throw Error('Chưa sẵn sàng');
+          ports.reset();
+          if(retry)return radio.resume(()=>hw.openConnection());
+          return hw.openConnection();
+        },
+        disconnect:async()=>{
+          if(!window.__bayRadio||!hw)return;
+          ports.reset();
+          await hw.closeConnection();
+        },
+        ports:ports.read,
+        diagnostics:ports.diagnostics,
+        readConfig:async()=>{
+          if(!connected()||interpreter.isRunning||pending||controllerDeviceActive)return null;
+          return window.__bayRadio?.readConfig();
+        },
+        eye:()=>ports.eye(go?.sensorValues?.eye),
+        project:()=>project.getFileContentString(),
+        review:async content=>{
+          if(interpreter.isRunning||pending||controllerDeviceActive||Date.now()<stopUntil)throw Error('Dừng chương trình trước khi mở bài');
+          const data=JSON.parse(content);
+          if(data.platform!=='GO'||typeof data.workspace!=='string')throw Error('Bài không phù hợp');
+          await project.loadProjectData(content,null);
+        },
+        connected:()=>!!hw&&hw.getConnectionState()===hardware.BrainConnectionState.Connected,
+        running:()=>!!interpreter.isRunning||pending,
+        stop:()=>stop()
+      });
+    }
     const bindingKey='mindx-go-controller-v1';
     const sanitizeBindings=value=>Array.isArray(value)?value.filter(b=>b&&typeof b.id==='string'&&typeof b.key==='string'&&typeof b.signature==='string'&&typeof b.label==='string'&&Array.isArray(b.args)).slice(0,24).map(b=>({id:b.id.slice(0,100),key:b.key.slice(0,40),signature:b.signature.slice(0,1000),label:b.label.slice(0,36),args:b.args.slice(0,100).map(a=>typeof a==='boolean'?a:String(a??'').slice(0,10000))})):[];
     let projectBindings=[];
@@ -242,6 +442,7 @@
     finally { pending = false; }
   }
   function stop() {
+    stopGeneration++;
     if(window.VexTraining){window.VexTraining.stop();return {stopped:true};}
     stopUntil = Date.now()+500;
     if(interpreter.isRunning||controllerDeviceActive) interpreter.stop();

@@ -1,0 +1,139 @@
+// The shared editor has no Bluetooth access. Submitted jobs are separate snapshots.
+function collaborate(frame,auth,label){
+ const student=!!auth.client;
+ let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0;
+ const edits=[];
+ const pendingKey='brain-pending:'+auth.key+':'+(student?'student':'teacher');
+ let resumed=false;
+ function checkpoint(){
+  if(closed||base===undefined)return;
+  try{
+   const draft=bridge()?.draft();
+   if(!draft)return;
+   if(draft===base)localStorage.removeItem(pendingKey);
+   else localStorage.setItem(pendingKey,JSON.stringify({revision,draft}));
+  }catch{notify('Không lưu được thay đổi trên máy')}
+ }
+ window.addEventListener('pagehide',checkpoint);
+ let pointer=false,installed=false;
+ const controls=document.createElement('div');
+ controls.className='resolve';
+ controls.hidden=true;
+ const remote=document.createElement('button'),mine=document.createElement('button');
+ remote.textContent='Nhận bản bên kia';mine.textContent='Dùng bản của tôi';
+ controls.append(remote,mine);
+ label.after(controls);
+ function notify(text,ok=false){
+  if(closed)return;
+  if(text!==last){label.textContent=text;last=text}
+
+  ready=ok;
+ }
+ function bridge(){return frame.contentWindow.brainBay}
+ function busy(){
+  const doc=frame.contentDocument;
+  return pointer||Date.now()<idleUntil||bridge()?.running()||
+   doc.querySelector('.blocklyDragging,.blocklyHtmlInput')||
+   doc.activeElement?.matches('input,textarea,[contenteditable=true]');
+ }
+ async function apply(data){
+  const old=frame.inert;
+  frame.inert=true;
+  try{
+   await bridge().applyDraft(data.draft);
+   if(closed)return;
+   edits.length=0;
+   base=bridge().draft();
+   revision=data.revision;
+   conflict=null;controls.hidden=true;
+  }finally{frame.inert=old}
+ }
+ remote.onclick=async()=>{
+  if(!conflict||bridge()?.running())return;
+  try{await apply(conflict)}catch(e){notify(e.message)}
+ };
+ mine.onclick=()=>{
+  if(!conflict)return;
+  edits.length=0;revision=conflict.revision;base=conflict.draft;
+  conflict=null;controls.hidden=true;
+ };
+ let timer,inFlight=false,pending=false;
+ function refresh(){
+   if(closed)return;
+   if(inFlight){pending=true;return}
+   clearTimeout(timer);timer=setTimeout(tick,30);
+ }
+ async function tick(){
+  inFlight=true;
+  if(closed)return;
+  let delay=340;
+  try{
+   const bay=bridge();
+   if(!bay?.canvas()){notify('Đang mở Studio…');return}
+   if(!resumed){
+    resumed=true;
+    const pendingEdit=localStorage.getItem(pendingKey);
+    if(pendingEdit){
+     const saved=JSON.parse(pendingEdit);
+     await bay.applyDraft(saved.draft);
+     revision=saved.revision;
+     base='';
+     edits.push(bay.draft());
+    }
+   }
+   if(!installed){
+    installed=true;
+    const doc=frame.contentDocument;
+    function capture(){
+     if(closed||frame.inert||!base||conflict||pointer||doc.querySelector('.blocklyDragging,.blocklyHtmlInput'))return;
+     const value=bay.draft();
+     if(value!==(edits.at(-1)||base)){
+      edits.push(value);
+      if(edits.length>80)edits.shift();
+     }
+    }
+    for(const event of ['pointerup','keyup','change'])doc.addEventListener(event,()=>setTimeout(capture,25),true);
+    doc.addEventListener('pointerdown',()=>pointer=true,true);
+    for(const type of ['pointerup','pointercancel','keydown','input']){
+     doc.addEventListener(type,()=>{pointer=false;idleUntil=Date.now()+110;refresh()},true);
+    }
+    frame.contentWindow.addEventListener('blur',()=>pointer=false);
+   }
+   if(!student&&frame.closest('[hidden]'))delay=950;
+   const blocked=busy()||conflict;
+   if(blocked&&(!student||Date.now()-beat<3000))return;
+   const local=bay.draft();
+   if(!local)return;
+   const draft=!blocked&&(student||revision>0)?(edits[0]||(local!==base?local:undefined)):undefined;
+   const result=await api({...auth,action:student?'live':'edit',revision,draft});
+   if(closed)return;
+   beat=Date.now();
+   if(conflict||blocked)return;
+   if(result.draft){
+    if(busy())return;
+    const now=bay.draft();
+    if(now===result.draft){edits.length=0;base=now;revision=result.revision}
+    else if((base!==undefined&&now!==base)||now!==local){
+     conflict=result;controls.hidden=false;
+     notify('Hai máy cùng sửa. Chọn bản cần giữ.');
+     return;
+    }else await apply(result);
+   }else{
+    revision=result.revision;
+    if(draft){base=draft;if(edits[0]===draft)edits.shift();if(edits.length)delay=40}
+   }
+   if(revision){
+    if(!edits.length&&bay.draft()===base&&localStorage.getItem(pendingKey))localStorage.removeItem(pendingKey);
+    frame.inert=false;
+    notify(student?'Đã kết nối Studio · Bài có lưu lịch sử':'Đang cùng sửa · Quyền chạy do giáo viên quản lý',true);
+   }
+  }catch(e){
+   delay=1700;
+   notify(e instanceof TypeError?'Đang kết nối lại · Kiểm tra Wi-Fi của lớp':'Chưa đồng bộ · '+e.message);
+   if(/hết hạn|không có quyền/.test(e.message)){closed=true;controls.hidden=true}
+  }finally{inFlight=false;if(!closed)timer=setTimeout(tick,pending?40:delay);pending=false}
+ }
+ if(!student)frame.inert=true;
+ tick();
+ return {refresh,get revision(){return revision},get synced(){return ready&&!edits.length&&!closed&&!conflict&&!busy()&&bridge()?.draft()===base},get ready(){return ready},close(){window.removeEventListener('pagehide',checkpoint);localStorage.removeItem(pendingKey);closed=true;controls.remove()}};
+}
