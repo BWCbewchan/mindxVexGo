@@ -56,3 +56,95 @@
 .mx-problems{font-size:13px;font-weight:700;text-decoration:none;color:#007563;padding-inline:8px;white-space:nowrap}
 
 .mission-library img.playground-map-preview{object-fit:contain;background:#eaf1f7}
+
+/* Single RoboCode toolbar */
+.studio-shell .studio-header:has(.studio-subbar){
+ display:flex;align-items:center;flex-wrap:nowrap;padding:6px 12px;gap:10px;
+ min-height:48px!important;height:auto;flex:none;--btn:34px
+}
+.studio-shell .studio-header .studio-subbar{
+ display:flex!important;align-items:center;flex:1;gap:8px;min-width:max-content;
+ min-height:0!important;background:transparent!important;border:0!important;padding:0!important;color:#d8e8f4
+}
+.studio-header .studio-subbar>strong,.studio-header .tablet-history,.studio-header .studio-map-library-button span,
+.studio-header .code-context,.studio-header .code-block-count{display:none!important}
+.studio-shell .studio-header .brand{flex:0 1 auto;min-width:0;margin:0}
+.studio-header .studio-actions,.studio-header .studio-history,.studio-header .command-controls{align-items:center;gap:4px;flex-wrap:nowrap;white-space:nowrap}
+.studio-shell .studio-header .studio-history{display:flex;margin-left:auto}
+.studio-header .studio-actions{flex:none}
+.studio-shell .studio-header :is(.studio-history>*,.studio-actions>button,.robot-menu>summary,.command-controls>button,.code-kit){
+ display:inline-grid!important;place-items:center;
+ font-size:0!important;line-height:0!important;gap:0!important;
+ width:var(--btn)!important;height:var(--btn)!important;min-height:0!important;min-width:0!important;
+ padding:0!important;margin:0!important;flex:none;box-sizing:border-box;list-style:none;
+ border-radius:8px;background:#203d51;color:#e1eff9;border:1px solid #345469;cursor:pointer
+}
+.studio-header .robot-menu>summary::after,.studio-header .robot-menu>summary::-webkit-details-marker{display:none!important}
+.studio-header :is(.studio-history>*,.studio-actions>button,.robot-menu>summary,.command-controls>button,.code-kit)::before{
+ content:"";width:19px;height:19px;background:currentColor;mask:var(--glyph) center/contain no-repeat;grid-area:1/1
+}
+.studio-shell .studio-header :is(.studio-history>*,.studio-actions>button,.robot-menu>summary,.command-controls>button,.code-kit):is(:hover,:focus-visible,:focus-within){box-shadow:inset 0 0 0 2px #a2f5c9}
+.studio-shell .studio-header .command-controls button.run-button:not(:disabled){background:#a2f5c9;color:#053d34;padding:0}
+.studio-shell .studio-header .code-kit{position:relative;color:#a2f5c9}
+.studio-header .code-kit select{position:absolute;inset:0;width:100%!important;min-width:0!important;height:100%;opacity:0;cursor:pointer;font-size:14px}
+.studio-header .command-controls button:disabled{cursor:default;opacity:.45}
+@media(max-width:960px){
+ .studio-shell .studio-header:has(.studio-subbar){gap:6px;padding:5px;--btn:31px}
+ .studio-shell .studio-header .project-title{display:none}
+}
+@media(max-width:680px){
+ .studio-shell .studio-header:has(.studio-subbar){flex-wrap:wrap}
+ .studio-shell .studio-header .brand{flex:1}
+ .studio-shell .studio-header .studio-subbar{flex:0 0 auto}
+ .studio-header .studio-actions{width:100%;justify-content:space-between}
+}
+
+/* Embedded mini-map stage-only mode for Brain Hub */
+html.stage-only .studio-shell .studio-header,
+html.stage-only .studio-shell .studio-subbar,
+html.stage-only .studio-shell .studio-workspace,
+html.stage-only .studio-shell .split-divider,
+html.stage-only .studio-shell .sim-window-title,
+html.stage-only .studio-shell .sim-window-controls { display: none !important; }
+html.stage-only .studio-shell,
+html.stage-only .studio-shell .studio-content { height: 100vh !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; }
+html.stage-only .studio-shell .floating-simulator {
+ position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+ max-width: none !important; max-height: none !important; margin: 0 !important;
+ border: 0 !important; border-radius: 0 !important; box-shadow: none !important; z-index: 10 !important;
+ background: #fff !important;
+}
+html.stage-only .studio-shell .floating-simulator * {
+ box-shadow: none !important;
+}
+html.stage-only .studio-shell .floating-simulator canvas {
+ background: #fff !important;
+}
+.studio-header .mx-problems{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7%203h10v6a5%205%200%200%201-10%200z%20M7%205H3q0%207%205%207m9-7h4q0%207-5%207m-4%202v6m-4%201h8%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .mx-dock{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%204h18v16H3zM14%204v16%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .mx-dock[title="Cửa sổ nổi"]{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7%2018H3V4h16v4M9%2010h12v10H9z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header [aria-label^="Undo"]{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M9%205%203%2011l6%206M3%2011h11q7%200%207%208%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header [aria-label^="Redo"]{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M15%205l6%206-6%206m6-6H10q-7%200-7%208%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .mx-guide{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%206Q8%203%202%205v14q6-2%2010%201%204-3%2010-1V5q-6-2-10%201v14%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .app-fullscreen{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%209V4h5m6%200h5v5m0%206v5h-5m-6%200H4v-5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .studio-map-library-button{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%206l6-3%206%203%206-3v15l-6%203-6-3-6%203zM9%203v15m6-12v15%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .robot-menu>summary{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%207h14v13H5zM12%207V3H9m0%209v1m6-1v1m-6%204h6M2%2012v4m20-4v4%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .studio-actions>button[aria-pressed]{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%204h18v13H3zM12%2017v4m-4%200h8M10%208l4%202-4%203z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .command-controls>button:nth-child(1){--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%204l14%208-14%208z%22%20fill%3D%22black%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .command-controls>button:nth-child(2){--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%205h14v14H5z%22%20fill%3D%22black%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .command-controls>button:nth-child(3){--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%204v6h6M3%2010a9%209%200%201%201%201%207%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .code-kit{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%205h8v6H3zM13%205h8v6h-8zM3%2013h8v6H3zM13%2013h8v6h-8z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.studio-header .code-kit[title$="IQ"]{--glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%206h12v12H6zM9%203v3m6-3v3M9%2018v3m6-3v3M3%209h3m-3%206h3m12-6h3m-3%206h3M10%2010h4v4h-4z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+
+.studio-shell .studio-header .studio-history :is(button,a.mx-problems):hover{background:#315770!important;color:white!important}
+.studio-shell .studio-header .robot-menu:not([open])>div{display:none!important}
+@media(max-width:680px){
+ .studio-shell .studio-header .studio-actions .command-controls{display:flex!important;gap:3px}
+ .studio-shell .studio-header .studio-actions{gap:3px}
+}
+
+/* Preserve the floating window drag handle and touch hit areas. */
+@media(min-width:1101px){
+ .studio-shell.layout-desktop .sim-window-title{min-height:36px;padding:2px 8px}
+ .studio-shell.layout-desktop .sim-window-title>div>button{min-height:32px;height:32px;min-width:32px;width:32px;padding:0}
+}

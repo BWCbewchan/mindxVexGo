@@ -21,8 +21,12 @@ async function groupQr(key:string,address?:string){
 }
 type Control={grant:string,nonce:string,beat:number,student:number,phase:string,
  command?:{id:string,revision:number,until:number},stop:boolean};
+type SimState={mode:'real'|'virtual',mapId:string,runId:number,stopId:number,customBoard?:unknown};
+type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
-type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,job?:{id:string,content:string},seen:Set<string>};
+type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,modeDrafts?:ModeDrafts,locked?:boolean};
+const defaultSim=():SimState=>({mode:'real',mapId:'straight',runId:0,stopId:0});
+const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',rconfig:[],workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
 // Only durable lesson data crosses a restart. Hardware grants and commands stay in memory.
 function folder(key:string){
  return join(process.env.BRAIN_HUB_DATA_DIR||join(homedir(),'.mindx-brain-hub'),key);
@@ -35,8 +39,8 @@ function write(key:string,name:string,value:unknown){
  renameSync(path+'.tmp',path);
 }
 function persist(slot:Slot){
- const {key,admin,client,revision,job,seen}=slot;
- write(key,'session.json',{key,admin,client,revision,job,seen:[...seen]});
+ const {key,admin,client,revision,job,seen,sim,modeDrafts,locked}=slot;
+ write(key,'session.json',{key,admin,client,revision,job,seen:[...seen],sim:sim?{mode:sim.mode,mapId:sim.mapId,runId:0,stopId:0,customBoard:sim.customBoard}:undefined,modeDrafts,locked:!!locked});
  slots.set(key,slot);
 }
 function snapshot(key:string,n:number):Snapshot{
@@ -64,19 +68,42 @@ function validDraft(draft:unknown):draft is string{
 }
 function exchange(slot:Slot,d:{revision:number,draft?:string},actor='Học viên'){
  const revision=slot.revision||0;
- if(d.revision!==revision)return reply({revision,draft:slot.draft});
+ const mode=slot.sim?.mode||'real';
+ const locked=!!slot.locked;
+ if(d.revision!==revision)return reply({revision,draft:slot.draft,mode,locked});
+ if(actor==='Học viên'&&locked)return reply({revision,mode,locked});
  if(d.draft!==undefined&&d.draft!==slot.draft){
   if(typeof d.draft!=='string'||d.draft.length>450000)return reply({},413);
   if(!validDraft(d.draft))return reply({},422);
-  const next={...slot,draft:d.draft,revision:revision+1};
+  const modeDrafts:ModeDrafts={...(slot.modeDrafts||{}),[mode]:d.draft};
+  const next={...slot,draft:d.draft,revision:revision+1,modeDrafts};
   write(slot.key,next.revision+'.json',{revision:next.revision,at:Date.now(),actor,content:d.draft});
   persist(next);
-  return reply({revision:next.revision});
+  return reply({revision:next.revision,mode,locked});
  }
- return reply({revision:slot.revision||0});
+ return reply({revision:slot.revision||0,mode,locked});
 }
 const slots=new Map<string,Slot>();
+let cachedChallengeMaps:unknown[]|null=null;
+function loadChallengeMaps(){
+ if(cachedChallengeMaps)return cachedChallengeMaps;
+ try{
+  const raw=readFileSync(join(process.cwd(),'app','challenges','maps.json'),'utf8');
+  const parsed=JSON.parse(raw);
+  if(Array.isArray(parsed)){
+   cachedChallengeMaps=parsed.map((m:Record<string,unknown>)=>({
+    id:m.id,name:m.name,description:m.description,difficulty:m.difficulty,
+    mode:m.mode,goal:m.goal,checkpoints:m.checkpoints,objects:m.objects
+   }));
+   return cachedChallengeMaps;
+  }
+ }catch{}
+ return [];
+}
 function reply(data:object,status=200){return Response.json(data,{status,headers:{'Cache-Control':'no-store'}})}
+export async function GET(){
+ return Response.json({maps:loadChallengeMaps()},{headers:{'Cache-Control':'public, max-age=300'}});
+}
 export async function POST(req:Request){
  const origin=req.headers.get('origin');
  if(process.env.NODE_ENV!=='development'||!origin||new URL(origin).host!==req.headers.get('host')||req.headers.get('content-type')!=='application/json')return reply({},403);
@@ -91,7 +118,13 @@ export async function POST(req:Request){
   const qr=await groupQr(key,d.address);
   if(!qr.urls.length){slots.delete(key);return reply({},503)}
   const hasDraft=validDraft(d.draft);
-  const slot:Slot={key,admin,client:'',seen:new Set(),...(hasDraft?{draft:d.draft,revision:1}:{})};
+  const initMode=d.mode==='virtual'?'virtual':'real';
+  const initMap=typeof d.mapId==='string'&&/^[a-z0-9-]{1,64}$/.test(d.mapId)?d.mapId:'straight';
+  const initSim:SimState={mode:initMode,mapId:initMap,runId:0,stopId:0,...(d.customBoard&&typeof d.customBoard==='object'?{customBoard:d.customBoard}:{})};
+  const modeDrafts:ModeDrafts={};
+  if(hasDraft)modeDrafts[initMode]=d.draft;
+  if(validDraft(d.otherDraft))modeDrafts[initMode==='virtual'?'real':'virtual']=d.otherDraft;
+  const slot:Slot={key,admin,client:'',seen:new Set(),sim:initSim,modeDrafts,...(hasDraft?{draft:d.draft,revision:1}:{})};
   if(hasDraft)write(key,'1.json',{revision:1,at:now,actor:'Giáo viên',content:d.draft});
   persist(slot);
   return reply({key,admin,...qr});
@@ -148,19 +181,67 @@ export async function POST(req:Request){
    return reply({revision:1});
   }
   if(d.action==='edit'&&slot.draft)return exchange(slot,d,'Giáo viên');
+  if(d.action==='mode'){
+   const prev=slot.sim||defaultSim();
+   const mode=d.mode==='virtual'?'virtual':'real';
+   const mapId=typeof d.mapId==='string'&&/^[a-z0-9-]{1,64}$/.test(d.mapId)?d.mapId:prev.mapId;
+   const customBoard=mapId.startsWith('custom-')?(d.customBoard&&typeof d.customBoard==='object'?d.customBoard:prev.customBoard):undefined;
+   const sim:SimState={...prev,mode,mapId,customBoard};
+   if(mode==='virtual')slot.control=undefined;
+   const modeDrafts:ModeDrafts={...(slot.modeDrafts||{})};
+   if(mode!==prev.mode){
+    const prevContent=validDraft(d.currentDraft)?d.currentDraft:slot.draft;
+    if(prevContent)modeDrafts[prev.mode]=prevContent;
+    const nextDraft=modeDrafts[mode]||BLANK_GO_DRAFT;
+    modeDrafts[mode]=nextDraft;
+    const nextRev=(slot.revision||0)+1;
+    const nextSlot:Slot={...slot,sim,draft:nextDraft,revision:nextRev,modeDrafts};
+    write(slot.key,nextRev+'.json',{revision:nextRev,at:now,actor:mode==='virtual'?'Chế độ mô hình ảo':'Chế độ thực tế',content:nextDraft});
+    persist(nextSlot);
+    return reply({sim,revision:nextRev});
+   }
+   persist({...slot,sim,modeDrafts});
+   return reply({sim,revision:slot.revision||0});
+  }
+  if(d.action==='sim_run'||d.action==='sim_stop'){
+   const prev=slot.sim||defaultSim();
+   const sim:SimState={...prev,mode:'virtual',runId:d.action==='sim_run'?prev.runId+1:prev.runId,stopId:d.action==='sim_stop'?prev.stopId+1:prev.stopId};
+   slot.sim=sim;
+   slots.set(slot.key,slot);
+   return reply({sim});
+  }
+  if(d.action==='lock'){
+   const locked=!!d.locked;
+   if(locked)slot.control=undefined;
+   persist({...slot,locked});
+   return reply({locked});
+  }
+  if(d.action==='broadcast'){
+   if(typeof d.draft!=='string'||d.draft.length>450000)return reply({},413);
+   if(!validDraft(d.draft))return reply({},422);
+   const mode=slot.sim?.mode||'real';
+   const modeDrafts:ModeDrafts={...(slot.modeDrafts||{}),[mode]:d.draft};
+   const nextRev=(slot.revision||0)+1;
+   const nextSlot:Slot={...slot,draft:d.draft,revision:nextRev,modeDrafts};
+   write(slot.key,nextRev+'.json',{revision:nextRev,at:now,actor:'Giáo viên phát bài',content:d.draft});
+   persist(nextSlot);
+   return reply({revision:nextRev});
+  }
   if(d.action==='network')return reply(await groupQr(d.key,d.address));
   if(d.action==='close'){rmSync(folder(slot.key),{recursive:true,force:true});slots.delete(d.key);return reply({closed:true})}
   if(d.action==='clear'&&slot.job?.id===d.id)persist({...slot,job:undefined});
   if(d.action==='read'||d.action==='clear')return reply({paired:!!slot.client,online:!!slot.activeAt&&now-slot.activeAt<10000,
-   revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined});
+   revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),locked:!!slot.locked});
  }
  if(typeof d.client!=='string'||!/^[0-9a-f]{48}$/.test(d.client))return reply({},403);
  if(d.action==='pair'&&!slot.client){persist({...slot,client:d.client});return reply({paired:true})}
  if(slot.client!==d.client)return reply({},403);
  if(d.action==='pair')return reply({paired:true});
  if(['access','start','halt'].includes(d.action)){
+  const sim=slot.sim||defaultSim();
+  const locked=!!slot.locked;
   const c=slot.control;
-  if(!c)return reply({allowed:false});
+  if(!c||locked)return reply({allowed:false,sim,locked});
   if(d.action==='halt'){
    c.stop=true;c.command=undefined;c.nonce=randomUUID();c.phase='stopping';
   }
@@ -170,7 +251,7 @@ export async function POST(req:Request){
    c.command={id:randomUUID(),revision:slot.revision,until:now+1800};
   }
   c.student=now;
-  return reply({allowed:true,phase:c.phase,nonce:c.nonce});
+  return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,locked});
  }
  if(d.action==='live'){
   slot.activeAt=now;

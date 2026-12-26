@@ -1,7 +1,7 @@
 // The shared editor has no Bluetooth access. Submitted jobs are separate snapshots.
 function collaborate(frame,auth,label,onDisconnect){
  const student=!!auth.client;
- let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0;
+ let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0,lastMode='';
  const edits=[];
  const pendingKey='brain-pending:'+auth.key+':'+(student?'student':'teacher');
  let resumed=false;
@@ -67,7 +67,7 @@ function collaborate(frame,auth,label,onDisconnect){
  async function tick(){
   inFlight=true;
   if(closed)return;
-  let delay=340;
+  let delay=650;
   try{
    const bay=bridge();
    if(!bay?.canvas()){notify('Đang mở Studio…');return}
@@ -100,7 +100,7 @@ function collaborate(frame,auth,label,onDisconnect){
     }
     frame.contentWindow.addEventListener('blur',()=>pointer=false);
    }
-   if(!student&&frame.closest('[hidden]'))delay=950;
+   if(!student&&frame.closest('[hidden]'))delay=1800;
    const blocked=busy()||conflict;
    if(blocked&&(!student||Date.now()-beat<3000))return;
    const local=bay.draft();
@@ -111,22 +111,29 @@ function collaborate(frame,auth,label,onDisconnect){
    beat=Date.now();
    if(conflict||blocked)return;
    if(result.draft){
-    if(busy())return;
+    const modeChanged=!!(result.mode&&lastMode&&result.mode!==lastMode);
+    if(result.mode)lastMode=result.mode;
+    const lockedSync=student&&!!result.locked;
+    if(!modeChanged&&!lockedSync&&busy())return;
     const now=bay.draft();
-    if(now===result.draft){edits.length=0;base=now;revision=result.revision}
+    if(modeChanged||lockedSync){
+     localStorage.removeItem(pendingKey);
+     await apply(result);
+    }else if(now===result.draft){edits.length=0;base=now;revision=result.revision}
     else if((base!==undefined&&now!==base)||now!==local){
      conflict=result;controls.hidden=false;
      notify('Hai máy cùng sửa. Chọn bản cần giữ.');
      return;
     }else await apply(result);
    }else{
+    if(result.mode)lastMode=result.mode;
     revision=result.revision;
     if(draft){base=draft;if(edits[0]===draft)edits.shift();if(edits.length)delay=40}
    }
    if(revision){
     if(!edits.length&&bay.draft()===base&&localStorage.getItem(pendingKey))localStorage.removeItem(pendingKey);
-    frame.inert=false;
-    notify(student?'Đã kết nối Studio':'Đang cùng sửa · Quyền chạy do giáo viên quản lý',true);
+    if(!(student&&result.locked))frame.inert=false;
+    notify(student?(result.locked?'🔒 Màn hình đang bị khóa · Chỉ xem':'Đã kết nối Studio'):'Đang cùng sửa · Quyền chạy do giáo viên quản lý',true);
    }
   }catch(e){
    delay=1700;

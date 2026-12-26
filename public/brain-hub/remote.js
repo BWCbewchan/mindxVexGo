@@ -1,8 +1,20 @@
-function studentControls(auth,session,onDisconnect){
+function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock){
  const run=$('#run'),halt=$('#halt'),label=$('.remote output');
  let state={},epoch=0,pending=false;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
  function render(){
+  if(state.locked){
+   halt.disabled=true;
+   run.disabled=true;
+   label.textContent='🔒 Chỉ xem · Giáo viên đang khóa';
+   return;
+  }
+  if(state.sim?.mode==='virtual'){
+   halt.disabled=false;
+   run.disabled=false;
+   label.textContent='Chế độ mô hình ảo · Xem bản đồ';
+   return;
+  }
   halt.disabled=!state.allowed;
   run.disabled=pending||!state.allowed||state.phase!=='ready'||!session.synced;
   label.textContent=state.allowed?(state.phase==='ready'&&!session.synced?'Chờ đồng bộ':phases[state.phase]):'Chờ cấp quyền';
@@ -15,19 +27,36 @@ function studentControls(auth,session,onDisconnect){
   try{
    const next=await api({...auth,action,nonce:state.nonce,revision:session.revision});
    if(id!==epoch)return;
-   state=next;pending=false;render();
+   state=next;pending=false;
+   if(next.sim)onSim?.(next.sim);
+   onLock?.(!!next.locked);
+   render();
   }catch{
    if(id!==epoch)return;
    pending=false;run.disabled=true;
    label.textContent=action==='halt'?'Báo giáo viên dừng ngay':'Kiểm tra kết nối';
   }
  }
- run.onclick=()=>request('start');
- halt.onclick=()=>request('halt');
+ run.onclick=()=>{
+  if(state.sim?.mode==='virtual'){virtualCtrl?.run?.();return}
+  request('start');
+ };
+ halt.onclick=()=>{
+  if(state.sim?.mode==='virtual'){virtualCtrl?.stop?.();return}
+  request('halt');
+ };
  async function poll(){
   if(!pending){
    const id=epoch;
-   try{const next=await api({...auth,action:'access'});if(id===epoch){state=next;render()}}
+   try{
+    const next=await api({...auth,action:'access'});
+    if(id===epoch){
+     state=next;
+     if(next.sim)onSim?.(next.sim);
+     onLock?.(!!next.locked);
+     render();
+    }
+   }
    catch(e){
     if(id===epoch){
      state.phase='offline';run.disabled=true;halt.disabled=true;
@@ -36,7 +65,7 @@ function studentControls(auth,session,onDisconnect){
     }
    }
   }
-  if(document.body.isConnected)setTimeout(poll,state.allowed?550:1200);
+  if(document.body.isConnected)setTimeout(poll,(state.allowed||state.sim?.mode==='virtual')?550:1200);
  }
  poll();
  window.addEventListener('pagehide',()=>{

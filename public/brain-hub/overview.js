@@ -17,6 +17,13 @@
  let countEl=null;
  let filterBarEl=null;
  let densityBtns=null;
+ let simControls=null;
+ let ctxMenu=null;
+ let multiMode=false;
+ let bulkBarEl=null;
+ let selectModeBtn=null;
+ let lockAllBtn=null;
+ const selectedBays=new Set();
  let opts=null;
  let opened=false;
  let filter='all';
@@ -129,6 +136,11 @@
 
   const title=document.createElement('div');
   title.className='ov-title';
+  const checkBadge=document.createElement('span');
+  checkBadge.className='ov-check';
+  checkBadge.setAttribute('aria-hidden','true');
+  title.prepend(checkBadge);
+
   const name=document.createElement('strong');
   name.className='ov-name';
   name.textContent=b.label||('Nhóm '+b.n);
@@ -194,6 +206,18 @@
    sync();
   });
 
+  const moreBtn=document.createElement('button');
+  moreBtn.type='button';
+  moreBtn.className='ov-more';
+  moreBtn.textContent='⋮';
+  moreBtn.title='Menu thao tác (hoặc chuột phải vào thẻ)';
+  moreBtn.setAttribute('aria-label','Menu thao tác '+b.label);
+  moreBtn.addEventListener('click',e=>{
+   e.stopPropagation();
+   const r=moreBtn.getBoundingClientRect();
+   openContextMenu(b,r.right,r.bottom+4,startInlineEdit);
+  });
+
   const removeBtn=document.createElement('button');
   removeBtn.type='button';
   removeBtn.className='ov-remove';
@@ -205,7 +229,7 @@
    opts?.onRemove?.(b);
   });
 
-  head.append(title,pills,stopBtn,removeBtn);
+  head.append(title,pills,stopBtn,moreBtn,removeBtn);
 
   const stage=document.createElement('div');
   stage.className='ov-stage';
@@ -234,7 +258,21 @@
   };
   card.addEventListener('click',e=>{
    if(e.target.closest('button,input,.ov-name'))return;
+   closeContextMenu();
+   if(multiMode||e.ctrlKey||e.metaKey){
+    if(selectedBays.has(b))selectedBays.delete(b);
+    else selectedBays.add(b);
+    if(selectedBays.size)multiMode=true;
+    sync();
+    return;
+   }
    activate();
+  });
+  card.addEventListener('contextmenu',e=>{
+   if(e.target.closest('input'))return;
+   e.preventDefault();
+   e.stopPropagation();
+   openContextMenu(b,e.clientX,e.clientY,startInlineEdit);
   });
   card.addEventListener('keydown',e=>{
    if(e.target!==card)return;
@@ -244,7 +282,7 @@
    }
   });
 
-  const refs={card,name,pills,stopBtn,removeBtn,stage,blocksBadge,statusText};
+  const refs={card,name,moreBtn,pills,stopBtn,removeBtn,stage,blocksBadge,statusText,startInlineEdit};
   cardMap.set(b,refs);
   return refs;
  }
@@ -267,6 +305,22 @@
    stPill.className='ov-pill ov-pill-wait';
    stPill.textContent='Đã quét QR';
    pillsEl.append(stPill);
+  }
+
+  if(b.locked){
+   const lockPill=document.createElement('span');
+   lockPill.className='ov-pill ov-pill-lock';
+   lockPill.textContent='🔒 Chỉ xem';
+   pillsEl.append(lockPill);
+  }
+
+  if(b.simMode==='virtual'){
+   const simPill=document.createElement('span');
+   simPill.className='ov-pill ov-pill-sim';
+   const mName=window.brainVirtualMap?.mapName?.(b.simMap);
+   simPill.textContent=mName?('Ảo · '+mName):'Mô hình ảo';
+   simPill.title=simPill.textContent;
+   pillsEl.append(simPill);
   }
 
   if(running){
@@ -306,6 +360,8 @@
   refs.card.classList.toggle('online',online);
   refs.card.classList.toggle('student',student);
   refs.card.classList.toggle('running',running);
+  refs.card.classList.toggle('locked',!!b.locked);
+  refs.card.classList.toggle('selected',selectedBays.has(b));
   refs.card.setAttribute('aria-label','Mở chỉnh sửa '+label);
 
   updatePills(refs.pills,b,running,alertText);
@@ -382,6 +438,32 @@
    }
   }
 
+  for(const sb of Array.from(selectedBays))if(!bays.includes(sb))selectedBays.delete(sb);
+  rootEl.classList.toggle('ov-selecting',multiMode);
+  if(selectModeBtn){
+   selectModeBtn.setAttribute('aria-pressed',String(multiMode));
+   selectModeBtn.textContent=multiMode?('☑ Đang chọn ('+selectedBays.size+')'):'☑ Chọn nhiều';
+  }
+  if(lockAllBtn){
+   const allLocked=bays.length>0&&bays.every(x=>x.locked);
+   lockAllBtn.setAttribute('aria-pressed',String(allLocked));
+   lockAllBtn.textContent=allLocked?'🔓 Mở khóa lớp':'🔒 Khóa cả lớp';
+   lockAllBtn.title=allLocked?'Cho phép tất cả học viên chỉnh sửa lại':'Khóa màn hình tất cả nhóm (chỉ xem, không tương tác)';
+  }
+  updateBulkBar(bays);
+
+  if(simControls){
+   const anyVirtual=bays.some(x=>x.simMode==='virtual');
+   const allVirtual=bays.length>0&&bays.every(x=>x.simMode==='virtual');
+   simControls.realBtn.setAttribute('aria-pressed',String(!allVirtual));
+   simControls.virtualBtn.setAttribute('aria-pressed',String(allVirtual));
+   simControls.mapBtn.hidden=!anyVirtual;
+   const firstVirtual=bays.find(x=>x.simMode==='virtual');
+   const curId=firstVirtual?.simMap||'straight';
+   simControls.currentMapId=curId;
+   simControls.mapBtn.textContent='🗺 '+(window.brainVirtualMap?.mapName?.(curId)||curId)+' ▾';
+  }
+
   if(visibleCards.length){
    gridEl.replaceChildren(...visibleCards);
   }else{
@@ -436,8 +518,209 @@
   timer=setInterval(sync,1000);
  }
 
+ function closeContextMenu(){
+  if(!ctxMenu)return;
+  ctxMenu.remove();
+  ctxMenu=null;
+ }
+
+ function openContextMenu(b,x,y,startRename){
+  closeContextMenu();
+  const bays=getBays();
+  const canRemove=bays.length>1;
+  const label=b.label||('Nhóm '+b.n);
+  const isVirtual=b.simMode==='virtual';
+  const hasHistory=!!(b.historyButton&&!b.historyButton.hidden);
+  const grantBtn=b.row?.querySelector('.grant');
+  const canGrant=!!(b.paired&&!isVirtual&&grantBtn&&!grantBtn.hidden);
+  const granted=grantBtn?.getAttribute('aria-pressed')==='true';
+
+  const menu=document.createElement('div');
+  menu.className='ov-ctx';
+  menu.setAttribute('role','menu');
+  menu.setAttribute('aria-label','Thao tác '+label);
+
+  const head=document.createElement('div');
+  head.className='ov-ctx-head';
+  head.textContent=label+(isVirtual?' · Mô hình ảo':b.connected?' · Brain đã nối':'');
+  menu.append(head);
+
+  const addItem=(icon,text,onClick,{danger=false,disabled=false}={})=>{
+   const btn=document.createElement('button');
+   btn.type='button';
+   btn.className='ov-ctx-item'+(danger?' danger':'');
+   btn.setAttribute('role','menuitem');
+   btn.disabled=!!disabled;
+   btn.innerHTML='<span aria-hidden="true"></span><span></span>';
+   btn.children[0].textContent=icon;
+   btn.children[1].textContent=text;
+   btn.onclick=e=>{
+    e.stopPropagation();
+    closeContextMenu();
+    onClick();
+   };
+   menu.append(btn);
+  };
+  const addSep=()=>{
+   const hr=document.createElement('div');
+   hr.className='ov-ctx-sep';
+   hr.setAttribute('role','separator');
+   menu.append(hr);
+  };
+
+  addItem('📂','Mở chỉnh sửa chi tiết',()=>{opts?.onSelect?.(b);close()});
+  addItem('✎','Đổi tên nhóm',()=>{startRename?.({stopPropagation(){}})});
+  addItem(b.locked?'🔓':'🔒',b.locked?'Mở khóa màn hình học viên':'Khóa màn hình (chỉ xem)',()=>{opts?.onLock?.([b],!b.locked);sync()});
+  addItem('📋','Phát bài nhóm này cho cả lớp',()=>{opts?.onBroadcast?.(b,bays.filter(x=>x!==b));sync()},{disabled:bays.length<=1});
+  addSep();
+
+  if(b.paired){
+   addItem('🔌','Ngắt học viên (đóng QR)',()=>{opts?.onAction?.(b,'qr');sync()});
+  }else if(b.auth){
+   addItem('📱','Xem mã QR nhóm',()=>{opts?.onAction?.(b,'show-qr');close()});
+   addItem('⊘','Thu hồi mã QR',()=>{opts?.onAction?.(b,'qr');sync()});
+  }else{
+   addItem('📱','Tạo mã QR cho nhóm',()=>{opts?.onAction?.(b,'qr')});
+  }
+
+  if(!isVirtual){
+   addItem('🗺','Lập trình ảo · Chọn sa bàn…',()=>{
+    window.brainVirtualMap?.openMapPicker?.({
+     currentId:b.simMap||'straight',
+     title:'Chọn sa bàn mô hình ảo · '+label,
+     onPick:(id,customBoard)=>{opts?.onModeOne?.(b,'virtual',id,customBoard);sync()}
+    });
+   });
+   addItem('🔵',b.connected?'Ngắt Bluetooth Brain':'Kết nối Bluetooth Brain',()=>{opts?.onAction?.(b,'connect');sync()});
+  }else{
+   addItem('🗺','Đổi sa bàn ảo…',()=>{
+    window.brainVirtualMap?.openMapPicker?.({
+     currentId:b.simMap||'straight',
+     title:'Đổi sa bàn mô hình ảo · '+label,
+     onPick:(id,customBoard)=>{opts?.onModeOne?.(b,'virtual',id,customBoard);sync()}
+    });
+   });
+   addItem('🤖','Chuyển về mô hình thực tế',()=>{opts?.onModeOne?.(b,'real',b.simMap);sync()});
+  }
+  addItem('▶',isVirtual?'Chạy mô hình ảo':'Chạy chương trình',()=>{opts?.onAction?.(b,'run');sync()});
+  addItem('■','Dừng robot',()=>{opts?.onStop?.(b);sync()});
+  if(canGrant){
+   addItem('🎮',granted?'Thu quyền chạy học viên':'Cấp quyền chạy học viên',()=>{opts?.onAction?.(b,'grant');sync()},{disabled:grantBtn.disabled});
+  }
+
+  addSep();
+  if(hasHistory){
+   addItem('◷','Xem lịch sử phiên',()=>{opts?.onAction?.(b,'history')});
+  }
+  addItem('💾','Tải bài (.goblocks)',()=>{opts?.onAction?.(b,'download')});
+
+  if(canRemove){
+   addSep();
+   addItem('✕','Xóa nhóm này',()=>{opts?.onRemove?.(b)},{danger:true});
+  }
+
+  document.body.append(menu);
+  ctxMenu=menu;
+
+  const rect=menu.getBoundingClientRect();
+  const left=Math.max(8,Math.min(x,window.innerWidth-rect.width-8));
+  const top=Math.max(8,Math.min(y,window.innerHeight-rect.height-8));
+  menu.style.left=left+'px';
+  menu.style.top=top+'px';
+  menu.querySelector('button:not(:disabled)')?.focus();
+ }
+
+ function updateBulkBar(bays){
+  if(!bulkBarEl)return;
+  const sel=bays.filter(b=>selectedBays.has(b));
+  bulkBarEl.hidden=!multiMode&&!sel.length;
+  if(bulkBarEl.hidden)return;
+  const label=bulkBarEl.querySelector('.ov-bulk-count');
+  if(label)label.textContent=sel.length?('Đã chọn '+sel.length+'/'+bays.length+' nhóm'):'Bấm vào các thẻ để chọn nhiều nhóm';
+  for(const btn of bulkBarEl.querySelectorAll('[data-need-sel]'))btn.disabled=!sel.length;
+  const delBtn=bulkBarEl.querySelector('[data-bulk="delete"]');
+  if(delBtn)delBtn.disabled=!sel.length||sel.length>=bays.length;
+ }
+
+ function createBulkBar(){
+  const bar=document.createElement('div');
+  bar.className='ov-bulk';
+  bar.hidden=true;
+  bar.setAttribute('role','region');
+  bar.setAttribute('aria-label','Thao tác hàng loạt');
+
+  const count=document.createElement('strong');
+  count.className='ov-bulk-count';
+
+  const selAll=document.createElement('button');
+  selAll.type='button';selAll.className='ov-bulk-btn';selAll.textContent='Chọn tất cả';
+  selAll.onclick=()=>{for(const b of getBays())selectedBays.add(b);sync()};
+
+  const clearSel=document.createElement('button');
+  clearSel.type='button';clearSel.className='ov-bulk-btn';clearSel.textContent='Bỏ chọn';
+  clearSel.onclick=()=>{selectedBays.clear();multiMode=false;sync()};
+
+  const getSelected=()=>getBays().filter(b=>selectedBays.has(b));
+
+  const lockBtn=document.createElement('button');
+  lockBtn.type='button';lockBtn.className='ov-bulk-btn ov-bulk-warn';lockBtn.dataset.needSel='1';
+  lockBtn.textContent='🔒 Khóa màn hình';
+  lockBtn.onclick=()=>{opts?.onLock?.(getSelected(),true);sync()};
+
+  const unlockBtn=document.createElement('button');
+  unlockBtn.type='button';unlockBtn.className='ov-bulk-btn';unlockBtn.dataset.needSel='1';
+  unlockBtn.textContent='🔓 Mở khóa';
+  unlockBtn.onclick=()=>{opts?.onLock?.(getSelected(),false);sync()};
+
+  const virtBtn=document.createElement('button');
+  virtBtn.type='button';virtBtn.className='ov-bulk-btn ov-bulk-primary';virtBtn.dataset.needSel='1';
+  virtBtn.textContent='🗺 Lập trình ảo…';
+  virtBtn.onclick=()=>{
+   const targets=getSelected();
+   if(!targets.length)return;
+   window.brainVirtualMap?.openMapPicker?.({
+    currentId:targets[0]?.simMap||'straight',
+    title:'Chọn sa bàn ảo cho '+targets.length+' nhóm đã chọn',
+    onPick:(id,customBoard)=>{
+     for(const b of targets)opts?.onModeOne?.(b,'virtual',id,customBoard);
+     sync();
+    }
+   });
+  };
+
+  const realBtn=document.createElement('button');
+  realBtn.type='button';realBtn.className='ov-bulk-btn';realBtn.dataset.needSel='1';
+  realBtn.textContent='🤖 Về thực tế';
+  realBtn.onclick=()=>{
+   for(const b of getSelected())opts?.onModeOne?.(b,'real',b.simMap);
+   sync();
+  };
+
+  const stopBtn=document.createElement('button');
+  stopBtn.type='button';stopBtn.className='ov-bulk-btn';stopBtn.dataset.needSel='1';
+  stopBtn.textContent='■ Dừng';
+  stopBtn.onclick=()=>{for(const b of getSelected())opts?.onStop?.(b);sync()};
+
+  const delBtn=document.createElement('button');
+  delBtn.type='button';delBtn.className='ov-bulk-btn ov-bulk-danger';delBtn.dataset.needSel='1';delBtn.dataset.bulk='delete';
+  delBtn.textContent='✕ Xóa';
+  delBtn.onclick=()=>{
+   const targets=getSelected();
+   if(!targets.length)return;
+   opts?.onRemoveMany?.(targets);
+   selectedBays.clear();
+   sync();
+  };
+
+  bar.append(count,selAll,clearSel,lockBtn,unlockBtn,virtBtn,realBtn,stopBtn,delBtn);
+  return bar;
+ }
+
  function close(){
   if(!rootEl||!opened)return;
+  closeContextMenu();
+  selectedBays.clear();
+  multiMode=false;
   opened=false;
   clearInterval(timer);
   timer=null;
@@ -473,6 +756,7 @@
   if(key==='Escape'){
    e.preventDefault();
    e.stopImmediatePropagation();
+   if(ctxMenu){closeContextMenu();return}
    close();
    return;
   }
@@ -535,6 +819,70 @@
   const controls=document.createElement('div');
   controls.className='ov-controls';
 
+  const simWrap=document.createElement('div');
+  simWrap.className='ov-sim';
+  simWrap.setAttribute('role','group');
+  simWrap.setAttribute('aria-label','Chế độ chạy tất cả nhóm');
+  const realBtn=document.createElement('button');
+  realBtn.type='button';
+  realBtn.textContent='🤖 Thực tế';
+  realBtn.setAttribute('aria-pressed','true');
+  const virtualBtn=document.createElement('button');
+  virtualBtn.type='button';
+  virtualBtn.textContent='🗺 Mô hình ảo';
+  virtualBtn.setAttribute('aria-pressed','false');
+  const mapBtn=document.createElement('button');
+  mapBtn.type='button';
+  mapBtn.className='ov-map-select';
+  mapBtn.setAttribute('aria-label','Chọn sa bàn mô hình ảo cho tất cả nhóm');
+  mapBtn.hidden=true;
+  mapBtn.textContent='🗺 Chọn sa bàn ▾';
+  const openAllMapModal=()=>{
+   const curId=simControls?.currentMapId||'straight';
+   window.brainVirtualMap?.openMapPicker?.({
+    currentId:curId,
+    title:'Chọn sa bàn mô hình ảo cho tất cả nhóm',
+    onPick:(id,customBoard)=>{opts?.onModeAll?.('virtual',id,customBoard);sync()}
+   });
+  };
+  realBtn.onclick=()=>{opts?.onModeAll?.('real',simControls?.currentMapId||'straight');sync()};
+  virtualBtn.onclick=()=>{
+   const bays=getBays();
+   const alreadyVirtual=bays.length>0&&bays.every(x=>x.simMode==='virtual');
+   if(!alreadyVirtual){
+    openAllMapModal();
+   }else{
+    opts?.onModeAll?.('virtual',simControls?.currentMapId||'straight');sync();
+   }
+  };
+  mapBtn.onclick=openAllMapModal;
+  window.addEventListener('brain-virtual-maps-ready',()=>sync());
+  simWrap.append(realBtn,virtualBtn,mapBtn);
+  simControls={realBtn,virtualBtn,mapBtn,currentMapId:'straight'};
+
+  selectModeBtn=document.createElement('button');
+  selectModeBtn.type='button';
+  selectModeBtn.className='ov-btn';
+  selectModeBtn.textContent='☑ Chọn nhiều';
+  selectModeBtn.setAttribute('aria-pressed','false');
+  selectModeBtn.onclick=()=>{
+   multiMode=!multiMode;
+   if(!multiMode)selectedBays.clear();
+   sync();
+  };
+
+  lockAllBtn=document.createElement('button');
+  lockAllBtn.type='button';
+  lockAllBtn.className='ov-btn ov-btn-lock';
+  lockAllBtn.textContent='🔒 Khóa cả lớp';
+  lockAllBtn.setAttribute('aria-pressed','false');
+  lockAllBtn.onclick=()=>{
+   const bays=getBays();
+   const allLocked=bays.length>0&&bays.every(x=>x.locked);
+   opts?.onLock?.(bays,!allLocked);
+   sync();
+  };
+
   const density=document.createElement('div');
   density.className='ov-density';
   density.setAttribute('role','group');
@@ -564,7 +912,7 @@
   closeBtn.textContent='Đóng (Esc)';
   closeBtn.onclick=()=>close();
 
-  controls.append(density,addBtn,closeBtn);
+  controls.append(simWrap,selectModeBtn,lockAllBtn,density,addBtn,closeBtn);
   bar.append(heading,filterBarEl,controls);
 
   const body=document.createElement('div');
@@ -573,11 +921,14 @@
   gridEl.className='ov-grid';
   body.append(gridEl);
 
-  rootEl.append(bar,body);
+  bulkBarEl=createBulkBar();
+  rootEl.append(bar,body,bulkBarEl);
   container.append(rootEl);
 
   if(!keyBound){
    document.addEventListener('keydown',onKeyDown,true);
+   document.addEventListener('pointerdown',e=>{if(ctxMenu&&!ctxMenu.contains(e.target))closeContextMenu()},true);
+   window.addEventListener('resize',closeContextMenu);
    keyBound=true;
   }
 
