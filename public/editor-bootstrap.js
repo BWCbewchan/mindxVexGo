@@ -17,19 +17,27 @@
     };
   } catch {}
 
-  // 2. Filter harmless VEXcode GO browser-mode noise (Electron-only V5/IQ compiler & user-cancelled BLE chooser)
+  // 2. Filter harmless VEXcode GO browser-mode noise & expected offline/BLE-cancel rejections
   try {
+    const NOISE_PATTERNS = [
+      'Failed to copy project files to working location',
+      'User cancelled the requestDevice() chooser',
+      'error adding robot config listener',
+      'No wheel size for this platform',
+      'NoBrainConnectedError'
+    ];
+    const isNoise = text => NOISE_PATTERNS.some(p => text.includes(p));
     const origConsoleError = console.error.bind(console);
     console.error = function (...args) {
-      const text = args.map(a => (typeof a === 'string' ? a : (a?.message || ''))).join(' ');
-      if (
-        text.includes('Failed to copy project files to working location') ||
-        text.includes('User cancelled the requestDevice() chooser')
-      ) {
-        return;
-      }
+      const text = args.map(a => (typeof a === 'string' ? a : (a?.message || a?.name || ''))).join(' ');
+      if (isNoise(text)) return;
       return origConsoleError(...args);
     };
+    window.addEventListener('unhandledrejection', function (event) {
+      const r = event.reason;
+      const text = (r && (r.name || r.message)) ? `${r.name || ''} ${r.message || ''}` : String(r || '');
+      if (isNoise(text)) event.preventDefault();
+    });
   } catch {}
 
   const bay=new URLSearchParams(location.search).get('brainBay');
