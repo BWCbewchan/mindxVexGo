@@ -1,8 +1,7 @@
 import {mkdirSync,readFileSync,renameSync,writeFileSync,existsSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
-import {homedir} from 'node:os';
+import {homedir,tmpdir,networkInterfaces} from 'node:os';
 import {randomUUID} from 'node:crypto';
-import {networkInterfaces} from 'node:os';
 import QRCode from 'qrcode';
 
 function lanNetworks(){
@@ -12,11 +11,29 @@ function lanNetworks(){
  return list.filter(n=>!/vEthernet|VirtualBox|VMware|WSL|Docker|Hyper-V|Tailscale|Loopback/i.test(n.name))
   .sort((a,b)=>Number(/wi-?fi|wireless|wlan/i.test(b.name))-Number(/wi-?fi|wireless|wlan/i.test(a.name)));
 }
-async function groupQr(key:string,address?:string){
+function isLocalOrigin(origin:string){
+ try{
+  const {hostname}=new URL(origin);
+  return hostname==='localhost'||hostname==='127.0.0.1'||hostname==='::1';
+ }catch{return false}
+}
+async function groupQr(key:string,address?:string,origin?:string){
+ if(origin&&!isLocalOrigin(origin)){
+  const cleanOrigin=origin.replace(/\/$/,'');
+  const url=cleanOrigin+'/brain-hub/student.html#'+key;
+  return {networks:[],urls:[{url,qr:await QRCode.toDataURL(url,{width:220,margin:4})}]};
+ }
  const networks=lanNetworks();
  const network=networks.find(n=>n.address===address)||networks[0];
- if(!network)return {networks,urls:[]};
- const url='http://'+network.address+':3100/brain-hub/student.html#'+key;
+ if(!network){
+  if(origin){
+   const url=origin.replace(/\/$/,'')+'/brain-hub/student.html#'+key;
+   return {networks:[],urls:[{url,qr:await QRCode.toDataURL(url,{width:220,margin:4})}]};
+  }
+  return {networks,urls:[]};
+ }
+ const port=origin?(new URL(origin).port||'3100'):'3100';
+ const url='http://'+network.address+(port?':'+port:'')+'/brain-hub/student.html#'+key;
  return {networks,urls:[{url,qr:await QRCode.toDataURL(url,{width:220,margin:4})}]};
 }
 type Control={grant:string,nonce:string,beat:number,student:number,phase:string,
@@ -28,15 +45,38 @@ type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:
 const defaultSim=():SimState=>({mode:'real',mapId:'straight',runId:0,stopId:0});
 const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',rconfig:[],workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
 // Only durable lesson data crosses a restart. Hardware grants and commands stay in memory.
-function folder(key:string){
- return join(process.env.BRAIN_HUB_DATA_DIR||join(homedir(),'.mindx-brain-hub'),key);
+let resolvedDataDir:string|null=null;
+function baseDataDir(){
+ if(resolvedDataDir)return resolvedDataDir;
+ const preferred=process.env.BRAIN_HUB_DATA_DIR||join(homedir(),'.mindx-brain-hub');
+ try{
+  mkdirSync(preferred,{recursive:true,mode:0o700});
+  resolvedDataDir=preferred;
+ }catch{
+  const fallback=join(tmpdir(),'mindx-brain-hub');
+  try{mkdirSync(fallback,{recursive:true,mode:0o700})}catch{}
+  resolvedDataDir=fallback;
+ }
+ return resolvedDataDir;
 }
+function folder(key:string){
+ return join(baseDataDir(),key);
+}
+const memorySnapshots=new Map<string,Map<number,Snapshot>>();
 function write(key:string,name:string,value:unknown){
- const dir=folder(key);
- mkdirSync(dir,{recursive:true,mode:0o700});
- const path=join(dir,name);
- writeFileSync(path+'.tmp',JSON.stringify(value),{mode:0o600,flush:true});
- renameSync(path+'.tmp',path);
+ if(/^\d+\.json$/.test(name)){
+  const rev=Number(name.slice(0,-5));
+  let map=memorySnapshots.get(key);
+  if(!map){map=new Map();memorySnapshots.set(key,map)}
+  map.set(rev,value as Snapshot);
+ }
+ try{
+  const dir=folder(key);
+  mkdirSync(dir,{recursive:true,mode:0o700});
+  const path=join(dir,name);
+  writeFileSync(path+'.tmp',JSON.stringify(value),{mode:0o600,flush:true});
+  renameSync(path+'.tmp',path);
+ }catch{}
 }
 function persist(slot:Slot){
  const {key,admin,client,revision,job,seen,sim,modeDrafts,locked}=slot;
@@ -44,14 +84,16 @@ function persist(slot:Slot){
  slots.set(key,slot);
 }
 function snapshot(key:string,n:number):Snapshot{
+ const mem=memorySnapshots.get(key)?.get(n);
+ if(mem)return mem;
  return JSON.parse(readFileSync(join(folder(key),n+'.json'),'utf8'));
 }
 function lookup(key:string){
  if(typeof key!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(key)||key.length!==36)return;
- const path=join(folder(key),'session.json');
- if(!existsSync(path)){slots.delete(key);return}
  const cached=slots.get(key);
  if(cached)return cached;
+ const path=join(folder(key),'session.json');
+ if(!existsSync(path))return;
  const saved=JSON.parse(readFileSync(path,'utf8'));
  const slot:Slot={...saved,key,seen:new Set<string>(saved.seen)};
  if(slot.revision)slot.draft=snapshot(key,slot.revision).content;
@@ -106,16 +148,21 @@ export async function GET(){
 }
 export async function POST(req:Request){
  const origin=req.headers.get('origin');
- if(process.env.NODE_ENV!=='development'||!origin||new URL(origin).host!==req.headers.get('host')||req.headers.get('content-type')!=='application/json')return reply({},403);
+ const contentType=(req.headers.get('content-type')||'').toLowerCase();
+ if(!origin||!contentType.startsWith('application/json'))return reply({},403);
+ let originHost='';
+ try{originHost=new URL(origin).host}catch{return reply({},403)}
+ const host=req.headers.get('host')||'';
+ const fwdHost=(req.headers.get('x-forwarded-host')||'').split(',')[0].trim();
+ if(originHost!==host&&originHost!==fwdHost)return reply({},403);
  if(Number(req.headers.get('content-length'))>512000)return reply({},413);
  const d=await req.json().catch(()=>null);
  if(!d||typeof d!=='object')return reply({},400);
- const local=/^http:\/\/(localhost|127\.0\.0\.1):3100$/.test(origin);
  const now=Date.now();
- if(d.action==='create'&&local){
+ if(d.action==='create'){
 
   const key=randomUUID(),admin=randomUUID();
-  const qr=await groupQr(key,d.address);
+  const qr=await groupQr(key,d.address,origin);
   if(!qr.urls.length){slots.delete(key);return reply({},503)}
   const hasDraft=validDraft(d.draft);
   const initMode=d.mode==='virtual'?'virtual':'real';
@@ -132,7 +179,7 @@ export async function POST(req:Request){
  const slot=lookup(d.key);
  if(!slot)return reply({},410);
  if(slot.control&&(now-slot.control.beat>4000||now-slot.control.student>5000))slot.control=undefined;
- if(local&&slot.admin===d.admin){
+ if(slot.admin===d.admin){
 
   if(d.action==='grant'){
    if(!slot.client||!slot.activeAt||now-slot.activeAt>4000||!slot.draft||slot.control)return reply({},409);
@@ -227,7 +274,7 @@ export async function POST(req:Request){
    persist(nextSlot);
    return reply({revision:nextRev});
   }
-  if(d.action==='network')return reply(await groupQr(d.key,d.address));
+  if(d.action==='network')return reply(await groupQr(d.key,d.address,origin));
   if(d.action==='close'){rmSync(folder(slot.key),{recursive:true,force:true});slots.delete(d.key);return reply({closed:true})}
   if(d.action==='clear'&&slot.job?.id===d.id)persist({...slot,job:undefined});
   if(d.action==='read'||d.action==='clear')return reply({paired:!!slot.client,online:!!slot.activeAt&&now-slot.activeAt<10000,
