@@ -1,4 +1,4 @@
-function studentControls(auth,session){
+function studentControls(auth,session,onDisconnect){
  const run=$('#run'),halt=$('#halt'),label=$('.remote output');
  let state={},epoch=0,pending=false;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
@@ -28,7 +28,13 @@ function studentControls(auth,session){
   if(!pending){
    const id=epoch;
    try{const next=await api({...auth,action:'access'});if(id===epoch){state=next;render()}}
-   catch{if(id===epoch){state.phase='offline';run.disabled=true;label.textContent='Mất liên lạc với laptop'}}
+   catch(e){
+    if(id===epoch){
+     state.phase='offline';run.disabled=true;halt.disabled=true;
+     if(/hết hạn|không có quyền/.test(e?.message||'')){onDisconnect?.(e.message);return}
+     label.textContent='Mất liên lạc với laptop';
+    }
+   }
   }
   if(document.body.isConnected)setTimeout(poll,state.allowed?550:1200);
  }

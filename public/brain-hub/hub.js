@@ -9,19 +9,63 @@ if(document.body.classList.contains('student')){
  window.addEventListener('hashchange',()=>location.reload());
  const key=location.hash.slice(1),client=localStorage.getItem('paired:'+key)||sessionStorage.getItem('paired:'+key)||token();
  localStorage.setItem('paired:'+key,client);
- const msg=$('span');
- let session;
+ const msg=$('span'),frame=$('iframe');
+ let session,disconnected=false;
  const room=localStorage.getItem('room:'+key)||sessionStorage.getItem('room:'+key)||token().slice(0,24);
  localStorage.setItem('room:'+key,room);
- $('iframe').src='/editor/index.html?brainBay=student&room='+room;
+ function leaveStudio(reason){
+  if(disconnected)return;
+  disconnected=true;
+  session?.close();
+  frame.hidden=true;
+  frame.src='about:blank';
+  frame.remove();
+  localStorage.removeItem('paired:'+key);
+  localStorage.removeItem('room:'+key);
+  localStorage.removeItem('brain-pending:'+key+':student');
+  sessionStorage.removeItem('paired:'+key);
+  sessionStorage.removeItem('room:'+key);
+  const run=$('#run'),halt=$('#halt'),out=$('.remote output');
+  if(run)run.disabled=true;
+  if(halt)halt.disabled=true;
+  if(out)out.textContent='Đã ngắt kết nối';
+  msg.textContent='Phiên đã kết thúc';
+  if(!$('.student-ended')){
+   const screen=document.createElement('div');
+   screen.className='student-ended';
+   screen.setAttribute('role','status');
+   const card=document.createElement('div');
+   card.className='student-ended-card';
+   const icon=document.createElement('div');
+   icon.className='student-ended-icon';
+   icon.textContent='✕';
+   const title=document.createElement('h1');
+   title.textContent='Đã ngắt kết nối khỏi nhóm';
+   const detail=document.createElement('p');
+   detail.textContent=(reason&&/không có quyền/.test(reason))
+    ?'Mã QR này đã được máy khác sử dụng hoặc không hợp lệ. Hãy hỏi giáo viên để nhận mã QR mới.'
+    :'Giáo viên đã ngắt kết nối phiên này. Bạn đã thoát khỏi Studio — hãy quét mã QR mới để vào lại nhóm.';
+   const home=document.createElement('a');
+   home.href='/';
+   home.textContent='Về trang chủ';
+   card.append(icon,title,detail,home);
+   screen.append(card);
+   document.body.append(screen);
+  }
+ }
  async function pair(){
   try{
    await api({action:'pair',key,client});
+   if(disconnected)return;
    msg.textContent='Đã ghép · Đang mở Studio';
-   session=collaborate($('iframe'),{key,client},msg);studentControls({key,client},session);
+   frame.src='/editor/index.html?brainBay=student&room='+room;
+   session=collaborate(frame,{key,client},msg,leaveStudio);
+   studentControls({key,client},session,leaveStudio);
   }catch(e){
    msg.textContent=e.message;
-   if(!/hết hạn|không có quyền/.test(e.message)){
+   if(/hết hạn|không có quyền/.test(e.message)){
+    leaveStudio(e.message);
+   }else{
     msg.textContent='Đang thử lại · Kiểm tra Wi-Fi của lớp';
     setTimeout(pair,2200);
    }
@@ -205,6 +249,14 @@ if(document.body.classList.contains('student')){
   }
  }
  function resetLive(b){
+  try{
+   const sharedDraft=b.room?.querySelector('iframe')?.contentWindow?.brainBay?.draft?.();
+   const localStudio=b.frame?.contentWindow?.brainBay;
+   if(sharedDraft&&localStudio?.canvas?.()&&localStudio?.applyDraft){
+    localStudio.applyDraft(sharedDraft).catch(()=>{});
+    localStorage.setItem(draftKey(b.n),sharedDraft);
+   }
+  }catch{}
   b.remote?.revoke();
   b.log?.reset();
   b.session?.close();b.room?.remove();b.room=null;b.session=null;
@@ -450,7 +502,12 @@ if(document.body.classList.contains('student')){
      await api({...b.auth,action:'close'}).catch(()=>{throw Error('Chưa thể thu hồi mã. Hãy kiểm tra kết nối.')});
      resetLive(b);b.auth=null;b.urls=[];b.network='';b.id=null;qr.textContent='QR nhóm'
     }else{
-     const {key,admin,urls,networks}=await api({action:'create',address});b.networks=networks;
+     let initialDraft;
+     try{
+      const studio=frame.contentWindow?.brainBay;
+      if(studio?.canvas?.())initialDraft=studio.draft();
+     }catch{}
+     const {key,admin,urls,networks}=await api({action:'create',address,draft:initialDraft});b.networks=networks;
      b.auth={key,admin};b.urls=urls;qr.textContent='Thu hồi QR';sync(b)
     }
     select(b);if(b.auth)$('#groups').scrollTop=0;
@@ -513,7 +570,11 @@ if(document.body.classList.contains('student')){
      if(ended||b.loadingLocal)return;
      try{
       const studio=frame.contentWindow.brainBay;
-      if(studio?.canvas())localStorage.setItem(draftKey(n),studio.draft());
+      if(studio?.canvas()){
+       const current=studio.draft();
+       localStorage.setItem(draftKey(n),current);
+       if(b.auth&&!b.paired&&!b.resuming)api({...b.auth,action:'seed',draft:current}).catch(()=>{});
+      }
      }catch{b.note='Không lưu được bài Studio trên máy'}
     },250);
    };

@@ -1,5 +1,5 @@
 // The shared editor has no Bluetooth access. Submitted jobs are separate snapshots.
-function collaborate(frame,auth,label){
+function collaborate(frame,auth,label,onDisconnect){
  const student=!!auth.client;
  let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0;
  const edits=[];
@@ -131,7 +131,7 @@ function collaborate(frame,auth,label){
   }catch(e){
    delay=1700;
    notify(e instanceof TypeError?'Đang kết nối lại · Kiểm tra Wi-Fi của lớp':'Chưa đồng bộ · '+e.message);
-   if(/hết hạn|không có quyền/.test(e.message)){closed=true;controls.hidden=true}
+   if(/hết hạn|không có quyền/.test(e.message)){closed=true;controls.hidden=true;onDisconnect?.(e.message)}
   }finally{inFlight=false;if(!closed)timer=setTimeout(tick,pending?40:delay);pending=false}
  }
  if(!student)frame.inert=true;

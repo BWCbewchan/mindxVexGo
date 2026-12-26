@@ -54,16 +54,20 @@ function lookup(key:string){
  slots.set(key,slot);
  return slot;
 }
+function validDraft(draft:unknown):draft is string{
+ if(typeof draft!=='string'||draft.length>450000)return false;
+ try{
+  const file=JSON.parse(draft);
+  return file.platform==='GO'&&file.mode==='Blocks'&&Array.isArray(file.rconfig)&&
+   typeof file.workspace==='string'&&/^<xml[ >]/.test(file.workspace);
+ }catch{return false}
+}
 function exchange(slot:Slot,d:{revision:number,draft?:string},actor='Học viên'){
  const revision=slot.revision||0;
  if(d.revision!==revision)return reply({revision,draft:slot.draft});
  if(d.draft!==undefined&&d.draft!==slot.draft){
   if(typeof d.draft!=='string'||d.draft.length>450000)return reply({},413);
-  try{
-   const file=JSON.parse(d.draft);
-   if(file.platform!=='GO'||file.mode!=='Blocks'||!Array.isArray(file.rconfig)||
-    typeof file.workspace!=='string'||!/^<xml[ >]/.test(file.workspace))return reply({},422);
-  }catch{return reply({},422)}
+  if(!validDraft(d.draft))return reply({},422);
   const next={...slot,draft:d.draft,revision:revision+1};
   write(slot.key,next.revision+'.json',{revision:next.revision,at:Date.now(),actor,content:d.draft});
   persist(next);
@@ -86,7 +90,10 @@ export async function POST(req:Request){
   const key=randomUUID(),admin=randomUUID();
   const qr=await groupQr(key,d.address);
   if(!qr.urls.length){slots.delete(key);return reply({},503)}
-  persist({key,admin,client:'',seen:new Set()});
+  const hasDraft=validDraft(d.draft);
+  const slot:Slot={key,admin,client:'',seen:new Set(),...(hasDraft?{draft:d.draft,revision:1}:{})};
+  if(hasDraft)write(key,'1.json',{revision:1,at:now,actor:'Giáo viên',content:d.draft});
+  persist(slot);
   return reply({key,admin,...qr});
  }
  const slot=lookup(d.key);
@@ -131,6 +138,14 @@ export async function POST(req:Request){
    const old=Number.isSafeInteger(d.target)&&d.target>0&&d.target<=(slot.revision||0)?snapshot(slot.key,d.target):null;
    if(!old)return reply({},404);
    return exchange(slot,{revision:d.revision,draft:old.content},'Khôi phục #'+old.revision);
+  }
+  if(d.action==='seed'&&!slot.client){
+   if(typeof d.draft!=='string'||d.draft.length>450000)return reply({},413);
+   if(!validDraft(d.draft))return reply({},422);
+   const next:Slot={...slot,draft:d.draft,revision:1};
+   write(slot.key,'1.json',{revision:1,at:now,actor:'Giáo viên',content:d.draft});
+   persist(next);
+   return reply({revision:1});
   }
   if(d.action==='edit'&&slot.draft)return exchange(slot,d,'Giáo viên');
   if(d.action==='network')return reply(await groupQr(d.key,d.address));
