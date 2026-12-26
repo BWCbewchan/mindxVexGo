@@ -184,9 +184,16 @@ if(document.body.classList.contains('student')){
    };
    const checkFocus=()=>reportPresence(document.hidden||!document.hasFocus()?'away':'active');
    document.addEventListener('visibilitychange',checkFocus);
+   document.addEventListener('freeze',()=>reportPresence('away'));
+   document.addEventListener('resume',checkFocus);
+   window.addEventListener('pageshow',checkFocus);
    window.addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus()&&document.activeElement!==frame)reportPresence('away')},120));
    window.addEventListener('focus',()=>reportPresence(document.hidden?'away':'active'));
    window.addEventListener('pagehide',()=>reportPresence('offline'));
+   const hb=setInterval(()=>{
+    if(disconnected){clearInterval(hb);return}
+    if(studentP2P?.isOpen?.())studentP2P.send({type:'ping',state:document.hidden||!document.hasFocus()?'away':'active'});
+   },2500);
    checkFocus();
   }catch(e){
    msg.textContent=e.message;
@@ -495,8 +502,16 @@ if(document.body.classList.contains('student')){
    b.p2p=window.brainP2P?.createHost({
     auth:b.auth,
     onMessage:m=>{
+     b.lastP2PBeat=Date.now();
      if(m.type==='draft'&&!b.locked)b.session?.receiveP2P?.(m);
-     else if(m.type==='presence'){
+     else if(m.type==='ping'){
+      const nextSt=m.state==='away'?'away':'active';
+      if(b.studentState!==nextSt){
+       b.studentState=nextSt;b.online=true;
+       b.network=nextSt==='away'?'⚠ Mất học viên (rời tab / tắt màn)':('Học viên đã kết nối Studio'+(b.p2pPath?' · ⚡ '+b.p2pPath:''));
+       b.refresh?.();updateGroupPicker();window.brainOverview?.sync();
+      }
+     }else if(m.type==='presence'){
       b.studentState=m.state==='away'?'away':m.state==='offline'?'offline':'active';
       b.online=b.studentState!=='offline';
       b.network=b.studentState==='away'
@@ -1051,6 +1066,11 @@ if(document.body.classList.contains('student')){
    after.disabled=before.disabled||!baseline;
    const issues=[];
    if(!online&&auto)issues.push('Mất Brain');
+   if(b.p2pPath&&b.lastP2PBeat&&Date.now()-b.lastP2PBeat>6500&&b.studentState==='active'){
+    b.studentState='away';
+    b.network='⚠ Mất học viên (mất tín hiệu / tắt màn)';
+    window.brainOverview?.sync();
+   }
    if(b.studentState==='away')issues.push('Mất học viên');
    else if(b.seen&&!b.online)issues.push('Mất học viên');
    let readings;
