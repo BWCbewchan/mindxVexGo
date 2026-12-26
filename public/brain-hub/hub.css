@@ -1450,3 +1450,37 @@ dialog.history::backdrop { background: rgba(12, 32, 56, .58); backdrop-filter: b
     min-height: 36px;
   }
 }
+
+.studio-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#dde8f5 1px, transparent 1px) 0 0 / 20px 20px, rgba(246, 250, 255, .92);
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+.studio-loader[hidden] { display: none; }
+.studio-loader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fff;
+  color: #124b83;
+  font-size: 13.5px;
+  font-weight: 700;
+  border: 1px solid #cde0f4;
+  box-shadow: 0 10px 28px rgba(16, 44, 78, .12);
+}
+.studio-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid #cde0f4;
+  border-top-color: #2e92f7;
+  animation: studio-spin .7s linear infinite;
+}
+@keyframes studio-spin { to { transform: rotate(360deg); } }

@@ -1,4 +1,5 @@
 const $=q=>document.querySelector(q);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
 function safeGet(s,k){try{return s.getItem(k)}catch{return null}}
 function safeSet(s,k,v){try{s.setItem(k,v)}catch{}}
 function safeDel(s,k){try{s.removeItem(k)}catch{}}
@@ -591,8 +592,20 @@ if(document.body.classList.contains('student')){
   Object.assign(b,{paired:false,watch:false,online:false,seen:false,resuming:false,studentState:'offline'});
   draw(b);
  }
+ const studioLoader=document.createElement('div');
+ studioLoader.className='studio-loader';
+ studioLoader.innerHTML='<div class="studio-loader-pill"><span class="studio-spin"></span><span>Đang tải không gian khối lệnh…</span></div>';
+ $('section')?.append(studioLoader);
+ function syncLoader(b){
+  if(!b){studioLoader.hidden=true;return}
+  const activeFrame=(b.paired&&b.room)?b.room.querySelector('iframe'):b.frame;
+  const ready=!!activeFrame?.contentWindow?.brainBay?.canvas?.();
+  studioLoader.hidden=ready;
+ }
+ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='vex-editor-ready'){const act=bays.find(x=>x.row.classList.contains('active'));if(act)syncLoader(act)}});
  function select(b){
   b.ensureFrame?.();
+  syncLoader(b);
   const wasActive=b.row.classList.contains('active');
   $('#current').textContent=b.label;
 
@@ -1334,7 +1347,7 @@ if(document.body.classList.contains('student')){
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)bays.forEach(b=>b.remote.revoke())});
  window.addEventListener('pagehide',()=>{bays.forEach(stop);captureLocal()});
- setInterval(()=>{bays.forEach(b=>b.refresh());updateGroupPicker()},500);
+ setInterval(()=>{bays.forEach(b=>b.refresh());updateGroupPicker();const act=bays.find(x=>x.row.classList.contains('active'));if(act&&!studioLoader.hidden)syncLoader(act)},500);
  setInterval(()=>bays.forEach(b=>{
   if(b.row.classList.contains('active')||!b.lastPoll||Date.now()-b.lastPoll>=4000){
    b.lastPoll=Date.now();sync(b);
@@ -1362,11 +1375,14 @@ if(document.body.classList.contains('student')){
   });
   (async()=>{
    const active=bays.find(x=>x.row.classList.contains('active'))||bays[0];
-   if(active)await waitReady(active,3500);
+   if(active)await waitReady(active,4500);
+   const actNow=bays.find(x=>x.row.classList.contains('active'));if(actNow)syncLoader(actNow);
+   await new Promise(r=>setTimeout(r,1500));
+   const idle=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:1200}):setTimeout(r,500));
    for(const b of [...bays]){
     if(ended)return;
     if(b.removing||b.frameLoaded)continue;
-    await new Promise(r=>setTimeout(r,350));
+    await idle();
     if(ended||b.removing||b.frameLoaded)continue;
     b.ensureFrame();
     await waitReady(b,3000);
