@@ -61,7 +61,12 @@ export default function Home(){
     <p className="lp-eyebrow">VEX GO · VEX IQ · LEGO · FLL · WRO</p>
     <h1>Lắp robot, lập trình, rồi mang đi <em>thi đấu.</em></h1>
     <p className="lp-lead">Một nơi cho cả buổi học robotics: lắp mô hình 3D từ chi tiết CAD thật, chạy code trên robot ảo hoặc robot thật, luyện thử thách và vào sa bàn thi đấu.</p>
-    <div className="lp-actions"><Link className="lp-btn lp-btn-lime" href="/assembly/projects">Bắt đầu lắp ráp <Arrow/></Link><Link className="lp-btn lp-btn-line" href="/challenges">Mở thử thách</Link><a className="lp-btn lp-btn-line" href="/iq-print/index.html">In 3D VEX IQ <Arrow/></a></div>
+    <div className="lp-actions">
+     <Link className="lp-btn lp-btn-lime" href="/assembly/projects">Bắt đầu lắp ráp <Arrow/></Link>
+     <a className="lp-btn lp-btn-dark" href="/brain-hub/index.html">Trạm giáo viên VEX GO <Arrow/></a>
+     <Link className="lp-btn lp-btn-line" href="/challenges">Mở thử thách</Link>
+     <a className="lp-btn lp-btn-line" href="/iq-print/index.html">In 3D VEX IQ <Arrow/></a>
+    </div>
    </div>
    <div className="lp-hero-visual">
     <figure className="lp-window">
@@ -114,6 +119,7 @@ export default function Home(){
    <div className="lp-teach">
     <div className="lp-teach-copy"><p className="lp-eyebrow lp-eyebrow-lime">DÀNH CHO GIÁO VIÊN</p><h2>Từ một mô hình đến cả một buổi học.</h2><p>72 bài học gốc và 496 câu hỏi luyện tập theo khóa ARM và PRE, 8 kịch bản STEM có bản in, lớp học với điểm thưởng và trình chiếu.</p></div>
     <ul className="lp-teach-links">
+     <li><a href="/brain-hub/index.html"><b>Trạm giáo viên VEX GO</b><small>Ghép nhóm bằng QR, cùng sửa bài trên mạng lớp</small><Arrow/></a></li>
      <li><a href="/simulation/teacher.html"><b>8 kịch bản STEM</b><small>Mục tiêu, hoạt động, gợi ý và bản in</small><Arrow/></a></li>
      <li><Link href="/classroom"><b>Điều hành lớp học</b><small>Điểm, nhóm, trình chiếu thành tích</small><Arrow/></Link></li>
      <li><Link href="/quiz"><b>Quiz & bài tập</b><small>Ôn tập theo từng buổi của khóa học</small><Arrow/></Link></li>

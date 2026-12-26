@@ -56,7 +56,23 @@
         button.className = 'studio-toolbar-button';
         button.dataset.action = action;
         button.textContent = label;
-        button.addEventListener('click',()=>post({type:'vex-toolbar-action',action}));
+        if(new URLSearchParams(location.search).has('brainBay')){
+          if(action!=='dock')continue;
+          const panel=document.createElement('div');
+          panel.className='bay-tools';panel.hidden=true;
+          for(const [key,title] of [['undo','Hoàn tác'],['redo','Làm lại'],['out','Thu nhỏ'],['in','Phóng to'],['center','Căn giữa'],['close','Đóng ×']]){
+            const tool=document.createElement('button');
+            tool.textContent=title;
+            tool.onclick=()=>key==='close'?button.click():window.brainBay?.dock(key);
+            panel.append(tool);
+          }
+          document.body.append(panel);
+          button.onclick=()=>{panel.hidden=!panel.hidden;toolbarState.dock=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden))};
+          toolbarState.dock=false;
+          if(document.documentElement.classList.contains('shared-go')){
+            button.classList.add('bay-toggle');document.body.append(button);continue;
+          }
+        }else button.addEventListener('click',()=>post({type:'vex-toolbar-action',action}));
         actions.append(button);
       }
       rightGroup.append(actions);

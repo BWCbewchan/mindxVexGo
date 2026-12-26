@@ -71,3 +71,28 @@ html, body { overscroll-behavior: none; overflow: clip; }
 .editor-mindx-logo img{inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important}
 /* Homework submissions run from when started; controller-shell actions are not hosted here. */
 html[data-homework="true"] .studio-toolbar-actions{display:none!important}
+@media(max-width:900px){
+ .brain-bay #side_panel.expanded{position:fixed!important;right:0!important;top:0;bottom:0;width:min(460px,100vw)!important;max-height:100dvh;z-index:50;background:#005da6;overflow:auto}
+ .brain-bay #rc_wizard_wrapper{overflow:auto}
+}
+.shared-go #dropdown_menu_brain_info_dropdown,.shared-go .topmenu .tool_play,.shared-go .topmenu .tool_pause,.shared-go .topmenu .tool_stop,.shared-go .studio-toolbar-actions,.shared-go #topmenu_right_group{display:none!important}
+@media(max-width:700px){
+ .shared-go .topmenu{height:46px!important;min-height:46px!important;flex-wrap:nowrap!important}
+ .shared-go .studio-home,.shared-go .topmenu .tool_activity,.shared-go .topmenu .tool_tutorial,.shared-go #workbook_name_group{display:none!important}
+}
+button.bay-toggle{position:fixed!important;right:8px;top:3px;z-index:45;min-height:40px;background:#174a77!important;color:white!important;border-radius:8px}
+.bay-tools:not([hidden]){display:grid;grid-template-columns:1fr 1fr;position:fixed;top:48px;right:8px;z-index:49;background:white;box-shadow:0 6px 24px #10284040;border-radius:12px;padding:8px;gap:5px}
+.bay-tools button{background:#eef5fb;color:#153c61;border:0;border-radius:7px;min-height:44px;padding:6px 10px;cursor:pointer}
+button.bay-toggle,.bay-tools:not([hidden]){z-index:10001!important}
+
+.brain-bay #dropdown_menu_brain_info_dropdown,.brain-bay .brain_button,.shared-go .brain_button{display:none!important}
+
+/* Shared editors send programs through the classroom relay. Native Drive is local BLE only. */
+.shared-go .tab_btn:has(img[src$="Go-remote-control.svg"]),
+.shared-go .studio-home,.shared-go .topmenu .tool_tutorial,.shared-go .topmenu .tool_builds,
+.shared-go .topmenu .bar_divider{display:none!important}
+.shared-go .topmenu{height:44px!important;min-height:44px!important;padding-right:86px!important;box-sizing:border-box;background:#005da6!important}
+.shared-go .topmenu .toolbar_btn{height:42px!important;min-height:0!important}
+.shared-go .topmenu .icon_caption{display:none!important}
+.shared-go button.bay-toggle{top:2px;right:6px}
+@media(max-width:560px){.shared-go .topmenu .tool_edit{display:none!important}}
