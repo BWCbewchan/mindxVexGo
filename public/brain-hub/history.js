@@ -216,7 +216,7 @@ function groupHistory(b){
     await new Promise(resolve=>setTimeout(resolve,80));
    }
    if(ticket!==serial||!box.open)return;
-   const studio=renderer.contentWindow.brainBay;
+   const studio=renderer.contentWindow?.brainBay;
    await studio.applyDraft(item.content);
    if(ticket!==serial||!box.open)return;
    const snap=serializeCanvas(renderer.contentWindow,studio.canvas());
@@ -230,7 +230,8 @@ function groupHistory(b){
  }
 
  function parse(item){
-  const file=JSON.parse(item.content);
+  let file=null;
+  try{file=JSON.parse(item.content)}catch{return}
   const xml=new DOMParser().parseFromString(file.workspace,'application/xml');
   const blocks=new Map([...xml.querySelectorAll('block')].map(x=>[x.id||x.getAttribute('id'),x.getAttribute('type')]));
   return {blocks,config:JSON.stringify(file.rconfig),fields:[...xml.querySelectorAll('field')].map(e=>e.textContent).join(' · ')};

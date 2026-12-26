@@ -1,4 +1,7 @@
 const $=q=>document.querySelector(q);
+function safeGet(s,k){try{return s.getItem(k)}catch{return null}}
+function safeSet(s,k,v){try{s.setItem(k,v)}catch{}}
+function safeDel(s,k){try{s.removeItem(k)}catch{}}
 async function api(data){
  const r=await fetch('/studio/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout?.(8000)});
  if(!r.ok)throw Error(({403:'Mã đã ghép hoặc không có quyền',409:'Giáo viên chưa xử lý bài trước',410:'Phiên hết hạn, hãy quét QR mới',503:'Hãy kết nối laptop với Wi-Fi hoặc LAN của lớp',412:'Bài hoặc quyền chạy đã thay đổi. Kiểm tra lại.',413:'Bài quá lớn',422:'Không đúng định dạng VEX GO'})[r.status]||'Trạm không khả dụng');
@@ -7,8 +10,8 @@ async function api(data){
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
 if(document.body.classList.contains('student')){
  window.addEventListener('hashchange',()=>location.reload());
- const key=location.hash.slice(1),client=localStorage.getItem('paired:'+key)||sessionStorage.getItem('paired:'+key)||token();
- localStorage.setItem('paired:'+key,client);
+ const key=location.hash.slice(1),client=safeGet(localStorage,'paired:'+key)||safeGet(sessionStorage,'paired:'+key)||token();
+ safeSet(localStorage,'paired:'+key,client);safeSet(sessionStorage,'paired:'+key,client);
  const msg=$('span'),frame=$('iframe'),studentFull=$('#student-fullscreen');
  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
  const canNativeFs=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled||document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
@@ -60,8 +63,8 @@ if(document.body.classList.contains('student')){
   syncStudentFsUI();
  }
  let session,studentP2P=null,disconnected=false,studentMap=null,lastSimRunId=null,lastSimStopId=null,lastSimMapId=null;
- const room=localStorage.getItem('room:'+key)||sessionStorage.getItem('room:'+key)||token().slice(0,24);
- localStorage.setItem('room:'+key,room);
+ const room=safeGet(localStorage,'room:'+key)||safeGet(sessionStorage,'room:'+key)||token().slice(0,24);
+ safeSet(localStorage,'room:'+key,room);safeSet(sessionStorage,'room:'+key,room);
  function ensureStudentMap(){
   if(!studentMap&&!disconnected&&window.brainVirtualMap?.create){
    studentMap=window.brainVirtualMap.create({
@@ -150,9 +153,9 @@ if(document.body.classList.contains('student')){
   frame.hidden=true;
   frame.src='about:blank';
   frame.remove();
-  localStorage.removeItem('paired:'+key);
-  localStorage.removeItem('room:'+key);
-  localStorage.removeItem('brain-pending:'+key+':student');
+  safeDel(localStorage,'paired:'+key);safeDel(sessionStorage,'paired:'+key);
+  safeDel(localStorage,'room:'+key);safeDel(sessionStorage,'room:'+key);
+  safeDel(localStorage,'brain-pending:'+key+':student');
   sessionStorage.removeItem('paired:'+key);
   sessionStorage.removeItem('room:'+key);
   const run=$('#run'),halt=$('#halt'),out=$('.remote output');
@@ -354,11 +357,11 @@ if(document.body.classList.contains('student')){
   if(b.simMode==='virtual'){
    if(b.row.classList.contains('active'))teacherMap?.stop?.();
    if(b.auth)api({...b.auth,action:'sim_stop'}).catch(()=>{});
-   try{if(b.frame.contentWindow?.brainBay?.running?.())b.frame.contentWindow.brainBay.stop()}catch{}
+   try{if(b.frame.contentWindow?.brainBay?.running?.())b.frame.contentWindow?.brainBay.stop()}catch{}
    b.note='Đã yêu cầu dừng mô hình ảo';
    return;
   }
-  try{b.frame.contentWindow.brainBay.stop();b.note='Đã yêu cầu dừng · Kiểm tra robot'}catch{b.note='Không xác nhận được · Kiểm tra robot'}
+  try{b.frame.contentWindow?.brainBay.stop();b.note='Đã yêu cầu dừng · Kiểm tra robot'}catch{b.note='Không xác nhận được · Kiểm tra robot'}
  }
  const toggle=$('#toggle'),backdrop=$('#sidebar-backdrop'),narrow=matchMedia('(max-width:1060px)');
  function syncBackdrop(){
@@ -482,7 +485,7 @@ if(document.body.classList.contains('student')){
   if(ended)return;
   for(const b of bays){
    try{
-    const studio=b.frame.contentWindow.brainBay;
+    const studio=b.frame.contentWindow?.brainBay;
     if(!b.loadingLocal&&studio?.canvas())localStorage.setItem(draftKey(b.n,b.simMode),studio.draft());
    }catch{b.note='Không lưu được bản Studio trên máy'}
   }
@@ -834,7 +837,7 @@ if(document.body.classList.contains('student')){
   let auto=false,connecting=false,nextTry=0,attempt=0;
   b.disableAuto=()=>{auto=false};
   async function link(retry){
-   const studio=frame.contentWindow.brainBay;
+   const studio=frame.contentWindow?.brainBay;
    if(!studio?.connect){b.note='Chờ Studio sẵn sàng';return}
    if(connecting)return;
    connecting=true;
@@ -849,7 +852,7 @@ if(document.body.classList.contains('student')){
    }
   }
   connect.onclick=async()=>{
-   const studio=frame.contentWindow.brainBay;
+   const studio=frame.contentWindow?.brainBay;
    if(auto||studio?.connected()){
     auto=false;stop(b);
     try{await studio?.disconnect();b.note='Đã tắt tự nối lại'}catch{b.note='Kiểm tra kết nối Brain'}
@@ -927,7 +930,7 @@ if(document.body.classList.contains('student')){
    if(local){
     b.loadingLocal=true;frame.inert=true;
     const wait=setInterval(async()=>{
-     const studio=frame.contentWindow.brainBay;
+     const studio=frame.contentWindow?.brainBay;
      if(!studio?.canvas())return;
      clearInterval(wait);
      try{await studio.applyDraft(local)}
@@ -949,7 +952,7 @@ if(document.body.classList.contains('student')){
     timeout=setTimeout(()=>{
      if(ended||b.loadingLocal)return;
      try{
-      const studio=frame.contentWindow.brainBay;
+      const studio=frame.contentWindow?.brainBay;
       if(studio?.canvas()){
        const current=studio.draft();
        localStorage.setItem(draftKey(n,b.simMode),current);
@@ -979,7 +982,7 @@ if(document.body.classList.contains('student')){
    if(b.simMode==='virtual'){
     return teacherMap?.isRunning?.()?'Đang chạy mô hình ảo':'';
    }
-   const hw=frame.contentWindow.brainBay;
+   const hw=frame.contentWindow?.brainBay;
    if(test||connecting||!hw?.connected())return 'Chờ Brain';
    if(hw.running())return 'Đang chạy';
    if(!b.online||!b.session?.synced)return 'Chờ đồng bộ';
@@ -1005,7 +1008,7 @@ if(document.body.classList.contains('student')){
    return ending||ended||reading||connecting||!studio?.power||!studio.connected()||studio.running()||b.remote.enabled||!!test;
   }
   function requestPower(){
-   const studio=frame.contentWindow.brainBay;
+   const studio=frame.contentWindow?.brainBay;
    if(blocked(studio))return;
    if(!confirm('Tắt Brain '+b.label+'? Học viên cần bật lại bằng tay.')||blocked(studio))return;
    b.remote.revoke();frame.inert=true;
@@ -1029,7 +1032,7 @@ if(document.body.classList.contains('student')){
   eye.after(measure);
   const stamp=ms=>new Date(ms).toLocaleTimeString('vi-VN',{hour12:false});
   async function capture(first){
-   const bridge=frame.contentWindow.brainBay;
+   const bridge=frame.contentWindow?.brainBay;
    if(reading||!bridge?.connected()||bridge.running()||b.remote.enabled)return;
    reading=true;before.disabled=after.disabled=true;
    try{
@@ -1054,7 +1057,7 @@ if(document.body.classList.contains('student')){
   before.onclick=()=>capture(true);
   after.onclick=()=>capture(false);
   b.refresh=()=>{
-   const bridge=frame.contentWindow.brainBay;
+   const bridge=frame.contentWindow?.brainBay;
    const online=bridge?.connected();
    if(b.connected&&!online){
     stop(b);nextTry=Date.now()+12000;
@@ -1162,7 +1165,7 @@ if(document.body.classList.contains('student')){
  };
  window.addEventListener('storage',e=>{
   if(e.key!==storageKey||ended)return;
-  if(!e.newValue||JSON.parse(e.newValue).lesson!==lesson){
+  let parsed=null;try{parsed=e.newValue?JSON.parse(e.newValue):null}catch{}if(!parsed||parsed.lesson!==lesson){
    ended=true;bays.forEach(stop);document.body.inert=true;
    $('#notice').textContent='Phiên đã đổi ở tab khác. Tải lại để tiếp tục.';
   }

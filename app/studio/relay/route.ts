@@ -51,7 +51,7 @@ type SimState={mode:'real'|'virtual',mapId:string,runId:number,stopId:number,cus
 type RtcSignal={offer?:string,answer?:string,hostIce:string[],guestIce:string[],epoch:number};
 type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
-type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal};
+type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal};
 const defaultSim=():SimState=>({mode:'real',mapId:'straight',runId:0,stopId:0});
 const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',rconfig:[],workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
 // Only durable lesson data crosses a restart. Hardware grants and commands stay in memory.
@@ -93,10 +93,11 @@ function persist(slot:Slot){
  write(key,'session.json',{key,admin,client,revision,job,seen:[...seen],sim:sim?{mode:sim.mode,mapId:sim.mapId,runId:0,stopId:0,customBoard:sim.customBoard}:undefined,modeDrafts,locked:!!locked});
  slots.set(key,slot);
 }
-function snapshot(key:string,n:number):Snapshot{
+function snapshot(key:string,n:number):Snapshot|null{
  const mem=memorySnapshots.get(key)?.get(n);
  if(mem)return mem;
- return JSON.parse(readFileSync(join(folder(key),n+'.json'),'utf8'));
+ try{return JSON.parse(readFileSync(join(folder(key),n+'.json'),'utf8'))}
+ catch{return null}
 }
 function lookup(key:string){
  if(typeof key!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(key)||key.length!==36)return;
@@ -104,11 +105,16 @@ function lookup(key:string){
  if(cached)return cached;
  const path=join(folder(key),'session.json');
  if(!existsSync(path))return;
- const saved=JSON.parse(readFileSync(path,'utf8'));
- const slot:Slot={...saved,key,seen:new Set<string>(saved.seen)};
- if(slot.revision)slot.draft=snapshot(key,slot.revision).content;
- slots.set(key,slot);
- return slot;
+ try{
+  const saved=JSON.parse(readFileSync(path,'utf8'));
+  const slot:Slot={...saved,key,seen:new Set<string>(Array.isArray(saved.seen)?saved.seen:[])};
+  if(slot.revision){
+   const snap=snapshot(key,slot.revision);
+   if(snap)slot.draft=snap.content;
+  }
+  slots.set(key,slot);
+  return slot;
+ }catch{return}
 }
 function validDraft(draft:unknown):draft is string{
  if(typeof draft!=='string'||draft.length>450000)return false;
@@ -199,7 +205,7 @@ export async function POST(req:Request){
    const modeDrafts:ModeDrafts={};
    if(hasDraft)modeDrafts[mode]=d.draft;
    existing={
-    key:d.key,admin:d.admin,client:typeof d.client==='string'?d.client:'',seen:new Set(),
+    key:d.key,admin:d.admin,client:typeof d.client==='string'?d.client:'',rehydrated:true,seen:new Set(),
     sim,modeDrafts,locked:!!d.locked,fullscreen:!!d.fullscreen,
     ...(hasDraft?{draft:d.draft,revision:Math.max(1,Number(d.revision)||1)}:{})
    };
@@ -240,6 +246,7 @@ export async function POST(req:Request){
    let size=0;
    for(let i=after+1;i<=(slot.revision||0)&&batch.length<150;i++){
     const item=snapshot(slot.key,i);
+    if(!item)continue;
     batch.push(item);size+=item.content.length;
     if(size>=450000)break;
    }
@@ -323,7 +330,14 @@ export async function POST(req:Request){
    return reply({answer:rtc.answer||'',ice:rtc.guestIce,epoch:rtc.epoch});
   }
   if(d.action==='network')return reply(await groupQr(d.key,d.address,origin));
-  if(d.action==='close'){rmSync(folder(slot.key),{recursive:true,force:true});slots.delete(d.key);return reply({closed:true})}
+  if(d.action==='close'){
+   closedKeys.add(d.key);
+   if(closedKeys.size>500){const first=closedKeys.values().next().value;if(first)closedKeys.delete(first)}
+   memorySnapshots.delete(d.key);
+   try{rmSync(folder(slot.key),{recursive:true,force:true})}catch{}
+   slots.delete(d.key);
+   return reply({closed:true});
+  }
   if(d.action==='clear'&&slot.job?.id===d.id)persist({...slot,job:undefined});
   if(d.action==='read'||d.action==='clear'){
    const alive=!!slot.activeAt&&now-slot.activeAt<12000&&slot.studentState!=='offline';
@@ -333,7 +347,8 @@ export async function POST(req:Request){
   }
  }
  if(typeof d.client!=='string'||!/^[0-9a-f]{48}$/.test(d.client))return reply({},403);
- if(d.action==='pair'&&!slot.client){persist({...slot,client:d.client});return reply({paired:true})}
+ if(d.action==='pair'&&!slot.client){persist({...slot,client:d.client,rehydrated:false});return reply({paired:true})}
+ if(!slot.client&&slot.rehydrated){slot.client=d.client;slot.rehydrated=false;persist(slot)}
  if(slot.client!==d.client)return reply({},403);
  if(d.action==='pair')return reply({paired:true});
  if(['access','start','halt'].includes(d.action)){

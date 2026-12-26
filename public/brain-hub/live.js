@@ -30,12 +30,12 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
   label.hidden=!student&&ok;
   ready=ok;
  }
- function bridge(){return frame.contentWindow.brainBay}
+ function bridge(){try{return frame.contentWindow?.brainBay}catch{return null}}
  function busy(){
   const doc=frame.contentDocument;
   return pointer||Date.now()<idleUntil||bridge()?.running()||
-   doc.querySelector('.blocklyDragging,.blocklyHtmlInput')||
-   doc.activeElement?.matches('input,textarea,[contenteditable=true]');
+   !!doc?.querySelector('.blocklyDragging,.blocklyHtmlInput')||
+   !!doc?.activeElement?.matches('input,textarea,[contenteditable=true]');
  }
  async function apply(data){
   const old=frame.inert;
@@ -73,13 +73,18 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
    if(!bay?.canvas()){notify('Đang mở Studio…');return}
    if(!resumed){
     resumed=true;
-    const pendingEdit=localStorage.getItem(pendingKey);
+    let pendingEdit=null;
+    try{pendingEdit=localStorage.getItem(pendingKey)}catch{}
     if(pendingEdit){
-     const saved=JSON.parse(pendingEdit);
-     await bay.applyDraft(saved.draft);
-     revision=saved.revision;
-     base='';
-     edits.push(bay.draft());
+     try{
+      const saved=JSON.parse(pendingEdit);
+      if(saved?.draft){
+       await bay.applyDraft(saved.draft);
+       revision=saved.revision||0;
+       base='';
+       edits.push(bay.draft());
+      }
+     }catch{try{localStorage.removeItem(pendingKey)}catch{}}
     }
    }
    if(!installed){
@@ -134,7 +139,7 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
     if(draft){base=draft;if(edits[0]===draft)edits.shift();if(edits.length)delay=40}
    }
    if(revision){
-    if(!edits.length&&bay.draft()===base&&localStorage.getItem(pendingKey))localStorage.removeItem(pendingKey);
+    try{if(!edits.length&&bay.draft()===base&&localStorage.getItem(pendingKey))localStorage.removeItem(pendingKey)}catch{}
     if(!(student&&result.locked))frame.inert=false;
     const p2pTag=p2p?.isOpen?.()?(' · ⚡ '+(p2p.getPath?.()||'LAN P2P')):'';
     notify(student?(result.locked?'🔒 Màn hình đang bị khóa · Chỉ xem':'Đã kết nối Studio'+p2pTag):('Đang cùng sửa · Quyền chạy do giáo viên quản lý'+p2pTag),true);
@@ -173,5 +178,5 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
  }
  if(!student)frame.inert=true;
  tick();
- return {refresh,receiveP2P,get revision(){return revision},get synced(){return ready&&!edits.length&&!closed&&!conflict&&!busy()&&bridge()?.draft()===base},get ready(){return ready},close(){window.removeEventListener('pagehide',checkpoint);localStorage.removeItem(pendingKey);closed=true;controls.remove()}};
+ return {refresh,receiveP2P,get revision(){return revision},get synced(){return ready&&!edits.length&&!closed&&!conflict&&!busy()&&bridge()?.draft()===base},get ready(){return ready},close(){window.removeEventListener('pagehide',checkpoint);try{localStorage.removeItem(pendingKey)}catch{}closed=true;controls.remove()}};
 }

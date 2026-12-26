@@ -28,7 +28,7 @@
    return {send:()=>false,isOpen:()=>false,getPath:()=>'',close(){}};
   }
 
-  let pc=null,dc=null,closed=false,open=false,path='',pollTimer=null;
+  let pc=null,dc=null,closed=false,open=false,path='',pollTimer=null,failCount=0;
   let localIce=[],remoteIceSeen=new Set(),remoteSet=false,offerSent=false,answerSent=false,epoch=0;
 
   function setState(nextOpen,nextPath=''){
@@ -95,16 +95,22 @@
     }
     const res=await api(body);
     if(closed||!pc)return;
+    failCount=0;
     if(res.epoch)epoch=res.epoch;
     if(res.answer&&!remoteSet){
      await pc.setRemoteDescription(JSON.parse(res.answer));
      remoteSet=true;
     }
     if(remoteSet)await addRemoteIce(res.ice);
-   }catch{}
+   }catch(e){
+    if(/hết hạn|không có quyền/.test(e?.message||'')){
+     if(++failCount>=4){closed=true;cleanupPc();return}
+    }else failCount=Math.min(failCount+1,6);
+   }
    if(!closed&&!open){
     clearTimeout(pollTimer);
-    pollTimer=setTimeout(()=>flushHost(false),450);
+    const delay=failCount?Math.min(5000,450*Math.pow(2,failCount)):450;
+    pollTimer=setTimeout(()=>flushHost(false),delay);
    }
   }
 
@@ -119,6 +125,7 @@
     }
     const res=await api(body);
     if(closed||!pc)return;
+    failCount=0;
     if(res.epoch&&epoch&&res.epoch!==epoch){
      start(false);
      return;
@@ -134,10 +141,15 @@
      await api({...auth,action:'rtc_guest',answer:JSON.stringify(pc.localDescription),ice:ansBatch.length?ansBatch:undefined});
     }
     if(remoteSet)await addRemoteIce(res.ice);
-   }catch{}
+   }catch(e){
+    if(/hết hạn|không có quyền/.test(e?.message||'')){
+     if(++failCount>=4){closed=true;cleanupPc();return}
+    }else failCount=Math.min(failCount+1,6);
+   }
    if(!closed&&!open){
     clearTimeout(pollTimer);
-    pollTimer=setTimeout(flushGuest,450);
+    const delay=failCount?Math.min(5000,450*Math.pow(2,failCount)):450;
+    pollTimer=setTimeout(flushGuest,delay);
    }
   }
 
@@ -175,9 +187,11 @@
 
   return {
    send(msg){
-    if(!open||!dc||dc.readyState!=='open')return false;
+    if(!open||!dc||dc.readyState!=='open'||dc.bufferedAmount>524288)return false;
     try{
-     dc.send(JSON.stringify(msg));
+     const payload=JSON.stringify(msg);
+     if(payload.length>220000)return false;
+     dc.send(payload);
      return true;
     }catch{return false}
    },

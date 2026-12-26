@@ -1,4 +1,37 @@
 (function () {
+  // 1. Prevent <svg preserveAspectRatio=""> console errors from VEXcode GO / Blockly icons
+  try {
+    const origSetAttr = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (name, value) {
+      if (name === 'preserveAspectRatio' && (value === '' || value == null)) {
+        return origSetAttr.call(this, name, 'xMidYMid meet');
+      }
+      return origSetAttr.call(this, name, value);
+    };
+    const origSetAttrNS = Element.prototype.setAttributeNS;
+    Element.prototype.setAttributeNS = function (ns, name, value) {
+      if (name === 'preserveAspectRatio' && (value === '' || value == null)) {
+        return origSetAttrNS.call(this, ns, name, 'xMidYMid meet');
+      }
+      return origSetAttrNS.call(this, ns, name, value);
+    };
+  } catch {}
+
+  // 2. Filter harmless VEXcode GO browser-mode noise (Electron-only V5/IQ compiler & user-cancelled BLE chooser)
+  try {
+    const origConsoleError = console.error.bind(console);
+    console.error = function (...args) {
+      const text = args.map(a => (typeof a === 'string' ? a : (a?.message || ''))).join(' ');
+      if (
+        text.includes('Failed to copy project files to working location') ||
+        text.includes('User cancelled the requestDevice() chooser')
+      ) {
+        return;
+      }
+      return origConsoleError(...args);
+    };
+  } catch {}
+
   const bay=new URLSearchParams(location.search).get('brainBay');
   if(bay&&/^(student|coach[0-9]{1,2}|[0-9]{1,2})$/.test(bay)){
     if(!/^\d+$/.test(bay)){
@@ -10,7 +43,10 @@
     const scope=room&&/^[a-f0-9]{24}$/.test(room)?bay+':'+room:bay;
     for(const name of ['getItem','setItem','removeItem']){
       const original=Storage.prototype[name];
-      Storage.prototype[name]=function(key,...args){return original.call(this,'brain-hub:'+scope+':'+key,...args)};
+      Storage.prototype[name]=function(key,...args){
+        try{return original.call(this,'brain-hub:'+scope+':'+key,...args)}
+        catch{return name==='getItem'?null:undefined}
+      };
     }
     const ble=navigator.bluetooth;
     if(ble && navigator.locks && /^\d+$/.test(bay)){

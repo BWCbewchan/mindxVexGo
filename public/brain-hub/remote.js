@@ -83,9 +83,9 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
  });
 }
 function teacherControls(b,button){
- const brain=()=>b.frame.contentWindow.brainBay;
- const editor=()=>b.room?.querySelector('iframe')?.contentWindow.brainBay;
- const config=()=>JSON.stringify(JSON.parse(editor().draft()).rconfig);
+ const brain=()=>{try{return b.frame?.contentWindow?.brainBay}catch{return null}};
+ const editor=()=>{try{return b.room?.querySelector('iframe')?.contentWindow?.brainBay}catch{return null}};
+ const config=()=>{try{const d=editor()?.draft?.();return d?JSON.stringify(JSON.parse(d).rconfig):''}catch{return ''}};
  let access,sequence=0,lastBeat=0,phase='ready',started=0,until=0;
  function revoke(reason){
   sequence++;
