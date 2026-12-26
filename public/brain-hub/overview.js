@@ -75,6 +75,7 @@
  }
 
  function renderBlocksSnapshot(b,iframe,studio){
+  if(!b.frameLoaded)b.ensureFrame?.();
   const win=iframe?.contentWindow;
   if(!win||!studio?.canvas)return {empty:true,reason:'Đang tải Studio…'};
   let root,bounds;

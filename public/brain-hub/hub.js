@@ -592,6 +592,7 @@ if(document.body.classList.contains('student')){
   draw(b);
  }
  function select(b){
+  b.ensureFrame?.();
   const wasActive=b.row.classList.contains('active');
   $('#current').textContent=b.label;
 
@@ -799,9 +800,10 @@ if(document.body.classList.contains('student')){
   const n=(Number.isInteger(saved?.n)&&saved.n>=1&&saved.n<=12&&!bays.some(x=>x.n===saved.n))?saved.n:nextGroupNumber();
   const customName=typeof saved?.name==='string'?saved.name.trim().replace(/\s+/g,' ').slice(0,32):'';
   const frame=document.createElement('iframe'),row=document.createElement('article');
-  frame.title='Studio '+(customName||('Nhóm '+n));frame.allow='bluetooth; fullscreen';frame.src='/editor/index.html?brainBay='+n+'&room='+lesson;
+  const frameUrl='/editor/index.html?brainBay='+n+'&room='+lesson;
+  frame.title='Studio '+(customName||('Nhóm '+n));frame.allow='bluetooth; fullscreen';
   row.innerHTML='<button>'+(customName||('Nhóm '+n))+'</button><button>Kết nối</button><button>Dừng</button><span></span><button>QR nhóm</button><button hidden>Tải bài</button><button hidden>Đã xử lý</button><small></small>';
-  const b={n,customName,label:customName||('Nhóm '+n),frame,row,note:'',network:'',simMode:saved?.simMode==='virtual'?'virtual':'real',simMap:(typeof saved?.simMap==='string'&&saved.simMap)?saved.simMap:'sandbox'};bays.push(b);
+  const b={n,customName,label:customName||('Nhóm '+n),frame,row,note:'',network:'',frameLoaded:false,ensureFrame(){if(b.frameLoaded||b.removing||ended)return;b.frameLoaded=true;frame.src=frameUrl},simMode:saved?.simMode==='virtual'?'virtual':'real',simMap:(typeof saved?.simMap==='string'&&saved.simMap)?saved.simMap:'sandbox'};bays.push(b);
   const [tab,connect,halt,qr,download,clear]=row.querySelectorAll('button');
   b.tabBtn=tab;
   tab.title='Bấm để sửa tên nhóm';
@@ -852,6 +854,7 @@ if(document.body.classList.contains('student')){
    }
   }
   connect.onclick=async()=>{
+   b.ensureFrame?.();
    const studio=frame.contentWindow?.brainBay;
    if(auto||studio?.connected()){
     auto=false;stop(b);
@@ -930,13 +933,15 @@ if(document.body.classList.contains('student')){
    if(local){
     b.loadingLocal=true;frame.inert=true;
     const wait=setInterval(async()=>{
+     if(b.removing||ended){clearInterval(wait);return}
+     if(!b.frameLoaded)return;
      const studio=frame.contentWindow?.brainBay;
      if(!studio?.canvas())return;
      clearInterval(wait);
      try{await studio.applyDraft(local)}
      catch{b.note='Không mở được bài Studio đã lưu'}
      finally{b.loadingLocal=false;frame.inert=!!b.watch||b.remote.enabled}
-    },150);
+    },50);
    }
    if(saved.auth){
     b.auth=saved.auth;b.network='Đang nối lại phiên lớp…';
@@ -1329,7 +1334,7 @@ if(document.body.classList.contains('student')){
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)bays.forEach(b=>b.remote.revoke())});
  window.addEventListener('pagehide',()=>{bays.forEach(stop);captureLocal()});
- setInterval(()=>{bays.forEach(b=>b.refresh());updateGroupPicker()},250);
+ setInterval(()=>{bays.forEach(b=>b.refresh());updateGroupPicker()},500);
  setInterval(()=>bays.forEach(b=>{
   if(b.row.classList.contains('active')||!b.lastPoll||Date.now()-b.lastPoll>=4000){
    b.lastPoll=Date.now();sync(b);
@@ -1346,8 +1351,28 @@ if(document.body.classList.contains('student')){
   select(bays[saved.active]||bays[0]);
   expand(!saved.compact);
   for(const b of bays)if(b.auth)resume(b);
- }else add();
+ }else{add();select(bays[0])}
  restoring=false;saveClass();
+ (function warmInactiveBays(){
+  const waitReady=(b,maxMs)=>new Promise(res=>{
+   const start=Date.now();
+   const t=setInterval(()=>{
+    if(ended||b.removing||Date.now()-start>maxMs||b.frame?.contentWindow?.brainBay?.canvas?.()){clearInterval(t);res()}
+   },120);
+  });
+  (async()=>{
+   const active=bays.find(x=>x.row.classList.contains('active'))||bays[0];
+   if(active)await waitReady(active,3500);
+   for(const b of [...bays]){
+    if(ended)return;
+    if(b.removing||b.frameLoaded)continue;
+    await new Promise(r=>setTimeout(r,350));
+    if(ended||b.removing||b.frameLoaded)continue;
+    b.ensureFrame();
+    await waitReady(b,3000);
+   }
+  })();
+ })();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)captureLocal()});
  for(const b of bays)sessionStorage.removeItem(storageKey+':'+b.n);
 }

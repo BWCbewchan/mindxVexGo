@@ -24,15 +24,21 @@
       'User cancelled the requestDevice() chooser',
       'error adding robot config listener',
       'No wheel size for this platform',
-      'NoBrainConnectedError'
+      'NoBrainConnectedError',
+      'Unrecognized platform. Cannot retrieve text help data',
+      'skipping monitor position - no virtical spacing',
+      'robomatter: nextTick not available',
+      'rmhelpers:'
     ];
     const isNoise = text => NOISE_PATTERNS.some(p => text.includes(p));
-    const origConsoleError = console.error.bind(console);
-    console.error = function (...args) {
-      const text = args.map(a => (typeof a === 'string' ? a : (a?.message || a?.name || ''))).join(' ');
-      if (isNoise(text)) return;
-      return origConsoleError(...args);
-    };
+    for (const level of ['error', 'warn', 'log']) {
+      const orig = console[level].bind(console);
+      console[level] = function (...args) {
+        const text = args.map(a => (typeof a === 'string' ? a : (a?.message || a?.name || ''))).join(' ');
+        if (isNoise(text)) return;
+        return orig(...args);
+      };
+    }
     window.addEventListener('unhandledrejection', function (event) {
       const r = event.reason;
       const text = (r && (r.name || r.message)) ? `${r.name || ''} ${r.message || ''}` : String(r || '');
