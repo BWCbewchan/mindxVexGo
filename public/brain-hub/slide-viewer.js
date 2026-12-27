@@ -1,8 +1,18 @@
-/* Brain Hub Slide Sharing (PDF / PPT / Google Slides / Drive / Canva) */
+/* Brain Hub Full-Screen Slide Mode (PDF.js + Iframe Fallback + Live Progress) */
 (function () {
  'use strict';
 
  const RECENT_KEY = 'brain-hub:recent-slides:v1';
+ const PDFJS_SCRIPT_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+ const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const PDFJS_LOAD_TIMEOUT_MS = 8000;
+ const PDF_DOC_TIMEOUT_MS = 15000;
+ const THUMB_MAX_W = 320;
+ const THUMB_MAX_H = 220;
+ const THUMB_QUALITY = 0.62;
+ const THUMB_MAX_LEN = 42000;
+ const PROGRESS_DEBOUNCE_MS = 220;
+ const TEACHER_PAGE_DEBOUNCE_MS = 120;
 
  function safeUrl(raw) {
   if (typeof raw !== 'string') return '';
@@ -36,7 +46,8 @@
   }
 
   // Google Drive file
-  const gDrive = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+  const gDrive = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)
+   || url.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]+)/);
   if (gDrive) {
    return {
     url,
@@ -84,10 +95,47 @@
   return {
    url,
    kind: 'web',
-   badge: 'Liên kết Slide',
+   badge: 'Slide',
    embedUrl: url,
    altUrl: `https://docs.google.com/gview?embedded=true&url=${enc}`
   };
+ }
+
+ function resolvePdfProxyUrl(rawUrl) {
+  const url = safeUrl(rawUrl);
+  if (!url) return null;
+  const lower = url.toLowerCase();
+
+  // PowerPoint & Canva always use iframe viewer
+  if (/\.(pptx?|ppsx?)(\?|#|$)/i.test(lower)) return null;
+  if (/canva\.com\/design\//i.test(url)) return null;
+
+  // Google Slides -> PDF export via proxy
+  const gSlides = url.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+  if (gSlides && gSlides[1] && gSlides[1] !== 'e') {
+   return '/studio/slide-proxy?url=' + encodeURIComponent('https://docs.google.com/presentation/d/' + gSlides[1] + '/export/pdf');
+  }
+
+  // Google Drive -> direct download via proxy (falls back to iframe if private or non-PDF)
+  const gDrive = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)
+   || url.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]+)/);
+  if (gDrive && gDrive[1]) {
+   return '/studio/slide-proxy?url=' + encodeURIComponent('https://drive.google.com/uc?export=download&id=' + gDrive[1]);
+  }
+
+  // Direct .pdf URL
+  if (/\.pdf(\?|#|$)/i.test(lower)) {
+   const clean = url.split('#')[0];
+   try {
+    const parsed = new URL(clean, location.origin);
+    if (parsed.origin === location.origin) return clean;
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+     return '/studio/slide-proxy?url=' + encodeURIComponent(parsed.href);
+    }
+   } catch {}
+  }
+
+  return null;
  }
 
  function deriveTitle(url) {
@@ -119,7 +167,62 @@
  }
 
  /* =========================================================
-    Teacher Slide Modal (Overview)
+    Lazy PDF.js v3.11.174 (UMD) Loader
+    ========================================================= */
+ let pdfJsPromise = null;
+
+ function loadPdfJs() {
+  if (window.pdfjsLib) {
+   if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+   }
+   return Promise.resolve(window.pdfjsLib);
+  }
+  if (pdfJsPromise) return pdfJsPromise;
+
+  pdfJsPromise = new Promise((resolve, reject) => {
+   let settled = false;
+   const script = document.createElement('script');
+   script.src = PDFJS_SCRIPT_URL;
+   script.async = true;
+
+   const timer = setTimeout(() => {
+    if (settled) return;
+    settled = true;
+    script.remove();
+    reject(new Error('PDF.js load timeout'));
+   }, PDFJS_LOAD_TIMEOUT_MS);
+
+   script.onload = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    if (window.pdfjsLib) {
+     if (window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+     }
+     resolve(window.pdfjsLib);
+    } else {
+     reject(new Error('PDF.js global unavailable'));
+    }
+   };
+
+   script.onerror = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    script.remove();
+    reject(new Error('PDF.js load failed'));
+   };
+
+   document.head.append(script);
+  });
+
+  return pdfJsPromise;
+ }
+
+ /* =========================================================
+    Teacher Slide Picker Modal
     ========================================================= */
  let modalEl = null;
 
@@ -130,15 +233,15 @@
   overlay.className = 'slide-modal-backdrop';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', 'Gửi slide tới học viên');
+  overlay.setAttribute('aria-label', 'Chế độ chiếu Slide toàn màn hình');
 
   const box = document.createElement('div');
   box.className = 'slide-modal';
 
   const head = document.createElement('div');
   head.className = 'slide-modal-head';
-  head.innerHTML = '<div><strong>📑 Gửi Slide (PDF / PPT)</strong><small></small></div><button type="button" class="slide-modal-close" aria-label="Đóng">✕</button>';
-  head.querySelector('small').textContent = 'Đích gửi: ' + (targetLabel || 'Tất cả nhóm');
+  head.innerHTML = '<div><strong>📑 Chế độ xem Slide toàn màn hình (PDF / PPT)</strong><small></small></div><button type="button" class="slide-modal-close" aria-label="Đóng">✕</button>';
+  head.querySelector('small').textContent = 'Áp dụng cho: ' + (targetLabel || 'Tất cả nhóm');
 
   const body = document.createElement('div');
   body.className = 'slide-modal-body';
@@ -156,13 +259,19 @@
   const titleInput = titleField.querySelector('input');
   if (currentSlide?.title) titleInput.value = currentSlide.title;
 
+  const followOpt = document.createElement('label');
+  followOpt.className = 'slide-follow-opt';
+  followOpt.innerHTML = '<input type="checkbox"> <span><b>👁 Học viên tự động theo trang slide của giáo viên</b> <small>(Khi thầy lật trang, toàn bộ máy học viên nhảy theo ngay lập tức)</small></span>';
+  const followInput = followOpt.querySelector('input');
+  followInput.checked = currentSlide ? !!currentSlide.follow : true;
+
   const errorEl = document.createElement('p');
   errorEl.className = 'slide-error';
   errorEl.hidden = true;
 
   const hintEl = document.createElement('p');
   hintEl.className = 'slide-hint';
-  hintEl.textContent = 'Mẹo: Link PDF, PowerPoint (.ppt/.pptx), Google Slides hoặc Google Drive cần để quyền "Bất kỳ ai có đường dẫn đều xem được".';
+  hintEl.textContent = 'Khi bật chế độ này, slide sẽ chiếu toàn màn hình trên máy học viên (code vẫn được giữ nguyên). Chuyển lại Thực tế hoặc Mô hình ảo bất kỳ lúc nào để học viên tiếp tục lập trình.';
 
   const recentWrap = document.createElement('div');
   recentWrap.className = 'slide-recent';
@@ -170,7 +279,7 @@
   if (recent.length) {
    const rTitle = document.createElement('div');
    rTitle.className = 'slide-recent-title';
-   rTitle.textContent = 'Slide đã gửi gần đây';
+   rTitle.textContent = 'Slide đã chiếu gần đây';
    const rList = document.createElement('div');
    rList.className = 'slide-recent-list';
    for (const item of recent) {
@@ -198,7 +307,7 @@
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
   clearBtn.className = 'slide-btn-clear';
-  clearBtn.textContent = '✕ Tắt slide đang mở';
+  clearBtn.textContent = '↩ Tắt slide · Quay lại lập trình';
   clearBtn.hidden = !onClear;
   clearBtn.onclick = () => {
    onClear?.();
@@ -214,7 +323,7 @@
   const sendBtn = document.createElement('button');
   sendBtn.type = 'button';
   sendBtn.className = 'slide-btn-send';
-  sendBtn.textContent = '📑 Gửi tới học viên';
+  sendBtn.textContent = '📑 Chiếu slide toàn màn hình';
 
   function updateKind() {
    const info = analyzeSlideUrl(urlInput.value);
@@ -235,8 +344,17 @@
     return;
    }
    const title = titleInput.value.trim().slice(0, 80) || deriveTitle(info.url);
+   const startPage = currentSlide?.url === info.url
+    ? Math.max(1, parseInt(currentSlide.page, 10) || 1)
+    : 1;
    saveRecent(info.url, title);
-   onSend?.({ url: info.url, title, at: Date.now() });
+   onSend?.({
+    url: info.url,
+    title,
+    at: Date.now(),
+    follow: !!followInput.checked,
+    page: startPage
+   });
    close();
   }
 
@@ -246,7 +364,7 @@
   titleInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
 
   foot.append(clearBtn, cancelBtn, sendBtn);
-  body.append(urlField, titleField, errorEl, hintEl);
+  body.append(urlField, titleField, followOpt, errorEl, hintEl);
   if (recent.length) body.append(recentWrap);
   box.append(head, body, foot);
   overlay.append(box);
@@ -270,150 +388,1298 @@
  }
 
  /* =========================================================
-    Student Floating Slide Viewer
+    Full-Screen Slide Stage (Student & Teacher Workspace)
     ========================================================= */
- function createStudentViewer() {
+ function createStage({ container, role, onChangeSlide, onExitSlide, onProgress, onToggleFollow, onTeacherPage } = {}) {
+  let destroyed = false;
   let current = null;
-  let useAlt = false;
-  let minimized = false;
-  let maximized = false;
+  let currentInfo = null;
+  let loadSeq = 0;
 
-  const win = document.createElement('div');
-  win.className = 'student-slide-win';
-  win.hidden = true;
+  // Viewer mode state
+  let useAlt = false;
+  let usingPdf = false;
+  let manualIframe = false;
+  let viewMode = 'scroll'; // 'scroll' | 'single'
+  let savedViewModeBeforeFollow = 'scroll';
+  let wasFollowing = false;
+
+  // PDF.js state
+  let pdfDoc = null;
+  let pdfLoadingTask = null;
+  let totalPages = 0;
+  let currentPage = 1;
+  let defaultRatio = 16 / 9;
+  let pageEls = [];
+  const pageRatios = new Map();
+  const pageStates = new Map(); // pageNum -> { renderTask, renderKey, canvas, rendering, gen }
+  const thumbCache = new Map(); // pageNum -> jpeg dataUrl
+  let intersectionObs = null;
+  let resizeObs = null;
+  let resizeTimer = null;
+  let scrollRaf = 0;
+  let programmaticScrollUntil = 0;
+
+  // Progress & teacher page broadcast state
+  let progressTimer = null;
+  let lastProgress = null;
+  let lastReportedKey = '';
+  let teacherPageTimer = null;
+  let lastTeacherPageKey = '';
+  const thumbCanvas = document.createElement('canvas');
+  const thumbCtx = thumbCanvas.getContext('2d');
+
+  const isStudentFollowing = () => role !== 'teacher' && !!current?.follow;
+
+  /* ---------- DOM Structure ---------- */
+  const stage = document.createElement('div');
+  stage.className = 'slide-stage ' + (role === 'teacher' ? 'is-teacher' : 'is-student');
+  stage.hidden = true;
 
   const bar = document.createElement('div');
-  bar.className = 'student-slide-bar';
+  bar.className = 'slide-stage-bar';
 
   const titleEl = document.createElement('div');
-  titleEl.className = 'student-slide-title';
-  titleEl.innerHTML = '<span class="student-slide-badge">Slide</span><strong></strong>';
+  titleEl.className = 'slide-stage-title';
+  titleEl.innerHTML = '<span class="slide-stage-badge">Slide</span><strong></strong>';
+  const badgeEl = titleEl.querySelector('.slide-stage-badge');
+  const titleTextEl = titleEl.querySelector('strong');
 
+  // Compact Page Navigator
+  const navEl = document.createElement('div');
+  navEl.className = 'slide-stage-nav';
+  navEl.setAttribute('aria-label', 'Điều hướng trang slide');
+
+  const navPrevBtn = document.createElement('button');
+  navPrevBtn.type = 'button';
+  navPrevBtn.className = 'slide-nav-btn slide-nav-prev';
+  navPrevBtn.textContent = '◀';
+  navPrevBtn.title = 'Trang trước';
+  navPrevBtn.setAttribute('aria-label', 'Trang trước');
+
+  const navPageWrap = document.createElement('label');
+  navPageWrap.className = 'slide-nav-page';
+  navPageWrap.title = 'Nhập số trang để chuyển nhanh';
+
+  const navPrefix = document.createElement('span');
+  navPrefix.className = 'slide-nav-prefix';
+  navPrefix.textContent = 'Trang';
+
+  const navInput = document.createElement('input');
+  navInput.type = 'number';
+  navInput.className = 'slide-nav-input';
+  navInput.min = '1';
+  navInput.step = '1';
+  navInput.value = '1';
+  navInput.setAttribute('inputmode', 'numeric');
+  navInput.setAttribute('aria-label', 'Số trang hiện tại');
+
+  const navTotalEl = document.createElement('span');
+  navTotalEl.className = 'slide-nav-total';
+  navTotalEl.textContent = '/ 1';
+  navTotalEl.hidden = true;
+
+  navPageWrap.append(navPrefix, navInput, navTotalEl);
+
+  const navNextBtn = document.createElement('button');
+  navNextBtn.type = 'button';
+  navNextBtn.className = 'slide-nav-btn slide-nav-next';
+  navNextBtn.textContent = '▶';
+  navNextBtn.title = 'Trang sau';
+  navNextBtn.setAttribute('aria-label', 'Trang sau');
+
+  navEl.append(navPrevBtn, navPageWrap, navNextBtn);
+
+  // Toolbar Actions
   const tools = document.createElement('div');
-  tools.className = 'student-slide-tools';
+  tools.className = 'slide-stage-tools';
+
+  const modeBtn = document.createElement('button');
+  modeBtn.type = 'button';
+  modeBtn.className = 'slide-mode-btn';
+  modeBtn.textContent = '📄 Từng trang';
+  modeBtn.title = 'Chuyển chế độ xem từng trang / cuộn dọc';
+  modeBtn.setAttribute('aria-pressed', 'false');
+  modeBtn.hidden = true;
 
   const switchBtn = document.createElement('button');
   switchBtn.type = 'button';
+  switchBtn.className = 'slide-switch-btn';
   switchBtn.title = 'Đổi trình xem nếu slide chưa hiển thị';
-  switchBtn.textContent = '🔄';
+  switchBtn.textContent = '🔄 Đổi trình xem';
 
   const openTabBtn = document.createElement('a');
-  openTabBtn.className = 'student-slide-link';
+  openTabBtn.className = 'slide-stage-link';
   openTabBtn.target = '_blank';
   openTabBtn.rel = 'noopener noreferrer';
   openTabBtn.title = 'Mở trong tab mới';
-  openTabBtn.textContent = '↗';
+  openTabBtn.textContent = '↗ Tab mới';
 
-  const maxBtn = document.createElement('button');
-  maxBtn.type = 'button';
-  maxBtn.title = 'Phóng to / Thu nhỏ';
-  maxBtn.textContent = '⛶';
+  tools.append(modeBtn, switchBtn, openTabBtn);
 
-  const minBtn = document.createElement('button');
-  minBtn.type = 'button';
-  minBtn.title = 'Thu gọn xuống góc để lập trình';
-  minBtn.textContent = '—';
+  let followBtn = null;
+  let followBannerEl = null;
 
-  tools.append(switchBtn, openTabBtn, maxBtn, minBtn);
-  bar.append(titleEl, tools);
+  if (role === 'teacher') {
+   followBtn = document.createElement('button');
+   followBtn.type = 'button';
+   followBtn.className = 'slide-stage-follow';
+   followBtn.setAttribute('aria-pressed', 'false');
+   followBtn.textContent = '👁 Tự do lướt';
+   followBtn.onclick = () => {
+    if (!current) return;
+    const nextFollow = !current.follow;
+    current.follow = nextFollow;
+    syncFollowUI();
+    onToggleFollow?.(nextFollow, currentPage);
+   };
 
+   const changeBtn = document.createElement('button');
+   changeBtn.type = 'button';
+   changeBtn.className = 'slide-stage-change';
+   changeBtn.textContent = '📑 Đổi slide';
+   changeBtn.onclick = () => onChangeSlide?.();
+
+   const exitBtn = document.createElement('button');
+   exitBtn.type = 'button';
+   exitBtn.className = 'slide-stage-exit';
+   exitBtn.textContent = '↩ Quay lại lập trình';
+   exitBtn.onclick = () => onExitSlide?.();
+
+   tools.append(followBtn, changeBtn, exitBtn);
+   bar.append(titleEl, navEl, tools);
+  } else {
+   followBannerEl = document.createElement('span');
+   followBannerEl.className = 'slide-follow-banner';
+   followBannerEl.textContent = '👁 Theo màn hình giáo viên';
+   followBannerEl.hidden = true;
+   bar.append(titleEl, followBannerEl, navEl, tools);
+  }
+
+  // Body: Iframe + PDF.js Reader + Single-Slide Controls + Loader
   const body = document.createElement('div');
-  body.className = 'student-slide-body';
+  body.className = 'slide-stage-body';
+
   const iframe = document.createElement('iframe');
-  iframe.title = 'Slide bài học';
+  iframe.className = 'slide-stage-iframe';
+  iframe.title = 'Slide bài học toàn màn hình';
   iframe.allow = 'fullscreen';
   iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-  body.append(iframe);
 
-  win.append(bar, body);
+  const pdfView = document.createElement('div');
+  pdfView.className = 'slide-pdf-view is-scroll';
+  pdfView.tabIndex = -1;
+  pdfView.hidden = true;
 
-  const pill = document.createElement('button');
-  pill.type = 'button';
-  pill.className = 'student-slide-pill';
-  pill.hidden = true;
-  pill.innerHTML = '<span>📑</span><b>Xem slide</b>';
+  const pdfPagesEl = document.createElement('div');
+  pdfPagesEl.className = 'slide-pdf-pages';
+  pdfView.append(pdfPagesEl);
 
-  document.body.append(win, pill);
+  const singleControls = document.createElement('div');
+  singleControls.className = 'slide-single-controls';
+  singleControls.hidden = true;
 
-  // Dragging by header bar (when not maximized)
-  let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-  bar.addEventListener('pointerdown', e => {
-   if (maximized || e.target.closest('button,a')) return;
-   dragging = true;
-   const r = win.getBoundingClientRect();
-   startX = e.clientX; startY = e.clientY;
-   origLeft = r.left; origTop = r.top;
-   win.style.right = 'auto'; win.style.bottom = 'auto';
-   win.style.left = origLeft + 'px'; win.style.top = origTop + 'px';
-   bar.setPointerCapture?.(e.pointerId);
-  });
-  bar.addEventListener('pointermove', e => {
-   if (!dragging) return;
-   const x = Math.max(6, Math.min(window.innerWidth - 140, origLeft + (e.clientX - startX)));
-   const y = Math.max(44, Math.min(window.innerHeight - 60, origTop + (e.clientY - startY)));
-   win.style.left = x + 'px'; win.style.top = y + 'px';
-  });
-  const stopDrag = () => { dragging = false; };
-  bar.addEventListener('pointerup', stopDrag);
-  bar.addEventListener('pointercancel', stopDrag);
+  const singlePrevBtn = document.createElement('button');
+  singlePrevBtn.type = 'button';
+  singlePrevBtn.className = 'slide-single-btn slide-single-prev';
+  singlePrevBtn.textContent = '◀ Trước';
 
-  function renderFrame() {
+  const singleStatusEl = document.createElement('span');
+  singleStatusEl.className = 'slide-single-status';
+  singleStatusEl.textContent = 'Trang 1 / 1';
+
+  const singleNextBtn = document.createElement('button');
+  singleNextBtn.type = 'button';
+  singleNextBtn.className = 'slide-single-btn slide-single-next';
+  singleNextBtn.textContent = 'Sau ▶';
+
+  singleControls.append(singlePrevBtn, singleStatusEl, singleNextBtn);
+
+  const loadingEl = document.createElement('div');
+  loadingEl.className = 'slide-pdf-loading';
+  loadingEl.hidden = true;
+  loadingEl.innerHTML = '<span class="slide-pdf-spinner" aria-hidden="true"></span><span>Đang tải slide…</span>';
+
+  body.append(iframe, pdfView, singleControls, loadingEl);
+  stage.append(bar, body);
+  (container || document.body).append(stage);
+
+  /* ---------- Thumbnail Capture & Progress Reporting ---------- */
+  function captureThumb(srcCanvas) {
+   if (typeof onProgress !== 'function') return undefined;
+   if (!srcCanvas || !srcCanvas.width || !srcCanvas.height || !thumbCtx) return undefined;
+   try {
+    const ratio = srcCanvas.width / srcCanvas.height;
+    let tw = THUMB_MAX_W;
+    let th = Math.round(tw / ratio);
+    if (th > THUMB_MAX_H) {
+     th = THUMB_MAX_H;
+     tw = Math.round(th * ratio);
+    }
+    tw = Math.max(1, tw);
+    th = Math.max(1, th);
+    thumbCanvas.width = tw;
+    thumbCanvas.height = th;
+    thumbCtx.fillStyle = '#ffffff';
+    thumbCtx.fillRect(0, 0, tw, th);
+    thumbCtx.drawImage(srcCanvas, 0, 0, tw, th);
+    const dataUrl = thumbCanvas.toDataURL('image/jpeg', THUMB_QUALITY);
+    return (typeof dataUrl === 'string' && dataUrl.length <= THUMB_MAX_LEN) ? dataUrl : undefined;
+   } catch {
+    return undefined;
+   }
+  }
+
+  function buildProgressPayload(page, total, thumb) {
+   const safeTotal = total > 0 ? total : 0;
+   const safePage = Math.max(1, safeTotal > 0 ? Math.min(page, safeTotal) : page);
+   const payload = {
+    page: safePage,
+    total: safeTotal,
+    percent: safeTotal > 0 ? Math.round((safePage / safeTotal) * 100) : 0,
+    at: Date.now()
+   };
+   if (thumb && thumb.length <= THUMB_MAX_LEN) payload.thumb = thumb;
+   return payload;
+  }
+
+  function emitProgressNow({ force = false } = {}) {
+   clearTimeout(progressTimer);
+   progressTimer = null;
+   if (destroyed || !current || stage.hidden) return;
+   const total = usingPdf ? totalPages : 0;
+   const page = currentPage;
+   let thumb;
+   if (usingPdf && typeof onProgress === 'function') {
+    thumb = thumbCache.get(page);
+    if (!thumb) {
+     const st = pageStates.get(page);
+     if (st?.canvas) {
+      thumb = captureThumb(st.canvas);
+      if (thumb) thumbCache.set(page, thumb);
+     }
+    }
+   }
+   const reportKey = `${current.url}|${current.at || 0}|${page}|${total}|${thumb ? 1 : 0}`;
+   if (!force && reportKey === lastReportedKey) return;
+   lastReportedKey = reportKey;
+   const payload = buildProgressPayload(page, total, thumb);
+   lastProgress = payload;
+   if (typeof onProgress === 'function') {
+    try { onProgress(payload); } catch {}
+   }
+  }
+
+  function scheduleProgressReport(delay = PROGRESS_DEBOUNCE_MS) {
+   clearTimeout(progressTimer);
+   progressTimer = setTimeout(() => {
+    progressTimer = null;
+    emitProgressNow();
+   }, delay);
+  }
+
+  function emitTeacherPageNow() {
+   clearTimeout(teacherPageTimer);
+   teacherPageTimer = null;
+   if (destroyed || role !== 'teacher' || !current || stage.hidden) return;
+   if (typeof onTeacherPage !== 'function') return;
+   const total = usingPdf ? totalPages : 0;
+   const page = currentPage;
+   const key = `${current.url}|${page}|${total}`;
+   if (key === lastTeacherPageKey) return;
+   lastTeacherPageKey = key;
+   current.page = page;
+   try { onTeacherPage(page, total); } catch {}
+  }
+
+  function scheduleTeacherPage(delay = TEACHER_PAGE_DEBOUNCE_MS) {
+   if (role !== 'teacher' || typeof onTeacherPage !== 'function') return;
+   clearTimeout(teacherPageTimer);
+   teacherPageTimer = setTimeout(() => {
+    teacherPageTimer = null;
+    emitTeacherPageNow();
+   }, delay);
+  }
+
+  /* ---------- UI Synchronization ---------- */
+  function syncFollowUI() {
+   if (role === 'teacher') {
+    if (!followBtn) return;
+    const on = !!current?.follow;
+    followBtn.textContent = on ? '👁 Theo thầy: BẬT' : '👁 Tự do lướt';
+    followBtn.setAttribute('aria-pressed', String(on));
+    followBtn.classList.toggle('is-active', on);
+    followBtn.title = on
+     ? 'Học viên đang tự động theo trang của giáo viên — bấm để cho học viên tự lướt'
+     : 'Học viên đang tự do lướt — bấm để bật chế độ theo màn hình giáo viên';
+   } else {
+    const following = isStudentFollowing();
+    stage.classList.toggle('is-following', following);
+    pdfView.classList.toggle('is-locked-scroll', following);
+    if (followBannerEl) followBannerEl.hidden = !following;
+    if (usingPdf) singleControls.hidden = following || viewMode !== 'single';
+   }
+  }
+
+  function syncNavUI() {
+   const hasPdfTotal = usingPdf && totalPages > 0;
+   const locked = isStudentFollowing();
+   navInput.disabled = locked;
+   if (hasPdfTotal) {
+    navInput.max = String(totalPages);
+    navTotalEl.textContent = '/ ' + totalPages;
+    navTotalEl.hidden = false;
+    navPrevBtn.disabled = locked || currentPage <= 1;
+    navNextBtn.disabled = locked || currentPage >= totalPages;
+    singlePrevBtn.disabled = locked || currentPage <= 1;
+    singleNextBtn.disabled = locked || currentPage >= totalPages;
+    singleStatusEl.textContent = `Trang ${currentPage} / ${totalPages}`;
+   } else {
+    navInput.removeAttribute('max');
+    navTotalEl.hidden = true;
+    navPrevBtn.disabled = locked || currentPage <= 1;
+    navNextBtn.disabled = locked;
+   }
+   if (document.activeElement !== navInput) {
+    navInput.value = String(currentPage);
+   }
+  }
+
+  function syncToolbarButtons() {
+   if (!currentInfo) return;
+   const locked = isStudentFollowing();
+   if (usingPdf && pdfDoc) {
+    modeBtn.hidden = false;
+    modeBtn.disabled = locked;
+    const isSingle = viewMode === 'single';
+    modeBtn.textContent = isSingle ? '📜 Cuộn dọc' : '📄 Từng trang';
+    modeBtn.title = isSingle ? 'Chuyển sang chế độ cuộn dọc liên tục' : 'Chuyển sang chế độ trình chiếu từng trang';
+    modeBtn.setAttribute('aria-pressed', String(isSingle));
+    modeBtn.dataset.mode = viewMode;
+
+    switchBtn.hidden = false;
+    switchBtn.disabled = locked;
+    switchBtn.textContent = '🔄 Trình xem gốc';
+    switchBtn.title = 'Chuyển sang trình xem gốc (iframe)';
+   } else if (manualIframe && pdfDoc) {
+    modeBtn.hidden = true;
+    modeBtn.disabled = false;
+    switchBtn.hidden = false;
+    switchBtn.disabled = false;
+    switchBtn.textContent = '📄 Trình xem PDF';
+    switchBtn.title = 'Quay lại trình xem PDF nhanh';
+   } else {
+    modeBtn.hidden = true;
+    modeBtn.disabled = false;
+    switchBtn.disabled = false;
+    switchBtn.textContent = '🔄 Đổi trình xem';
+    switchBtn.title = 'Đổi trình xem nếu slide chưa hiển thị';
+    switchBtn.hidden = !currentInfo.altUrl || currentInfo.altUrl === currentInfo.embedUrl;
+   }
+  }
+
+  /* ---------- PDF.js Cleanup & Rendering ---------- */
+  function cancelPageRender(pageNum) {
+   const st = pageStates.get(pageNum);
+   if (!st) return;
+   if (st.renderTask) {
+    try { st.renderTask.cancel(); } catch {}
+    st.renderTask = null;
+   }
+   st.rendering = false;
+  }
+
+  function evictPageCanvas(pageNum) {
+   const st = pageStates.get(pageNum);
+   if (!st) return;
+   cancelPageRender(pageNum);
+   if (st.canvas) {
+    st.canvas.width = 0;
+    st.canvas.height = 0;
+    st.canvas.remove();
+    st.canvas = null;
+   }
+   st.renderKey = '';
+   const el = pageEls[pageNum - 1];
+   if (el) el.classList.remove('is-rendered');
+  }
+
+  function cleanupPdf() {
+   clearTimeout(progressTimer);
+   progressTimer = null;
+   clearTimeout(teacherPageTimer);
+   teacherPageTimer = null;
+   clearTimeout(resizeTimer);
+   resizeTimer = null;
+   if (scrollRaf) {
+    cancelAnimationFrame(scrollRaf);
+    scrollRaf = 0;
+   }
+   if (intersectionObs) {
+    intersectionObs.disconnect();
+    intersectionObs = null;
+   }
+   for (const pageNum of pageStates.keys()) {
+    evictPageCanvas(pageNum);
+   }
+   pageStates.clear();
+   pageRatios.clear();
+   thumbCache.clear();
+   pageEls = [];
+   pdfPagesEl.replaceChildren();
+   if (pdfLoadingTask) {
+    try { pdfLoadingTask.destroy(); } catch {}
+    pdfLoadingTask = null;
+   }
+   if (pdfDoc) {
+    try { pdfDoc.destroy(); } catch {}
+    pdfDoc = null;
+   }
+   totalPages = 0;
+   usingPdf = false;
+   manualIframe = false;
+   pdfView.hidden = true;
+   singleControls.hidden = true;
+   loadingEl.hidden = true;
+  }
+
+  function computeSingleBox() {
+   const ctrlPos = singleControls.hidden ? '' : getComputedStyle(singleControls).position;
+   const overlayClearance = (ctrlPos === 'absolute' || ctrlPos === 'fixed')
+    ? ((singleControls.offsetHeight || 48) + 24)
+    : 0;
+   const viewW = pdfView.clientWidth || Math.min(window.innerWidth || 1024, 1280);
+   const viewH = pdfView.clientHeight || Math.max(300, (window.innerHeight || 720) - 110);
+   return {
+    boxW: Math.max(240, viewW - 32),
+    boxH: Math.max(180, viewH - 28 - overlayClearance)
+   };
+  }
+
+  async function renderPage(pageNum, seq, { force = false } = {}) {
+   if (destroyed || seq !== loadSeq || !pdfDoc || !usingPdf) return;
+   if (pageNum < 1 || pageNum > totalPages) return;
+   const pageEl = pageEls[pageNum - 1];
+   if (!pageEl) return;
+
+   let st = pageStates.get(pageNum);
+   if (!st) {
+    st = { renderTask: null, renderKey: '', canvas: null, rendering: false, gen: 0 };
+    pageStates.set(pageNum, st);
+   }
+
+   let page;
+   try {
+    page = await pdfDoc.getPage(pageNum);
+   } catch {
+    return;
+   }
+   if (destroyed || seq !== loadSeq || !pdfDoc || !usingPdf) return;
+
+   const baseVp = page.getViewport({ scale: 1 });
+   if (!baseVp || baseVp.width <= 0 || baseVp.height <= 0) return;
+
+   const ratio = baseVp.width / baseVp.height;
+   if (pageRatios.get(pageNum) !== ratio) {
+    pageRatios.set(pageNum, ratio);
+    pageEl.style.aspectRatio = `${baseVp.width} / ${baseVp.height}`;
+   }
+
+   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+   let cssW, cssH, scale;
+
+   if (viewMode === 'single') {
+    const { boxW, boxH } = computeSingleBox();
+    scale = Math.min(boxW / baseVp.width, boxH / baseVp.height);
+    cssW = Math.max(120, Math.floor(baseVp.width * scale));
+    cssH = Math.max(90, Math.floor(baseVp.height * scale));
+    if (pageNum === currentPage) {
+     pageEl.style.width = cssW + 'px';
+     pageEl.style.height = cssH + 'px';
+    }
+   } else {
+    const rawW = pageEl.clientWidth || Math.min(Math.max((pdfView.clientWidth || window.innerWidth || 960) - 32, 280), 1120);
+    cssW = Math.max(240, Math.min(rawW, 1280));
+    scale = cssW / baseVp.width;
+    cssH = Math.max(90, Math.round(baseVp.height * scale));
+   }
+
+   const desiredKey = `${viewMode}:${Math.round(cssW)}x${Math.round(cssH)}@${dpr.toFixed(2)}`;
+   if (!force && st.renderKey === desiredKey && (st.canvas || st.rendering)) {
+    return;
+   }
+
+   cancelPageRender(pageNum);
+   const myGen = ++st.gen;
+   st.rendering = true;
+   st.renderKey = desiredKey;
+
+   const renderVp = page.getViewport({ scale: scale * dpr });
+   const nextCanvas = document.createElement('canvas');
+   nextCanvas.className = 'slide-pdf-canvas';
+   nextCanvas.width = Math.max(1, Math.floor(renderVp.width));
+   nextCanvas.height = Math.max(1, Math.floor(renderVp.height));
+   nextCanvas.style.width = '100%';
+   nextCanvas.style.height = viewMode === 'single' ? '100%' : 'auto';
+
+   const ctx = nextCanvas.getContext('2d', { alpha: false });
+   if (!ctx) {
+    st.rendering = false;
+    return;
+   }
+   ctx.fillStyle = '#ffffff';
+   ctx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+
+   const renderTask = page.render({ canvasContext: ctx, viewport: renderVp });
+   st.renderTask = renderTask;
+
+   try {
+    await renderTask.promise;
+   } catch {
+    nextCanvas.width = 0;
+    nextCanvas.height = 0;
+    if (st.gen === myGen) {
+     st.renderTask = null;
+     st.rendering = false;
+     st.renderKey = '';
+    }
+    return;
+   }
+
+   if (destroyed || seq !== loadSeq || !pdfDoc || !usingPdf || st.gen !== myGen) {
+    nextCanvas.width = 0;
+    nextCanvas.height = 0;
+    return;
+   }
+
+   st.renderTask = null;
+   st.rendering = false;
+
+   if (st.canvas) {
+    st.canvas.width = 0;
+    st.canvas.height = 0;
+    st.canvas.replaceWith(nextCanvas);
+   } else {
+    pageEl.prepend(nextCanvas);
+   }
+   st.canvas = nextCanvas;
+   pageEl.classList.add('is-rendered');
+
+   if (typeof onProgress === 'function') {
+    const thumb = captureThumb(nextCanvas);
+    if (thumb) thumbCache.set(pageNum, thumb);
+    // If active page was already reported without a thumb (e.g. fast jump or slow render), send thumb now
+    if (pageNum === currentPage && !progressTimer && lastProgress && lastProgress.page === pageNum && !lastProgress.thumb && thumb) {
+     emitProgressNow();
+    }
+   }
+  }
+
+  function renderWindow(seq, { force = false } = {}) {
+   if (destroyed || seq !== loadSeq || !pdfDoc || !usingPdf) return;
+   const keepRadius = viewMode === 'single' ? 1 : 4;
+   const renderOrder = viewMode === 'single'
+    ? [currentPage, currentPage + 1, currentPage - 1]
+    : [currentPage, currentPage + 1, currentPage - 1, currentPage + 2, currentPage - 2];
+
+   for (const pageNum of Array.from(pageStates.keys())) {
+    if (Math.abs(pageNum - currentPage) > keepRadius) {
+     evictPageCanvas(pageNum);
+    }
+   }
+
+   for (const p of renderOrder) {
+    if (p >= 1 && p <= totalPages) {
+     renderPage(p, seq, { force });
+    }
+   }
+  }
+
+  function applySinglePageVisibility() {
+   for (let i = 0; i < pageEls.length; i++) {
+    const p = i + 1;
+    const el = pageEls[i];
+    const active = p === currentPage;
+    el.hidden = !active;
+    el.classList.toggle('is-active', active);
+   }
+  }
+
+  function detectScrollActivePage() {
+   if (!usingPdf || viewMode !== 'scroll' || !pageEls.length) return currentPage;
+   const maxScroll = pdfView.scrollHeight - pdfView.clientHeight;
+   if (maxScroll > 20) {
+    if (pdfView.scrollTop <= 2) return 1;
+    if (pdfView.scrollTop >= maxScroll - 4) return totalPages;
+   }
+   const viewRect = pdfView.getBoundingClientRect();
+   const centerY = viewRect.top + viewRect.height * 0.5;
+
+   // Binary search for page covering vertical center
+   let lo = 0;
+   let hi = pageEls.length - 1;
+   while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const r = pageEls[mid].getBoundingClientRect();
+    if (centerY < r.top) {
+     hi = mid - 1;
+    } else if (centerY > r.bottom) {
+     lo = mid + 1;
+    } else {
+     return mid + 1;
+    }
+   }
+
+   // Center fell in gap between hi and lo: pick nearest page center
+   const candidates = [hi, lo].filter(i => i >= 0 && i < pageEls.length);
+   let best = currentPage;
+   let bestDist = Infinity;
+   for (const idx of candidates) {
+    const r = pageEls[idx].getBoundingClientRect();
+    const dist = Math.abs((r.top + r.bottom) * 0.5 - centerY);
+    if (dist < bestDist) {
+     bestDist = dist;
+     best = idx + 1;
+    }
+   }
+   return best;
+  }
+
+  function setActivePageClass(page) {
+   for (let i = 0; i < pageEls.length; i++) {
+    pageEls[i].classList.toggle('is-active', i + 1 === page);
+   }
+  }
+
+  function scrollToPageEl(targetEl, smooth) {
+   if (!targetEl) return;
+   const viewRect = pdfView.getBoundingClientRect();
+   const pageRect = targetEl.getBoundingClientRect();
+   const top = Math.max(0, pdfView.scrollTop + (pageRect.top - viewRect.top) - 12);
+   pdfView.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  function goToPage(target, { immediate = true, scroll = true, fromSync = false } = {}) {
    if (!current) return;
-   const info = analyzeSlideUrl(current.url);
-   if (!info) return;
-   const src = (useAlt && info.altUrl) ? info.altUrl : info.embedUrl;
-   if (iframe.dataset.src !== src) {
+   if (!fromSync && isStudentFollowing()) return;
+   if (usingPdf && totalPages > 0) {
+    const clamped = Math.max(1, Math.min(totalPages, Math.floor(Number(target) || 1)));
+    const delta = Math.abs(clamped - currentPage);
+    currentPage = clamped;
+    syncNavUI();
+
+    if (viewMode === 'single') {
+     applySinglePageVisibility();
+     pdfView.scrollTop = 0;
+    } else {
+     setActivePageClass(currentPage);
+     if (scroll && pageEls[currentPage - 1]) {
+      programmaticScrollUntil = Date.now() + (delta <= 2 ? 450 : 120);
+      scrollToPageEl(pageEls[currentPage - 1], delta <= 2);
+     }
+    }
+
+    renderWindow(loadSeq);
+    if (immediate) emitProgressNow();
+    else scheduleProgressReport();
+    if (!fromSync && role === 'teacher') {
+     if (immediate) emitTeacherPageNow();
+     else scheduleTeacherPage();
+    }
+   } else {
+    // Manual tracker or follow-sync page jump in iframe mode
+    const clamped = Math.max(1, Math.min(999, Math.floor(Number(target) || 1)));
+    currentPage = clamped;
+    if (fromSync || role === 'teacher') {
+     renderIframeSrc();
+    }
+    syncNavUI();
+    emitProgressNow();
+    if (!fromSync && role === 'teacher') {
+     emitTeacherPageNow();
+    }
+   }
+  }
+
+  function setViewMode(nextMode, { force = false } = {}) {
+   const targetMode = nextMode === 'single' ? 'single' : 'scroll';
+   if (!force && isStudentFollowing()) return;
+   if (viewMode === targetMode || !usingPdf || !pdfDoc) return;
+   viewMode = targetMode;
+   pdfView.classList.toggle('is-single', viewMode === 'single');
+   pdfView.classList.toggle('is-scroll', viewMode === 'scroll');
+   singleControls.hidden = isStudentFollowing() || viewMode !== 'single';
+   syncToolbarButtons();
+   syncNavUI();
+
+   if (viewMode === 'single') {
+    applySinglePageVisibility();
+    pdfView.scrollTop = 0;
+    renderWindow(loadSeq, { force: true });
+    pdfView.focus({ preventScroll: true });
+   } else {
+    for (let i = 0; i < pageEls.length; i++) {
+     const el = pageEls[i];
+     el.hidden = false;
+     el.style.width = '';
+     el.style.height = '';
+     el.classList.toggle('is-active', i + 1 === currentPage);
+    }
+    const seq = loadSeq;
+    requestAnimationFrame(() => {
+     if (destroyed || seq !== loadSeq || !usingPdf || viewMode !== 'scroll') return;
+     const targetEl = pageEls[currentPage - 1];
+     if (targetEl) {
+      programmaticScrollUntil = Date.now() + 150;
+      scrollToPageEl(targetEl, false);
+     }
+     renderWindow(seq, { force: true });
+    });
+   }
+  }
+
+  /* ---------- Iframe Viewer / Fallback ---------- */
+  function buildIframeSrc() {
+   if (!current || !currentInfo) return '';
+   let src = (useAlt && currentInfo.altUrl) ? currentInfo.altUrl : currentInfo.embedUrl;
+   if (currentInfo.kind === 'pdf' && !/docs\.google\.com\/gview/i.test(src)) {
+    const base = src.split('#')[0];
+    const page = Math.max(1, currentPage || 1);
+    src = `${base}#page=${page}&toolbar=1&navpanes=0&view=FitH`;
+   }
+   return src;
+  }
+
+  function renderIframeSrc() {
+   if (!current || !currentInfo) return;
+   const src = buildIframeSrc();
+   if (src && iframe.dataset.src !== src) {
     iframe.dataset.src = src;
     iframe.src = src;
    }
-   titleEl.querySelector('.student-slide-badge').textContent = info.badge;
-   const label = current.title || deriveTitle(current.url);
-   titleEl.querySelector('strong').textContent = label;
-   pill.querySelector('b').textContent = label;
-   openTabBtn.href = current.url;
-   switchBtn.hidden = !info.altUrl || info.altUrl === info.embedUrl;
   }
 
-  function syncVisibility() {
-   const active = !!current;
-   win.hidden = !active || minimized;
-   pill.hidden = !active || !minimized;
-   win.classList.toggle('is-max', maximized);
-   maxBtn.textContent = maximized ? '⤢' : '⛶';
-   maxBtn.title = maximized ? 'Thu nhỏ lại' : 'Phóng to toàn màn hình';
+  function activateIframeView({ keepPdf = false, resetPage = true } = {}) {
+   if (!keepPdf) {
+    cleanupPdf();
+   } else {
+    usingPdf = false;
+    manualIframe = true;
+    pdfView.hidden = true;
+    singleControls.hidden = true;
+    loadingEl.hidden = true;
+   }
+   if (resetPage) currentPage = (isStudentFollowing() || role === 'teacher')
+    ? Math.max(1, parseInt(current?.page, 10) || 1)
+    : 1;
+   iframe.hidden = false;
+   renderIframeSrc();
+   syncFollowUI();
+   syncToolbarButtons();
+   syncNavUI();
+   emitProgressNow({ force: resetPage });
   }
 
-  switchBtn.onclick = () => { useAlt = !useAlt; renderFrame(); };
-  maxBtn.onclick = () => { maximized = !maximized; syncVisibility(); };
-  minBtn.onclick = () => { minimized = true; syncVisibility(); };
-  pill.onclick = () => { minimized = false; syncVisibility(); };
+  function restorePdfView() {
+   if (!pdfDoc) return;
+   manualIframe = false;
+   usingPdf = true;
+   if (totalPages > 0) {
+    currentPage = Math.max(1, Math.min(totalPages, currentPage));
+   }
+   iframe.hidden = true;
+   iframe.dataset.src = '';
+   iframe.src = 'about:blank';
+   pdfView.hidden = false;
+   singleControls.hidden = isStudentFollowing() || viewMode !== 'single';
+   syncFollowUI();
+   syncToolbarButtons();
+   syncNavUI();
+   if (viewMode === 'single') {
+    applySinglePageVisibility();
+    renderWindow(loadSeq, { force: true });
+   } else {
+    setActivePageClass(currentPage);
+    const seq = loadSeq;
+    requestAnimationFrame(() => {
+     if (destroyed || seq !== loadSeq || !usingPdf || viewMode !== 'scroll') return;
+     if (pageEls[currentPage - 1]) {
+      programmaticScrollUntil = Date.now() + 150;
+      scrollToPageEl(pageEls[currentPage - 1], false);
+     }
+     renderWindow(seq);
+    });
+   }
+   emitProgressNow({ force: true });
+  }
 
-  function setSlide(slide) {
-   if (!slide || !slide.url) {
-    if (!current) return;
-    current = null;
+  /* ---------- Smart PDF Loader with Automatic Iframe Fallback ---------- */
+  async function loadPdfDocument(proxyUrl, seq) {
+   loadingEl.hidden = false;
+   iframe.hidden = true;
+   pdfView.hidden = true;
+   singleControls.hidden = true;
+   modeBtn.hidden = true;
+   // Allow switching to iframe early if student doesn't want to wait
+   switchBtn.hidden = false;
+   switchBtn.textContent = '🔄 Trình xem gốc';
+   switchBtn.title = 'Mở bằng trình xem gốc (iframe)';
+
+   let doc = null;
+   try {
+    const pdfjsLib = await loadPdfJs();
+    if (destroyed || seq !== loadSeq) return;
+
+    const loadingTask = pdfjsLib.getDocument({ url: proxyUrl });
+    pdfLoadingTask = loadingTask;
+
+    let docTimer = null;
+    try {
+     doc = await Promise.race([
+      loadingTask.promise,
+      new Promise((_, reject) => {
+       docTimer = setTimeout(() => reject(new Error('PDF load timeout')), PDF_DOC_TIMEOUT_MS);
+      })
+     ]);
+    } finally {
+     clearTimeout(docTimer);
+    }
+
+    if (destroyed || seq !== loadSeq) {
+     try { doc.destroy(); } catch {}
+     return;
+    }
+    pdfLoadingTask = null;
+
+    if (!doc || !doc.numPages || doc.numPages < 1) {
+     throw new Error('Empty PDF');
+    }
+
+    const firstPage = await doc.getPage(1);
+    if (destroyed || seq !== loadSeq) {
+     try { doc.destroy(); } catch {}
+     return;
+    }
+
+    const vp1 = firstPage.getViewport({ scale: 1 });
+    if (!vp1 || vp1.width <= 0 || vp1.height <= 0) {
+     throw new Error('Invalid page viewport');
+    }
+
+    pdfDoc = doc;
+    totalPages = doc.numPages;
+    const requestedPage = Math.max(1, Math.min(totalPages, parseInt(current?.page, 10) || 1));
+    currentPage = (isStudentFollowing() || role === 'teacher') ? requestedPage : 1;
+    defaultRatio = vp1.width / vp1.height;
+    pageRatios.set(1, defaultRatio);
+    usingPdf = true;
+    manualIframe = false;
+
+    if (isStudentFollowing()) {
+     if (!wasFollowing) savedViewModeBeforeFollow = viewMode;
+     wasFollowing = true;
+     viewMode = 'single';
+    }
+
+    // Build lightweight page placeholders
+    const frag = document.createDocumentFragment();
+    pageEls = new Array(totalPages);
+    for (let i = 1; i <= totalPages; i++) {
+     const wrap = document.createElement('div');
+     wrap.className = 'slide-pdf-page' + (i === currentPage ? ' is-active' : '');
+     wrap.dataset.page = String(i);
+     wrap.style.aspectRatio = `${vp1.width} / ${vp1.height}`;
+
+     const ph = document.createElement('span');
+     ph.className = 'slide-pdf-placeholder';
+     ph.textContent = `Trang ${i}`;
+
+     const numBadge = document.createElement('span');
+     numBadge.className = 'slide-pdf-num';
+     numBadge.textContent = `${i} / ${totalPages}`;
+
+     wrap.append(ph, numBadge);
+     pageEls[i - 1] = wrap;
+     frag.append(wrap);
+    }
+    pdfPagesEl.replaceChildren(frag);
+
+    pdfView.classList.toggle('is-single', viewMode === 'single');
+    pdfView.classList.toggle('is-scroll', viewMode === 'scroll');
+    pdfView.hidden = false;
+    singleControls.hidden = isStudentFollowing() || viewMode !== 'single';
+    loadingEl.hidden = true;
+    iframe.hidden = true;
     iframe.dataset.src = '';
     iframe.src = 'about:blank';
-    minimized = false;
-    maximized = false;
-    syncVisibility();
+
+    if (viewMode === 'single') {
+     applySinglePageVisibility();
+     pdfView.scrollTop = 0;
+    } else if (currentPage > 1 && pageEls[currentPage - 1]) {
+     programmaticScrollUntil = Date.now() + 200;
+     scrollToPageEl(pageEls[currentPage - 1], false);
+    } else {
+     pdfView.scrollTop = 0;
+    }
+
+    // Observe page intersections for lazy rendering in scroll mode
+    if (typeof IntersectionObserver !== 'undefined') {
+     intersectionObs = new IntersectionObserver(entries => {
+      if (destroyed || seq !== loadSeq || !usingPdf || viewMode !== 'scroll' || isStudentFollowing()) return;
+      let anyIntersecting = false;
+      for (const entry of entries) {
+       if (entry.isIntersecting) {
+        anyIntersecting = true;
+        const p = Number(entry.target.dataset.page);
+        if (p >= 1 && p <= totalPages) renderPage(p, seq);
+       }
+      }
+      if (anyIntersecting && Date.now() >= programmaticScrollUntil) {
+       const detected = detectScrollActivePage();
+       if (detected !== currentPage) {
+        currentPage = detected;
+        setActivePageClass(currentPage);
+        syncNavUI();
+        renderWindow(loadSeq);
+        scheduleProgressReport();
+        scheduleTeacherPage();
+       }
+      }
+     }, { root: pdfView, rootMargin: '260px 0px', threshold: [0, 0.25] });
+
+     for (const el of pageEls) intersectionObs.observe(el);
+    }
+
+    syncFollowUI();
+    syncToolbarButtons();
+    syncNavUI();
+
+    if (role === 'teacher') {
+     lastTeacherPageKey = `${current.url}|${currentPage}|${totalPages}`;
+    }
+
+    // Render active page first, then immediately report active page + thumbnail
+    await renderPage(currentPage, seq, { force: true });
+    if (destroyed || seq !== loadSeq || !usingPdf) return;
+    emitProgressNow({ force: true });
+
+    // Pre-render neighboring pages
+    renderWindow(seq);
+    pdfView.focus({ preventScroll: true });
+   } catch {
+    if (destroyed || seq !== loadSeq) {
+     if (doc) { try { doc.destroy(); } catch {} }
+     return;
+    }
+    if (doc && doc !== pdfDoc) {
+     try { doc.destroy(); } catch {}
+    }
+    // Silent seamless fallback to iframe embed
+    activateIframeView({ keepPdf: false, resetPage: true });
+   }
+  }
+
+  /* ---------- Event Wiring ---------- */
+  navPrevBtn.onclick = () => goToPage(currentPage - 1, { immediate: true });
+  navNextBtn.onclick = () => goToPage(currentPage + 1, { immediate: true });
+  singlePrevBtn.onclick = () => goToPage(currentPage - 1, { immediate: true });
+  singleNextBtn.onclick = () => goToPage(currentPage + 1, { immediate: true });
+
+  navInput.addEventListener('focus', () => navInput.select());
+  function commitPageInput() {
+   const val = parseInt(navInput.value, 10);
+   if (Number.isFinite(val) && val >= 1) {
+    goToPage(val, { immediate: true });
+   } else {
+    navInput.value = String(currentPage);
+   }
+  }
+  navInput.addEventListener('keydown', e => {
+   if (e.key === 'Enter') {
+    e.preventDefault();
+    commitPageInput();
+    navInput.blur();
+   } else if (e.key === 'Escape') {
+    e.preventDefault();
+    navInput.value = String(currentPage);
+    navInput.blur();
+   }
+  });
+  navInput.addEventListener('change', commitPageInput);
+
+  modeBtn.onclick = () => {
+   setViewMode(viewMode === 'single' ? 'scroll' : 'single');
+  };
+
+  switchBtn.onclick = () => {
+   if (!currentInfo) return;
+   if (isStudentFollowing() && usingPdf) return;
+   if (usingPdf && pdfDoc) {
+    activateIframeView({ keepPdf: true, resetPage: false });
+   } else if (manualIframe && pdfDoc) {
+    restorePdfView();
+   } else if (!loadingEl.hidden) {
+    // Student requested original iframe while PDF was still loading
+    loadSeq++;
+    activateIframeView({ keepPdf: false, resetPage: true });
+   } else {
+    useAlt = !useAlt;
+    renderIframeSrc();
+   }
+  };
+
+  // Scroll tracking (continuous mode)
+  pdfView.addEventListener('scroll', () => {
+   if (destroyed || !usingPdf || viewMode !== 'scroll' || isStudentFollowing()) return;
+   if (scrollRaf) return;
+   scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    if (destroyed || !usingPdf || viewMode !== 'scroll' || isStudentFollowing()) return;
+    if (Date.now() < programmaticScrollUntil) return;
+    const detected = detectScrollActivePage();
+    if (detected !== currentPage) {
+     currentPage = detected;
+     setActivePageClass(currentPage);
+     syncNavUI();
+     renderWindow(loadSeq);
+     scheduleProgressReport();
+     scheduleTeacherPage();
+    }
+   });
+  }, { passive: true });
+
+  // Touch swipe left / right in single-slide mode
+  let swipeStart = null;
+  pdfView.addEventListener('touchstart', e => {
+   if (!usingPdf || viewMode !== 'single' || isStudentFollowing() || e.touches.length !== 1) {
+    swipeStart = null;
     return;
    }
-   const same = current && current.url === slide.url && (current.at || 0) === (slide.at || 0);
-   if (same) return;
-   const isNew = !current || current.url !== slide.url || (slide.at && slide.at !== current.at);
-   current = { url: slide.url, title: slide.title || '', at: slide.at || 0 };
+   const t = e.touches[0];
+   swipeStart = { x: t.clientX, y: t.clientY, at: Date.now() };
+  }, { passive: true });
+
+  pdfView.addEventListener('touchend', e => {
+   if (!swipeStart || !usingPdf || viewMode !== 'single' || isStudentFollowing()) {
+    swipeStart = null;
+    return;
+   }
+   const t = e.changedTouches[0];
+   if (!t) { swipeStart = null; return; }
+   const dx = t.clientX - swipeStart.x;
+   const dy = t.clientY - swipeStart.y;
+   const dt = Date.now() - swipeStart.at;
+   swipeStart = null;
+   if (dt < 650 && Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+    if (dx < 0) goToPage(currentPage + 1, { immediate: true });
+    else goToPage(currentPage - 1, { immediate: true });
+   }
+  }, { passive: true });
+
+  // Keyboard navigation
+  function onKeyDown(e) {
+   if (destroyed || stage.hidden || !usingPdf || !pdfDoc || isStudentFollowing()) return;
+   if (e.altKey || e.ctrlKey || e.metaKey) return;
+   const tag = e.target?.tagName;
+   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+   if (document.querySelector('.slide-modal-backdrop, dialog[open]')) return;
+
+   if (viewMode === 'single') {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'ArrowDown' || e.key === ' ') {
+     e.preventDefault();
+     goToPage(currentPage + 1, { immediate: true });
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp') {
+     e.preventDefault();
+     goToPage(currentPage - 1, { immediate: true });
+    } else if (e.key === 'Home') {
+     e.preventDefault();
+     goToPage(1, { immediate: true });
+    } else if (e.key === 'End') {
+     e.preventDefault();
+     goToPage(totalPages, { immediate: true });
+    }
+   } else {
+    if (e.key === 'ArrowRight') {
+     e.preventDefault();
+     goToPage(currentPage + 1, { immediate: true });
+    } else if (e.key === 'ArrowLeft') {
+     e.preventDefault();
+     goToPage(currentPage - 1, { immediate: true });
+    }
+   }
+  }
+  document.addEventListener('keydown', onKeyDown);
+
+  // Responsive re-render on container resize / fullscreen / orientation change
+  if (typeof ResizeObserver !== 'undefined') {
+   resizeObs = new ResizeObserver(() => {
+    if (destroyed || stage.hidden || !usingPdf || !pdfDoc) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+     if (destroyed || stage.hidden || !usingPdf || !pdfDoc) return;
+     renderWindow(loadSeq, { force: true });
+    }, 150);
+   });
+   resizeObs.observe(pdfView);
+  }
+
+  /* ---------- Public Stage Control ---------- */
+  function setSlide(slide) {
+   if (destroyed) return;
+   if (!slide || !slide.url) {
+    if (!current && stage.hidden) return;
+    loadSeq++;
+    cleanupPdf();
+    current = null;
+    currentInfo = null;
+    wasFollowing = false;
+    lastProgress = null;
+    lastReportedKey = '';
+    lastTeacherPageKey = '';
+    iframe.dataset.src = '';
+    iframe.src = 'about:blank';
+    iframe.hidden = true;
+    stage.classList.remove('is-following');
+    pdfView.classList.remove('is-locked-scroll');
+    if (followBannerEl) followBannerEl.hidden = true;
+    stage.hidden = true;
+    if (role !== 'teacher') document.body.classList.remove('student-slide-mode');
+    return;
+   }
+
+   const info = analyzeSlideUrl(slide.url);
+   if (!info) return;
+
+   const nextFollow = !!slide.follow;
+   const hasPage = slide.page !== undefined && slide.page !== null;
+   const nextPage = Math.max(1, parseInt(slide.page, 10) || 1);
+   const sameUrl = !!(current && current.url === slide.url);
+
+   current = {
+    url: slide.url,
+    title: slide.title || '',
+    at: slide.at || 0,
+    follow: nextFollow,
+    page: nextPage
+   };
+   currentInfo = info;
+
+   badgeEl.textContent = info.badge;
+   titleTextEl.textContent = current.title || deriveTitle(current.url);
+   openTabBtn.href = current.url;
+
+   stage.hidden = false;
+   if (role !== 'teacher') document.body.classList.add('student-slide-mode');
+
+   if (sameUrl) {
+    if (role === 'teacher') {
+     syncFollowUI();
+     syncToolbarButtons();
+     syncNavUI();
+     if (hasPage && nextPage !== currentPage) {
+      goToPage(nextPage, { immediate: true, fromSync: true });
+      lastTeacherPageKey = `${current.url}|${currentPage}|${usingPdf ? totalPages : 0}`;
+     }
+     return;
+    }
+
+    // Student live follow/page sync without reloading PDF or iframe
+    if (nextFollow && !wasFollowing) {
+     wasFollowing = true;
+     savedViewModeBeforeFollow = viewMode;
+     if (manualIframe && pdfDoc) restorePdfView();
+     syncFollowUI();
+     syncToolbarButtons();
+     if (usingPdf && pdfDoc) {
+      if (viewMode !== 'single') setViewMode('single', { force: true });
+      goToPage(nextPage, { immediate: true, fromSync: true });
+     } else if (loadingEl.hidden) {
+      goToPage(nextPage, { immediate: true, fromSync: true });
+     } else {
+      syncNavUI();
+     }
+    } else if (nextFollow && wasFollowing) {
+     syncFollowUI();
+     syncToolbarButtons();
+     if (usingPdf && pdfDoc) {
+      if (viewMode !== 'single') setViewMode('single', { force: true });
+      if (hasPage && nextPage !== currentPage) {
+       goToPage(nextPage, { immediate: true, fromSync: true });
+      } else {
+       syncNavUI();
+      }
+     } else if (loadingEl.hidden) {
+      if (hasPage && nextPage !== currentPage) {
+       goToPage(nextPage, { immediate: true, fromSync: true });
+      } else {
+       syncNavUI();
+      }
+     } else {
+      syncNavUI();
+     }
+    } else if (!nextFollow && wasFollowing) {
+     wasFollowing = false;
+     syncFollowUI();
+     syncToolbarButtons();
+     syncNavUI();
+     if (usingPdf && pdfDoc) {
+      if (savedViewModeBeforeFollow && savedViewModeBeforeFollow !== viewMode) {
+       setViewMode(savedViewModeBeforeFollow, { force: true });
+      } else {
+       singleControls.hidden = viewMode !== 'single';
+      }
+     }
+    } else {
+     syncFollowUI();
+     syncToolbarButtons();
+     syncNavUI();
+    }
+    return;
+   }
+
+   const seq = ++loadSeq;
+   cleanupPdf();
    useAlt = false;
-   if (isNew) minimized = false;
-   renderFrame();
-   syncVisibility();
+   savedViewModeBeforeFollow = 'scroll';
+   wasFollowing = isStudentFollowing();
+   viewMode = isStudentFollowing() ? 'single' : 'scroll';
+   currentPage = (isStudentFollowing() || role === 'teacher') ? nextPage : 1;
+   lastProgress = null;
+   lastReportedKey = '';
+   lastTeacherPageKey = '';
+   syncFollowUI();
+
+   const proxyUrl = resolvePdfProxyUrl(current.url);
+   if (proxyUrl) {
+    loadPdfDocument(proxyUrl, seq);
+   } else {
+    activateIframeView({ keepPdf: false, resetPage: false });
+   }
   }
 
   return {
    setSlide,
+   isActive: () => !destroyed && !!current && !stage.hidden,
+   getProgress: () => lastProgress ? { ...lastProgress } : null,
    destroy() {
-    win.remove();
-    pill.remove();
+    destroyed = true;
+    loadSeq++;
+    cleanupPdf();
+    current = null;
+    currentInfo = null;
+    lastProgress = null;
+    lastReportedKey = '';
+    iframe.dataset.src = '';
+    iframe.src = 'about:blank';
+    stage.hidden = true;
+    if (resizeObs) {
+     resizeObs.disconnect();
+     resizeObs = null;
+    }
+    document.removeEventListener('keydown', onKeyDown);
+    if (role !== 'teacher') document.body.classList.remove('student-slide-mode');
+    stage.remove();
    }
   };
  }
@@ -421,7 +1687,10 @@
  window.brainSlide = {
   safeUrl,
   analyzeSlideUrl,
+  deriveTitle,
+  resolvePdfProxyUrl,
   openTeacherModal,
-  createStudentViewer
+  createStudentViewer: opts => createStage({ ...(opts || {}), container: opts?.container || document.body, role: 'student' }),
+  createTeacherStage: opts => createStage({ ...(opts || {}), role: 'teacher' })
  };
 })();

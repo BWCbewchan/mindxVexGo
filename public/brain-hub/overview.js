@@ -23,6 +23,7 @@
  let bulkBarEl=null;
  let selectModeBtn=null;
  let lockAllBtn=null;
+ let qrWallBtn=null;
  const selectedBays=new Set();
  let opts=null;
  let opened=false;
@@ -346,21 +347,21 @@
    pillsEl.append(lockPill);
   }
 
-  if(b.simMode==='virtual'){
+  if(b.slide?.url){
+   const slidePill=document.createElement('span');
+   const following=!!b.slide.follow;
+   slidePill.className='ov-pill '+(following?'ov-pill-follow':'ov-pill-slide');
+   const fPage=Math.max(0,Number(b.slideProgress?.page)||Number(b.slide.page)||0);
+   slidePill.textContent=following?(fPage>0?('👁 Theo thầy · Trang '+fPage):'👁 Theo thầy'):'📑 Đang xem Slide';
+   slidePill.title=(following?'Đang khóa theo màn hình giáo viên · ':'')+(b.slide.title||b.slide.url);
+   pillsEl.append(slidePill);
+  }else if(b.simMode==='virtual'){
    const simPill=document.createElement('span');
    simPill.className='ov-pill ov-pill-sim';
    const mName=window.brainVirtualMap?.mapName?.(b.simMap);
    simPill.textContent=mName?('Ảo · '+mName):'Mô hình ảo';
    simPill.title=simPill.textContent;
    pillsEl.append(simPill);
-  }
-
-  if(b.slide?.url){
-   const slidePill=document.createElement('span');
-   slidePill.className='ov-pill ov-pill-slide';
-   slidePill.textContent='📑 Slide';
-   slidePill.title=b.slide.title||b.slide.url;
-   pillsEl.append(slidePill);
   }
 
   if(running){
@@ -403,42 +404,115 @@
   const alertText=getAlertText(b);
 
   const away=b.studentState==='away'||(b.seen&&!b.online);
+  const isSlide=!!b.slide?.url;
+  const isFollow=isSlide&&!!b.slide.follow;
   refs.card.classList.toggle('active',active);
   refs.card.classList.toggle('online',online);
   refs.card.classList.toggle('student',student);
   refs.card.classList.toggle('running',running);
   refs.card.classList.toggle('locked',!!b.locked);
   refs.card.classList.toggle('away',away);
+  refs.card.classList.toggle('slide-mode',isSlide);
+  refs.card.classList.toggle('slide-following',isFollow);
   refs.card.classList.toggle('selected',selectedBays.has(b));
-  refs.card.setAttribute('aria-label','Mở chỉnh sửa '+label);
+  refs.card.setAttribute('aria-label',(isSlide?'Mở slide ':'Mở chỉnh sửa ')+label);
 
   updatePills(refs.pills,b,running,alertText);
 
-  let draft=null;
-  let hasCanvas=false;
-  try{
-   hasCanvas=!!studio?.canvas?.();
-   if(typeof studio?.draft==='function')draft=studio.draft();
-  }catch{}
-
   const prev=cache.get(b);
-  const needRender=!prev||prev.iframe!==iframe||prev.draft!==draft||(!prev.rendered&&hasCanvas);
-
-  if(needRender){
-   const blockCount=countBlocks(draft);
-   refs.blocksBadge.textContent=blockCount+' khối lệnh';
-   const snap=renderBlocksSnapshot(b,iframe,studio);
-   if(snap.empty){
-    refs.stage.replaceChildren(createEmptyStage(snap.reason));
-   }else{
-    const img=new Image();
-    img.className='ov-preview';
-    img.alt='Khối lệnh Nhóm '+b.n;
-    img.decoding='async';
-    img.src=snap.src;
-    refs.stage.replaceChildren(img);
+  if(isSlide){
+   const prog=b.slideProgress||null;
+   const teacherPage=Math.max(0,Number(b.slide.page)||0);
+   const page=Math.max(0,Number(prog?.page)||0);
+   const shownPage=page||(isFollow?teacherPage:0);
+   const total=Math.max(0,Number(prog?.total)||0);
+   const rawPct=Number(prog?.percent);
+   const percent=total>0?Math.max(0,Math.min(100,Number.isFinite(rawPct)?Math.round(rawPct):Math.round((shownPage/total)*100))):0;
+   const thumb=(typeof prog?.thumb==='string'&&prog.thumb.startsWith('data:image/'))?prog.thumb:'';
+   const slideTitle=b.slide.title||window.brainSlide?.deriveTitle?.(b.slide.url)||b.slide.url;
+   const slideKey=b.slide.url+'|'+slideTitle+'|'+(b.online?1:0)+'|'+(isFollow?1:0)+'|'+teacherPage+'|'+page+'|'+total+'|'+percent+'|'+(thumb?(thumb.length+':'+thumb.slice(-16)):0);
+   if(prev?.slideKey!==slideKey){
+    const wrap=document.createElement('div');
+    wrap.className='ov-slide-stage';
+    if(thumb){
+     const img=new Image();
+     img.className='ov-slide-thumb';
+     img.alt='Slide hiện tại';
+     img.decoding='async';
+     img.src=thumb;
+     wrap.append(img);
+    }else{
+     const ph=document.createElement('div');
+     ph.className='ov-slide-placeholder';
+     const icon=document.createElement('span');
+     icon.className='ov-slide-ph-icon';
+     icon.setAttribute('aria-hidden','true');
+     icon.textContent='📑';
+     const titleEl=document.createElement('strong');
+     titleEl.textContent=slideTitle;
+     const sub=document.createElement('small');
+     sub.textContent=b.online?(isFollow?'Đang theo màn hình giáo viên…':'Đang xem slide…'):'Chờ học viên mở slide';
+     ph.append(icon,titleEl,sub);
+     wrap.append(ph);
+    }
+    const hud=document.createElement('div');
+    hud.className='ov-slide-hud';
+    const meta=document.createElement('div');
+    meta.className='ov-slide-meta';
+    const pageSpan=document.createElement('strong');
+    const prefix=isFollow?'👁 Theo thầy · ':'';
+    pageSpan.textContent=total>0
+     ?(prefix+'Trang '+shownPage+' / '+total)
+     :(shownPage>0?(prefix+'Trang '+shownPage):(isFollow?'👁 Theo thầy':'Đang mở slide'));
+    meta.append(pageSpan);
+    if(total>0){
+     const pctSpan=document.createElement('span');
+     pctSpan.textContent=percent+'%';
+     meta.append(pctSpan);
+    }
+    hud.append(meta);
+    if(total>0){
+     const bar=document.createElement('div');
+     bar.className='ov-slide-bar';
+     const fill=document.createElement('i');
+     fill.style.width=percent+'%';
+     bar.append(fill);
+     hud.append(bar);
+    }
+    wrap.append(hud);
+    refs.stage.replaceChildren(wrap);
+    const badgeIcon=isFollow?'👁 ':'📑 ';
+    refs.blocksBadge.textContent=total>0
+     ?(badgeIcon+'Trang '+shownPage+'/'+total+' ('+percent+'%)')
+     :(shownPage>0?(badgeIcon+(isFollow?'Theo thầy · Tr.':'Trang ')+shownPage):(isFollow?'👁 Theo thầy':'📑 Chế độ Slide'));
+    cache.set(b,{slideKey});
    }
-   cache.set(b,{draft,iframe,rendered:hasCanvas,blockCount});
+  }else{
+   let draft=null;
+   let hasCanvas=false;
+   try{
+    hasCanvas=!!studio?.canvas?.();
+    if(typeof studio?.draft==='function')draft=studio.draft();
+   }catch{}
+
+   const needRender=!prev||prev.slideKey||prev.iframe!==iframe||prev.draft!==draft||(!prev.rendered&&hasCanvas);
+
+   if(needRender){
+    const blockCount=countBlocks(draft);
+    refs.blocksBadge.textContent=blockCount+' khối lệnh';
+    const snap=renderBlocksSnapshot(b,iframe,studio);
+    if(snap.empty){
+     refs.stage.replaceChildren(createEmptyStage(snap.reason));
+    }else{
+     const img=new Image();
+     img.className='ov-preview';
+     img.alt='Khối lệnh Nhóm '+b.n;
+     img.decoding='async';
+     img.src=snap.src;
+     refs.stage.replaceChildren(img);
+    }
+    cache.set(b,{draft,iframe,rendered:hasCanvas,blockCount});
+   }
   }
 
   const status=b.network||(b.connected?'Brain đã kết nối':(b.note||'Chưa kết nối Brain'));
@@ -498,18 +572,41 @@
    lockAllBtn.textContent=allLocked?'🔓 Mở khóa lớp':'🔒 Khóa cả lớp';
    lockAllBtn.title=allLocked?'Cho phép tất cả học viên chỉnh sửa lại':'Khóa màn hình tất cả nhóm (chỉ xem, không tương tác)';
   }
+  if(qrWallBtn){
+   const missing=bays.filter(x=>!x.paired&&!x.removing).length;
+   qrWallBtn.textContent=missing?('📱 QR hàng loạt ('+missing+')'):'📱 QR (đủ lớp)';
+   qrWallBtn.title=missing?('Mở toàn bộ '+missing+' mã QR của các nhóm chưa kết nối'):'Tất cả các nhóm đã có học viên kết nối';
+   qrWallBtn.classList.toggle('is-done',missing===0&&bays.length>0);
+  }
+  window.brainQrWall?.sync?.();
   updateBulkBar(bays);
 
   if(simControls){
-   const anyVirtual=bays.some(x=>x.simMode==='virtual');
-   const allVirtual=bays.length>0&&bays.every(x=>x.simMode==='virtual');
-   simControls.realBtn.setAttribute('aria-pressed',String(!allVirtual));
+   const anySlide=bays.some(x=>!!x.slide?.url);
+   const allSlide=bays.length>0&&bays.every(x=>!!x.slide?.url);
+   const anyVirtual=bays.some(x=>!x.slide?.url&&x.simMode==='virtual');
+   const allVirtual=bays.length>0&&bays.every(x=>!x.slide?.url&&x.simMode==='virtual');
+   const allReal=bays.length>0&&bays.every(x=>!x.slide?.url&&x.simMode!=='virtual');
+   simControls.realBtn.setAttribute('aria-pressed',String(allReal||(!allVirtual&&!allSlide)));
    simControls.virtualBtn.setAttribute('aria-pressed',String(allVirtual));
+   simControls.slideBtn.setAttribute('aria-pressed',String(allSlide));
    simControls.mapBtn.hidden=!anyVirtual;
-   const firstVirtual=bays.find(x=>x.simMode==='virtual');
+   const firstVirtual=bays.find(x=>!x.slide?.url&&x.simMode==='virtual');
    const curId=firstVirtual?.simMap||'straight';
    simControls.currentMapId=curId;
    simControls.mapBtn.textContent='🗺 '+(window.brainVirtualMap?.mapName?.(curId)||curId)+' ▾';
+   simControls.slidePickBtn.hidden=!anySlide;
+   const slideBays=bays.filter(x=>!!x.slide?.url);
+   const firstSlide=slideBays[0]?.slide;
+   const sTitle=(firstSlide?.title||window.brainSlide?.deriveTitle?.(firstSlide?.url)||'Slide').slice(0,22);
+   simControls.slidePickBtn.textContent='📑 '+sTitle+' ▾';
+   simControls.slidePickBtn.title=firstSlide?.title||firstSlide?.url||'Đổi slide';
+   const allFollow=slideBays.length>0&&slideBays.every(x=>!!x.slide.follow);
+   simControls.slideFollowBtn.hidden=!anySlide;
+   simControls.slideFollowBtn.setAttribute('aria-pressed',String(allFollow));
+   simControls.slideFollowBtn.textContent=allFollow?'👁 Theo thầy: BẬT':'👁 Tự do';
+   simControls.slideFollowBtn.title=allFollow?'Đang khóa học viên theo màn hình giáo viên · Bấm để cho học viên tự lướt':'Học viên đang tự lướt slide · Bấm để khóa theo màn hình giáo viên';
+   simControls.slidePresentBtn.hidden=!anySlide;
   }
 
   if(visibleCards.length){
@@ -620,7 +717,7 @@
   addItem('✎','Đổi tên nhóm',()=>{startRename?.({stopPropagation(){}})});
   addItem(b.locked?'🔓':'🔒',b.locked?'Mở khóa màn hình học viên':'Khóa màn hình (chỉ xem)',()=>{opts?.onLock?.([b],!b.locked);sync()});
   addItem('⛶',b.studentFullscreen?'Thoát toàn màn hình học viên':'Yêu cầu học viên toàn màn hình',()=>{opts?.onFullscreen?.([b],!b.studentFullscreen);sync()});
-  addItem('📑',b.slide?.url?'Đổi slide đang gửi (PDF/PPT)…':'Gửi slide (PDF/PPT) tới nhóm…',()=>{
+  addItem('📑',b.slide?.url?'Đổi link Slide (PDF/PPT)…':'Chuyển sang chế độ xem Slide…',()=>{
    window.brainSlide?.openTeacherModal?.({
     targetLabel:b.label||('Nhóm '+b.n),
     currentSlide:b.slide||null,
@@ -629,7 +726,8 @@
    });
   });
   if(b.slide?.url){
-   addItem('✕','Tắt slide trên máy học viên',()=>{opts?.onSlide?.([b],null);sync()});
+   addItem('👁',b.slide.follow?'Cho học viên tự lướt slide':'Khóa theo màn hình giáo viên',()=>{opts?.onSlideFollow?.([b],!b.slide.follow);sync()});
+   addItem('↩','Thoát chế độ Slide (quay lại lập trình)',()=>{opts?.onSlide?.([b],null);sync()});
   }
   addItem('📋','Phát bài nhóm này cho cả lớp',()=>{opts?.onBroadcast?.(b,bays.filter(x=>x!==b));sync()},{disabled:bays.length<=1});
   addSep();
@@ -778,7 +876,7 @@
 
   const slideBulkBtn=document.createElement('button');
   slideBulkBtn.type='button';slideBulkBtn.className='ov-bulk-btn';slideBulkBtn.dataset.needSel='1';
-  slideBulkBtn.textContent='📑 Gửi slide';
+  slideBulkBtn.textContent='📑 Chế độ Slide';
   slideBulkBtn.onclick=()=>{
    const targets=getSelected();
    if(!targets.length)return;
@@ -789,6 +887,16 @@
     onSend:slide=>{opts?.onSlide?.(targets,slide);sync()},
     onClear:anySlide?()=>{opts?.onSlide?.(targets,null);sync()}:null
    });
+  };
+
+  const qrBulkBtn=document.createElement('button');
+  qrBulkBtn.type='button';qrBulkBtn.className='ov-bulk-btn ov-bulk-primary';qrBulkBtn.dataset.needSel='1';
+  qrBulkBtn.textContent='📱 Mở QR';
+  qrBulkBtn.title='Mở mã QR hàng loạt cho các nhóm chưa kết nối trong vùng chọn';
+  qrBulkBtn.onclick=()=>{
+   const targets=getSelected();
+   if(!targets.length)return;
+   opts?.onBulkQr?.(targets);
   };
 
   const delBtn=document.createElement('button');
@@ -802,7 +910,7 @@
    sync();
   };
 
-  bar.append(count,selAll,clearSel,lockBtn,unlockBtn,fsBtn,slideBulkBtn,virtBtn,realBtn,runBtn,stopBtn,delBtn);
+  bar.append(count,selAll,clearSel,qrBulkBtn,lockBtn,unlockBtn,fsBtn,slideBulkBtn,virtBtn,realBtn,runBtn,stopBtn,delBtn);
   return bar;
  }
 
@@ -841,7 +949,7 @@
    return;
   }
   if(!opened)return;
-  if(document.querySelector('dialog[open]'))return;
+  if(document.querySelector('dialog[open]')||window.brainQrWall?.isOpen?.())return;
 
   if(key==='Escape'){
    e.preventDefault();
@@ -912,7 +1020,7 @@
   const simWrap=document.createElement('div');
   simWrap.className='ov-sim';
   simWrap.setAttribute('role','group');
-  simWrap.setAttribute('aria-label','Chế độ chạy tất cả nhóm');
+  simWrap.setAttribute('aria-label','Chế độ lớp học (Thực tế / Mô hình ảo / Xem Slide)');
   const realBtn=document.createElement('button');
   realBtn.type='button';
   realBtn.textContent='🤖 Thực tế';
@@ -921,12 +1029,34 @@
   virtualBtn.type='button';
   virtualBtn.textContent='🗺 Mô hình ảo';
   virtualBtn.setAttribute('aria-pressed','false');
+  const slideBtn=document.createElement('button');
+  slideBtn.type='button';
+  slideBtn.textContent='📑 Xem Slide';
+  slideBtn.setAttribute('aria-pressed','false');
   const mapBtn=document.createElement('button');
   mapBtn.type='button';
   mapBtn.className='ov-map-select';
   mapBtn.setAttribute('aria-label','Chọn sa bàn mô hình ảo cho tất cả nhóm');
   mapBtn.hidden=true;
   mapBtn.textContent='🗺 Chọn sa bàn ▾';
+  const slidePickBtn=document.createElement('button');
+  slidePickBtn.type='button';
+  slidePickBtn.className='ov-map-select ov-slide-select';
+  slidePickBtn.setAttribute('aria-label','Đổi link slide đang chiếu');
+  slidePickBtn.hidden=true;
+  slidePickBtn.textContent='📑 Đổi slide ▾';
+  const slideFollowBtn=document.createElement('button');
+  slideFollowBtn.type='button';
+  slideFollowBtn.className='ov-slide-follow';
+  slideFollowBtn.setAttribute('aria-pressed','false');
+  slideFollowBtn.hidden=true;
+  slideFollowBtn.textContent='👁 Tự do';
+  const slidePresentBtn=document.createElement('button');
+  slidePresentBtn.type='button';
+  slidePresentBtn.className='ov-slide-present';
+  slidePresentBtn.hidden=true;
+  slidePresentBtn.textContent='🖥 Trình chiếu';
+  slidePresentBtn.title='Mở toàn màn hình Slide giáo viên để trình chiếu và lật trang cho học viên';
   const openAllMapModal=()=>{
    const curId=simControls?.currentMapId||'straight';
    window.brainVirtualMap?.openMapPicker?.({
@@ -935,20 +1065,45 @@
     onPick:(id,customBoard)=>{opts?.onModeAll?.('virtual',id,customBoard);sync()}
    });
   };
+  const openAllSlideModal=()=>{
+   const all=getBays();
+   const curSlide=all.find(x=>x.slide?.url)?.slide||null;
+   window.brainSlide?.openTeacherModal?.({
+    targetLabel:'Tất cả '+all.length+' nhóm',
+    currentSlide:curSlide,
+    onSend:slide=>{opts?.onSlide?.(all,slide);sync()},
+    onClear:curSlide?()=>{opts?.onSlide?.(all,null);sync()}:null
+   });
+  };
   realBtn.onclick=()=>{opts?.onModeAll?.('real',simControls?.currentMapId||'straight');sync()};
   virtualBtn.onclick=()=>{
    const bays=getBays();
-   const alreadyVirtual=bays.length>0&&bays.every(x=>x.simMode==='virtual');
+   const alreadyVirtual=bays.length>0&&bays.every(x=>!x.slide?.url&&x.simMode==='virtual');
    if(!alreadyVirtual){
     openAllMapModal();
    }else{
     opts?.onModeAll?.('virtual',simControls?.currentMapId||'straight');sync();
    }
   };
+  slideBtn.onclick=openAllSlideModal;
   mapBtn.onclick=openAllMapModal;
+  slidePickBtn.onclick=openAllSlideModal;
+  slideFollowBtn.onclick=()=>{
+   const slideBays=getBays().filter(x=>!!x.slide?.url);
+   if(!slideBays.length)return;
+   const allFollow=slideBays.every(x=>!!x.slide.follow);
+   opts?.onSlideFollow?.(slideBays,!allFollow);
+   sync();
+  };
+  slidePresentBtn.onclick=()=>{
+   const list=getBays();
+   const target=list.find(x=>x.row?.classList.contains('active')&&x.slide?.url)||list.find(x=>x.slide?.url);
+   if(target)opts?.onSelect?.(target);
+   close();
+  };
   window.addEventListener('brain-virtual-maps-ready',()=>sync());
-  simWrap.append(realBtn,virtualBtn,mapBtn);
-  simControls={realBtn,virtualBtn,mapBtn,currentMapId:'straight'};
+  simWrap.append(realBtn,virtualBtn,slideBtn,mapBtn,slidePickBtn,slideFollowBtn,slidePresentBtn);
+  simControls={realBtn,virtualBtn,slideBtn,mapBtn,slidePickBtn,slideFollowBtn,slidePresentBtn,currentMapId:'straight'};
 
   selectModeBtn=document.createElement('button');
   selectModeBtn.type='button';
@@ -1016,23 +1171,14 @@
   stopAllBtn.title='Dừng robot tất cả các nhóm';
   stopAllBtn.onclick=()=>{for(const b of getBays())opts?.onStop?.(b);sync()};
 
-  const slideAllBtn=document.createElement('button');
-  slideAllBtn.type='button';
-  slideAllBtn.className='ov-btn ov-btn-slide';
-  slideAllBtn.textContent='📑 Gửi slide';
-  slideAllBtn.title='Gửi link PDF / PPT tới tất cả học viên';
-  slideAllBtn.onclick=()=>{
-   const all=getBays();
-   const anySlide=all.find(x=>x.slide?.url)?.slide||null;
-   window.brainSlide?.openTeacherModal?.({
-    targetLabel:'Tất cả '+all.length+' nhóm',
-    currentSlide:anySlide,
-    onSend:slide=>{opts?.onSlide?.(all,slide);sync()},
-    onClear:anySlide?()=>{opts?.onSlide?.(all,null);sync()}:null
-   });
-  };
+  qrWallBtn=document.createElement('button');
+  qrWallBtn.type='button';
+  qrWallBtn.className='ov-btn ov-btn-qr';
+  qrWallBtn.textContent='📱 QR hàng loạt';
+  qrWallBtn.title='Mở mã QR hàng loạt cho các nhóm chưa có học viên kết nối';
+  qrWallBtn.onclick=()=>opts?.onBulkQr?.();
 
-  controls.append(simWrap,runAllBtn,stopAllBtn,slideAllBtn,selectModeBtn,lockAllBtn,density,addBtn,closeBtn);
+  controls.append(simWrap,qrWallBtn,runAllBtn,stopAllBtn,selectModeBtn,lockAllBtn,density,addBtn,closeBtn);
   bar.append(heading,filterBarEl,controls);
 
   const body=document.createElement('div');

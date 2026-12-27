@@ -3,6 +3,14 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
  let state={},epoch=0,pending=false,goneCount=0;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
  function render(){
+  if(state.slide?.url){
+   run.hidden=true;
+   halt.hidden=true;
+   halt.disabled=true;
+   run.disabled=true;
+   label.textContent='📑 Chế độ xem Slide';
+   return;
+  }
   if(state.locked){
    run.hidden=true;
    halt.hidden=true;

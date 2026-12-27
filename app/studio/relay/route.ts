@@ -48,11 +48,12 @@ async function groupQr(key:string,address?:string,origin?:string){
 type Control={grant:string,nonce:string,beat:number,student:number,phase:string,
  command?:{id:string,revision:number,until:number},stop:boolean};
 type SimState={mode:'real'|'virtual',mapId:string,runId:number,stopId:number,customBoard?:unknown};
-type SlideState={url:string,title?:string,at:number};
+type SlideState={url:string,title?:string,at:number,follow?:boolean,page?:number};
+type SlideProgress={page:number,total:number,percent:number,thumb?:string,at:number};
 type RtcSignal={offer?:string,answer?:string,hostIce:string[],guestIce:string[],epoch:number};
 type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
-type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,slide?:SlideState|null,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal};
+type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,slide?:SlideState|null,slideProgress?:SlideProgress|null,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal};
 function validSlide(raw:unknown):SlideState|null{
  if(!raw||typeof raw!=='object')return null;
  const obj=raw as Record<string,unknown>;
@@ -65,7 +66,25 @@ function validSlide(raw:unknown):SlideState|null{
  }
  const title=typeof obj.title==='string'?obj.title.trim().slice(0,80):'';
  const at=Number.isFinite(Number(obj.at))?Number(obj.at):Date.now();
- return {url,title,at};
+ const follow=Boolean(obj.follow);
+ const rawPage=Number(obj.page);
+ const page=Number.isInteger(rawPage)&&rawPage>=1&&rawPage<=2000?rawPage:1;
+ return {url,title,at,follow,page};
+}
+function validSlideProgress(raw:unknown):SlideProgress|null{
+ if(!raw||typeof raw!=='object')return null;
+ const obj=raw as Record<string,unknown>;
+ if(typeof obj.page!=='number'||!Number.isInteger(obj.page)||obj.page<1||obj.page>2000)return null;
+ const total=obj.total===undefined?0:obj.total;
+ if(typeof total!=='number'||!Number.isInteger(total)||total<0||total>2000)return null;
+ const rawPercent=typeof obj.percent==='number'&&Number.isFinite(obj.percent)?obj.percent:(total>0?Math.round((obj.page/total)*100):0);
+ const percent=Math.max(0,Math.min(100,rawPercent));
+ const at=typeof obj.at==='number'&&Number.isFinite(obj.at)?obj.at:Date.now();
+ const result:SlideProgress={page:obj.page,total,percent,at};
+ if(typeof obj.thumb==='string'&&obj.thumb.length<=45000&&(obj.thumb.startsWith('data:image/jpeg;base64,')||obj.thumb.startsWith('data:image/webp;base64,'))){
+  result.thumb=obj.thumb;
+ }
+ return result;
 }
 const defaultSim=():SimState=>({mode:'real',mapId:'straight',runId:0,stopId:0});
 const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',rconfig:[],workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
@@ -104,8 +123,8 @@ function write(key:string,name:string,value:unknown){
  }catch{}
 }
 function persist(slot:Slot){
- const {key,admin,client,revision,job,seen,sim,slide,modeDrafts,locked}=slot;
- write(key,'session.json',{key,admin,client,revision,job,seen:[...seen],sim:sim?{mode:sim.mode,mapId:sim.mapId,runId:0,stopId:0,customBoard:sim.customBoard}:undefined,slide:slide||null,modeDrafts,locked:!!locked});
+ const {key,admin,client,revision,job,seen,sim,slide,modeDrafts,locked,fullscreen}=slot;
+ write(key,'session.json',{key,admin,client,revision,job,seen:[...seen],sim:sim?{mode:sim.mode,mapId:sim.mapId,runId:0,stopId:0,customBoard:sim.customBoard}:undefined,slide:slide||null,modeDrafts,locked:!!locked,fullscreen:!!fullscreen});
  slots.set(key,slot);
 }
 function snapshot(key:string,n:number):Snapshot|null{
@@ -319,14 +338,16 @@ export async function POST(req:Request){
   }
   if(d.action==='fullscreen'){
    const fullscreen=!!d.fullscreen;
-   slot.fullscreen=fullscreen;
-   slots.set(slot.key,slot);
+   persist({...slot,fullscreen});
    return reply({fullscreen});
   }
   if(d.action==='slide'){
    const slide=d.slide?validSlide(d.slide):null;
    if(d.slide&&!slide)return reply({},422);
-   persist({...slot,slide});
+   const prevUrl=slot.slide?.url||'';
+   const nextUrl=slide?.url||'';
+   const slideProgress=!slide||prevUrl!==nextUrl?null:(slot.slideProgress||null);
+   persist({...slot,slide,slideProgress});
    return reply({slide});
   }
   if(d.action==='broadcast'){
@@ -364,7 +385,7 @@ export async function POST(req:Request){
    const alive=!!slot.activeAt&&now-slot.activeAt<12000&&slot.studentState!=='offline';
    const studentState=slot.studentState==='offline'||!alive?'offline':(slot.studentState==='away'?'away':'active');
    return reply({paired:!!slot.client,online:alive,studentState,
-    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,locked:!!slot.locked});
+    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,slideProgress:slot.slideProgress||null,locked:!!slot.locked});
   }
  }
  if(typeof d.client!=='string'||!/^[0-9a-f]{48}$/.test(d.client))return reply({},403);
@@ -404,6 +425,15 @@ export async function POST(req:Request){
   if(st!=='offline')slot.activeAt=now;
   slots.set(slot.key,slot);
   return reply({ok:true,studentState:st});
+ }
+ if(d.action==='slide_progress'){
+  const progress=validSlideProgress(d.progress??d);
+  if(!progress)return reply({},422);
+  slot.slideProgress=progress;
+  slot.activeAt=now;
+  if(slot.studentState==='offline')slot.studentState='active';
+  slots.set(slot.key,slot);
+  return reply({ok:true});
  }
  if(d.action==='live'){
   slot.activeAt=now;
