@@ -95,20 +95,23 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
      const value=bay.draft();
      if(value!==(edits.at(-1)||base)){
       edits.push(value);
+      checkpoint();
       if(edits.length>80)edits.shift();
-      if(p2p?.isOpen?.())p2p.send({type:'draft',draft:value});
+
      }
     }
     for(const event of ['pointerup','keyup','change'])doc.addEventListener(event,()=>setTimeout(capture,25),true);
     doc.addEventListener('pointerdown',()=>pointer=true,true);
     for(const type of ['pointerup','pointercancel','keydown','input']){
-     doc.addEventListener(type,()=>{pointer=false;idleUntil=Date.now()+110;refresh()},true);
+     doc.addEventListener(type,()=>{pointer=false;idleUntil=Date.now()+110;setTimeout(refresh,115)},true);
     }
     frame.contentWindow.addEventListener('blur',()=>pointer=false);
    }
    if(p2p?.isOpen?.())delay=25000;
    if(!student&&frame.closest('[hidden]'))delay=p2p?.isOpen?.()?30000:1800;
    const blocked=busy()||conflict;
+   // Retry just after the drag/input settles, before the long P2P heartbeat.
+   if(blocked&&!conflict)delay=350;
    if(blocked&&(!student||Date.now()-beat<3000))return;
    const local=bay.draft();
    if(!local)return;
@@ -122,7 +125,7 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
     const modeChanged=!!(result.mode&&lastMode&&result.mode!==lastMode);
     if(result.mode)lastMode=result.mode;
     const lockedSync=student&&!!result.locked;
-    if(!modeChanged&&!lockedSync&&busy())return;
+    if(!modeChanged&&!lockedSync&&busy()){delay=350;return}
     const now=bay.draft();
     if(modeChanged||lockedSync){
      localStorage.removeItem(pendingKey);
@@ -136,7 +139,10 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
    }else{
     if(result.mode)lastMode=result.mode;
     revision=result.revision;
-    if(draft){base=draft;if(edits[0]===draft)edits.shift();if(edits.length)delay=40}
+    if(draft){
+     // Publish only committed revisions so an immediate reply edits the same version.
+     if(p2p?.isOpen?.())p2p.send({type:'draft',draft,revision});
+     base=draft;if(edits[0]===draft)edits.shift();if(edits.length)delay=40}
    }
    if(revision){
     try{if(!edits.length&&bay.draft()===base&&localStorage.getItem(pendingKey))localStorage.removeItem(pendingKey)}catch{}
@@ -173,7 +179,8 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
   if(closed||!msg||typeof msg.draft!=='string')return;
   const bay=bridge();
   if(!bay?.canvas?.())return;
-  if(!msg.force&&busy())return;
+  if(!msg.force&&msg.revision&&msg.revision<=revision)return;
+  if(!msg.force&&(busy()||inFlight||edits.length||conflict)){refresh();return}
   try{
    const now=bay.draft();
    if(now===msg.draft)return;

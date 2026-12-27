@@ -1,9 +1,15 @@
-import {existsSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
+const runtime=new URL('./public/editor/runtime.html',import.meta.url);
+const editorBundle=existsSync(runtime)&&readFileSync(runtime,'utf8').match(/dist\/(main\.[a-f0-9]+\.bundle\.js)/)?.[1];
 /** @type {import('next').NextConfig} */
 const config={
  allowedDevOrigins: process.env.SLIDE_DEV_LAN_HOST ? [process.env.SLIDE_DEV_LAN_HOST] : [],
  async rewrites(){return {beforeFiles:existsSync(new URL('./public/editor/runtime.html',import.meta.url))?[{source:'/editor/index.html',destination:'/editor/runtime.html'}]:[]};},
  async headers(){return [
+  // Start fetching the same version as the iframe while parsing the classroom shell.
+  ...(editorBundle?['index','student'].map(page=>({source:'/brain-hub/'+page+'.html',headers:[
+   {key:'Link',value:'</editor/dist/'+editorBundle+'>; rel=preload; as=script; fetchpriority=high'}
+  ]})):[]),
   // Only content-addressed & vendored immutable editor files can safely survive subsequent deployments.
   {source:'/editor/dist/:file*.bundle.js',headers:[{key:'Cache-Control',value:'public, max-age=31536000, immutable'}]},
   {source:'/editor/dist/static/:path*',headers:[{key:'Cache-Control',value:'public, max-age=31536000, immutable'}]},

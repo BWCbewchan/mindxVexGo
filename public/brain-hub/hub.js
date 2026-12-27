@@ -788,8 +788,8 @@ if(document.body.classList.contains('student')){
   b.watch=!!(b.paired||b.resuming);
   live.hidden=!b.watch;
   b.frame.inert=!!b.loadingLocal||!!b.watch||b.remote?.enabled;
-  for(const x of bays)if(x.room)x.room.hidden=x!==b;
-  if(live.hidden)return;
+  for(const x of bays)if(x.room){x.room.hidden=x!==b;x.room.inert=x!==b}
+  if(live.hidden){b.ensureFrame();return}
   if(live.dataset.group!==String(b.n)){
    live.dataset.group=String(b.n);
    $('#teacher-run').disabled=true;
@@ -817,6 +817,7 @@ if(document.body.classList.contains('student')){
    room.append(status,editor);
    live.querySelector('.paper').append(room);
    b.room=room;
+   syncLoader(b);
    b.p2p=window.brainP2P?.createHost({
     auth:b.auth,
     onMessage:m=>{
@@ -887,16 +888,43 @@ if(document.body.classList.contains('student')){
  studioLoader.className='studio-loader';
  studioLoader.innerHTML='<div class="studio-loader-pill"><span class="studio-spin"></span><span>Đang tải không gian khối lệnh…</span></div>';
  $('section')?.append(studioLoader);
+ const loadMessage=studioLoader.querySelector('.studio-loader-pill span:last-child');
+ const retry=document.createElement('button');
+ retry.textContent='Thử lại';retry.hidden=true;retry.style.pointerEvents='auto';
+ loadMessage.after(retry);
+ let loadingFrame,loadingSince,failed=false;
  function syncLoader(b){
-  if(!b){studioLoader.hidden=true;return}
-  const activeFrame=(b.paired&&b.room)?b.room.querySelector('iframe'):b.frame;
-  const ready=!!activeFrame?.contentWindow?.brainBay?.canvas?.();
-  studioLoader.hidden=ready;
+  const frame=b?.room&&b.watch?b.room.querySelector('iframe'):b?.frame;
+  if(frame!==loadingFrame){
+   loadingFrame=frame;loadingSince=performance.now();failed=false;
+  }
+  const ready=frame?.contentWindow?.brainBay?.canvas?.();
+  studioLoader.hidden=!frame||!!ready;
+  if(ready&&b?.watch)b.ensureFrame();
+  if(studioLoader.hidden)return;
+  const slow=performance.now()-loadingSince>12000;
+  loadMessage.textContent=failed?'Không tải được Studio':slow?'Studio đang tải lâu hơn dự kiến':'Đang tải không gian khối lệnh…';
+  retry.hidden=!(slow||failed)||!!frame.contentWindow?.brainBay||(frame===b.frame&&b.connected)||!!b.remote?.enabled;
  }
- window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='vex-editor-ready'){const act=bays.find(x=>x.row.classList.contains('active'));if(act)syncLoader(act)}});
- function select(b){
-  b.ensureFrame?.();
+ retry.onclick=()=>{
+  const b=bays.find(x=>x.row.classList.contains('active'));
+  const frame=loadingFrame;
+  if(!b||!frame||frame.contentWindow?.brainBay||(frame===b.frame&&b.connected)||b.remote?.enabled)return;
+  loadingFrame=null;
+  frame.src=frame.src;
   syncLoader(b);
+ };
+ window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.source!==loadingFrame?.contentWindow||studioLoader.hidden)return;
+  if(e.data?.type==='vex-editor-error')failed=true;
+  else if(e.data?.type!=='vex-editor-ready')return;
+  syncLoader(bays.find(x=>x.row.classList.contains('active')));
+ });
+ function select(b){
+  // Restored pairs show the shared editor first. BLE also starts on demand.
+  if(b.resuming&&!b.frameLoaded){
+   setTimeout(()=>{if(b.row.classList.contains('active'))b.ensureFrame()},4000);
+  }else b.ensureFrame();
   const wasActive=b.row.classList.contains('active');
   $('#current').textContent=b.label;
 
@@ -910,6 +938,7 @@ if(document.body.classList.contains('student')){
   if(!wasActive&&b.panel&&bays.length<=2)b.panel.open=true;
   $('#pair').replaceChildren();
   draw(b);
+  syncLoader(b);
   updateTeacherSimUI(b);
   saveClass();b.session?.refresh();
   updateGroupPicker();
@@ -1303,7 +1332,7 @@ if(document.body.classList.contains('student')){
    };
    for(const event of ['pointerup','keyup','change'])frame.contentDocument.addEventListener(event,record,true);
   });
-  $('nav').append(row);$('section').append(frame);select(b);row.scrollIntoView({block:'nearest'});
+  $('nav').append(row);$('section').append(frame);if(!restoring){select(b);row.scrollIntoView({block:'nearest'})}
   const compare=document.createElement('div');
   compare.className='port-compare';
   compare.innerHTML='<button type="button">Ghi mốc trước</button><button type="button" disabled>So sánh sau</button><output aria-live="polite"></output>';
@@ -1768,29 +1797,21 @@ if(document.body.classList.contains('student')){
   for(const b of bays)if(b.auth)resume(b);
  }else{add();select(bays[0])}
  restoring=false;saveClass();
- (function warmInactiveBays(){
-  const waitReady=(b,maxMs)=>new Promise(res=>{
-   const start=Date.now();
-   const t=setInterval(()=>{
-    if(ended||b.removing||Date.now()-start>maxMs||b.frame?.contentWindow?.brainBay?.canvas?.()){clearInterval(t);res()}
-   },120);
-  });
-  (async()=>{
-   const active=bays.find(x=>x.row.classList.contains('active'))||bays[0];
-   if(active)await waitReady(active,4500);
-   const actNow=bays.find(x=>x.row.classList.contains('active'));if(actNow)syncLoader(actNow);
-   await new Promise(r=>setTimeout(r,1500));
-   const idle=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:1200}):setTimeout(r,500));
-   for(const b of [...bays]){
-    if(ended)return;
-    if(b.removing||b.frameLoaded)continue;
-    await idle();
-    if(ended||b.removing||b.frameLoaded)continue;
-    b.ensureFrame();
-    await waitReady(b,3000);
-   }
-  })();
- })();
+ // Keep unopened groups lightweight. Only warm the next group after the active
+ // editor is usable and the browser has spare resources.
+ if(!navigator.connection?.saveData&&(!navigator.deviceMemory||navigator.deviceMemory>=8)){
+  const warm=setInterval(()=>{
+   if(ended||bays.length<2){clearInterval(warm);return}
+   if(document.hidden||!studioLoader.hidden)return;
+   clearInterval(warm);
+   window.requestIdleCallback?.(()=>{
+    if(document.hidden||ended||!studioLoader.hidden)return;
+    const i=bays.findIndex(x=>x.row.classList.contains('active'));
+    const next=bays[(i+1)%bays.length];
+    if(i>=0&&!next?.frameLoaded)next?.ensureFrame();
+   });
+  },2500);
+ }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)captureLocal()});
  for(const b of bays)sessionStorage.removeItem(storageKey+':'+b.n);
 }

@@ -81,6 +81,47 @@
   let hw = null, enabled = false, pending = false, stopUntil = 0, assignedKeys = new Set();
   hardware.getInterface().then(value => { hw = value; }).catch(console.error);
   const workspace = () => controllers.getCurrentMainController()?.blocklyWorkspace;
+
+  // Small zoom levels can leave a tablet tap on the block path beside the field.
+  // Give Blockly first chance, then open its own field editor on a near miss.
+  let tap;
+  document.addEventListener('pointerdown',event=>{
+    tap=null;
+    if(event.pointerType!=='touch'||!event.isPrimary||event.button!==0)return;
+    const root=event.target.closest?.('.blocklyDraggable');
+    const ws=workspace();
+    if(!root||!ws?.getCanvas()?.contains(root)||root.closest('.blocklyFlyout'))return;
+    const block=ws.getBlockById(root.getAttribute('data-id'));
+    if(!block||!block.isEditable())return;
+    let distance=9;
+    for(const input of block.inputList)for(const field of input.fieldRow){
+      if(typeof field.getOptions!=='function'||typeof field.showEditor!=='function')continue;
+      const node=field.getSvgRoot?.();
+      if(!node)continue;
+      const r=node.getBoundingClientRect();
+      if(!r.width||!r.height)continue;
+      const dx=Math.max(r.left-event.clientX,event.clientX-r.right,0);
+      const dy=Math.max(r.top-event.clientY,event.clientY-r.bottom,0);
+      const gap=Math.hypot(dx,dy);
+      if(gap<distance){
+        distance=gap;tap={field,node,ws,id:event.pointerId,x:event.clientX,y:event.clientY};
+      }
+    }
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>6)tap=null;
+  },true);
+  document.addEventListener('pointercancel',()=>tap=null,true);
+  document.addEventListener('pointerup',event=>{
+    const hit=tap;tap=null;
+    if(!hit||event.pointerId!==hit.id)return;
+    setTimeout(()=>{
+      if(!hit.node.isConnected||document.hidden||hit.ws.isDragging?.()||
+         B.DropDownDiv?.isVisible?.()||B.WidgetDiv?.isVisible?.()||
+         document.querySelector('.blocklyDragging,.blocklyHtmlInput'))return;
+      hit.field.showEditor();
+    },100);
+  },true);
   const connected = () => !!window.VexTraining || (!!hw && hw.getConnectionState() === hardware.BrainConnectionState.Connected);
   const post = data => window.parent.postMessage(data, location.origin);
   if (typeof window.createRobotMovement === 'function') {
