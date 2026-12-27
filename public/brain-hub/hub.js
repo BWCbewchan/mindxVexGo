@@ -289,7 +289,8 @@ if(document.body.classList.contains('student')){
     auth:{key,client},
     onMessage:m=>{
      if(disconnected)return;
-     if(m.type==='draft')session?.receiveP2P?.(m);
+     if(m.type==='access_changed')studentCtrl?.refresh();
+     else if(m.type==='draft')session?.receiveP2P?.(m);
      else if(m.type==='sim'&&m.sim){onSim(m.sim);studentCtrl?.applyP2P?.({sim:m.sim})}
      else if(m.type==='lock'){onLock(!!m.locked);studentCtrl?.applyP2P?.({locked:!!m.locked})}
      else if(m.type==='fullscreen')onFullscreen(!!m.fullscreen);
