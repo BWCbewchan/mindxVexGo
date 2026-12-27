@@ -1,4 +1,4 @@
-function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,onFullscreen,onSlide,onScreen,onMonitor){
+function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,onFullscreen,onSlide,onScreen,onMonitor,receiveStyle){
  const run=$('#run'),halt=$('#halt'),label=$('.remote output');
  let state={},epoch=0,pending=false,goneCount=0,closed=false,pollTimer=null,lastRehydrateReq=0;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
@@ -91,6 +91,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
     const next=await api({...auth,action:'access'});
     if(closed)return;
     if(id===epoch){
+     receiveStyle?.(next.modernBlocks);
      state=next;
      goneCount=0;
      if(next.sim)onSim?.(next.sim);

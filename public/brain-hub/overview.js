@@ -604,7 +604,8 @@
     if(typeof studio?.draft==='function')draft=studio.draft();
    }catch{}
 
-   const needRender=!prev||prev.monKey||prev.slideKey||prev.iframe!==iframe||prev.draft!==draft||(!prev.rendered&&hasCanvas);
+   const modern=!!iframe?.contentDocument?.documentElement?.classList.contains('go-modern')&&!!iframe.contentDocument.getElementById('go-block-style')?.sheet;
+   const needRender=!prev||prev.modern!==modern||prev.monKey||prev.slideKey||prev.iframe!==iframe||prev.draft!==draft||(!prev.rendered&&hasCanvas);
 
    if(needRender){
     const blockCount=countBlocks(draft);
@@ -620,7 +621,7 @@
      img.src=snap.src;
      refs.stage.replaceChildren(img);
     }
-    cache.set(b,{draft,iframe,rendered:hasCanvas,blockCount});
+    cache.set(b,{draft,iframe,modern,rendered:hasCanvas,blockCount});
    }
   }
 
@@ -1349,7 +1350,30 @@
    sync();
   };
 
-  controls.append(simWrap,qrWallBtn,monitorAllBtn,runAllBtn,stopAllBtn,selectModeBtn,lockAllBtn,density,addBtn,closeBtn);
+  const stylePicker=document.createElement('div');
+  stylePicker.className='ov-sim ov-block-style';
+  stylePicker.setAttribute('role','group');
+  stylePicker.setAttribute('aria-label','Giao diện câu lệnh cả lớp');
+  const feedback=document.createElement('span');
+  feedback.setAttribute('role','status');
+  const styles=[true,false];
+  const options=styles.map(value=>{
+   const btn=document.createElement('button');
+   btn.type='button';btn.textContent=value?'Câu lệnh mới · GO 4.68':'Câu lệnh cũ';
+   btn.title=value?'Mặc định cho cả lớp · Nhóm lệnh theo thiết bị và chức năng':'Cả lớp · Nhóm lệnh theo danh mục cũ';
+   btn.setAttribute('aria-pressed',String(value===opts.getBlockStyle()));
+   btn.onclick=async()=>{
+    options.forEach((o,i)=>{o.disabled=true;o.setAttribute('aria-pressed',String(styles[i]===value))});
+    feedback.textContent='Đang đồng bộ…';
+    try{
+     const failed=await opts.setBlockStyle(value);sync();
+     feedback.textContent=failed?failed+' nhóm chưa nhận · Bấm lại để thử':'';
+    }finally{options.forEach(o=>o.disabled=false)}
+   };
+   return btn;
+  });
+  stylePicker.append(...options,feedback);
+  controls.append(simWrap,stylePicker,qrWallBtn,monitorAllBtn,runAllBtn,stopAllBtn,selectModeBtn,lockAllBtn,density,addBtn,closeBtn);
   bar.append(heading,filterBarEl,controls);
 
   const body=document.createElement('div');

@@ -10,11 +10,30 @@ async function api(data){
  return r.json()
 }
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
+let modernBlocks=true;
+function paintBlocks(frame){
+ const doc=frame?.contentDocument;
+ if(!doc?.head||doc.URL==='about:blank')return;
+ doc.documentElement.classList.toggle('go-modern',modernBlocks);
+ if(modernBlocks&&!doc.getElementById('go-block-style')){
+  const css=doc.createElement('link');
+  css.id='go-block-style';css.rel='stylesheet';css.href='/brain-hub/blocks.css?v=4';
+  css.onload=()=>window.brainOverview?.sync();
+  doc.head.append(css);
+ }
+}
+function followBlocks(frame){
+ frame.addEventListener('load',()=>paintBlocks(frame));
+}
 if(document.body.classList.contains('student')){
  window.addEventListener('hashchange',()=>location.reload());
  const key=location.hash.slice(1),client=safeGet(localStorage,'paired:'+key)||safeGet(sessionStorage,'paired:'+key)||token();
  safeSet(localStorage,'paired:'+key,client);safeSet(sessionStorage,'paired:'+key,client);
  const msg=$('span'),frame=$('iframe'),studentFull=$('#student-fullscreen');
+ followBlocks(frame);
+ function receiveStyle(value){
+  if(typeof value==='boolean'){modernBlocks=value;paintBlocks(frame)}
+ }
  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
  const canNativeFs=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled||document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
  const isStudentFs=()=>!!fsEl()||document.body.classList.contains('student-pseudo-fs');
@@ -281,7 +300,7 @@ if(document.body.classList.contains('student')){
  let pairAttempts=0;
  async function pair(){
   try{
-   await api({action:'pair',key,client});
+   receiveStyle((await api({action:'pair',key,client})).modernBlocks);
    if(disconnected)return;
    msg.textContent='Đã ghép · Đang mở Studio';
    frame.src='/editor/index.html?brainBay=student&room='+room;
@@ -289,7 +308,8 @@ if(document.body.classList.contains('student')){
     auth:{key,client},
     onMessage:m=>{
      if(disconnected)return;
-     if(m.type==='access_changed')studentCtrl?.refresh();
+     if(m.type==='block_style')receiveStyle(m.modernBlocks);
+     else if(m.type==='access_changed')studentCtrl?.refresh();
      else if(m.type==='draft')session?.receiveP2P?.(m);
      else if(m.type==='sim'&&m.sim){onSim(m.sim);studentCtrl?.applyP2P?.({sim:m.sim})}
      else if(m.type==='lock'){onLock(!!m.locked);studentCtrl?.applyP2P?.({locked:!!m.locked})}
@@ -309,7 +329,7 @@ if(document.body.classList.contains('student')){
    studentCtrl=studentControls({key,client},session,leaveStudio,onSim,{
     run:()=>ensureStudentMap()?.run?.(),
     stop:()=>ensureStudentMap()?.stop?.()
-   },onLock,studentP2P,onFullscreen,onSlide,onScreen,onMonitor);
+   },onLock,studentP2P,onFullscreen,onSlide,onScreen,onMonitor,receiveStyle);
    const reportPresence=state=>{
     if(disconnected)return;
     const sentP2P=studentP2P?.isOpen?.()&&studentP2P.send({type:'presence',state});
@@ -763,7 +783,7 @@ if(document.body.classList.contains('student')){
  function saveClass(){
   if(restoring||ended)return;
   try{
-   localStorage.setItem(storageKey,JSON.stringify({lesson,
+   localStorage.setItem(storageKey,JSON.stringify({lesson,modernBlocks,
     active:bays.findIndex(b=>b.row.classList.contains('active')),
     compact:document.body.classList.contains('compact'),
     groups:bays.map(b=>({n:b.n,name:b.customName||'',auth:b.auth,runLocked:!!b.runLocked,pairedClient:b.auth?b.client:undefined,revision:b.session?.revision||b.lastRevision,historyId:b.historyId,simMode:b.simMode||'real',simMap:b.simMap||'sandbox'}))
@@ -825,6 +845,7 @@ if(document.body.classList.contains('student')){
    editor.title='Cùng sửa bài nhóm '+b.n;
    editor.allow="bluetooth 'none'";
    editor.src='/editor/index.html?brainBay=coach'+b.n+'&room='+token().slice(0,24);
+   followBlocks(editor);
    room.append(status,editor);
    live.querySelector('.paper').append(room);
    b.room=room;
@@ -1003,7 +1024,7 @@ if(document.body.classList.contains('student')){
   const mapId=b.simMap||'straight';
   const customBoard=window.brainVirtualMap?.getCustomBoard?.(mapId);
   if(!draft||b.loadingLocal||b.resuming)draft=safeGet(localStorage,draftKey(b.n,b.simMode))||draft;
-  const ok=await api({...auth,action:'rehydrate',runLocked:!!b.runLocked,client:clientId||b.client||undefined,draft,mode:b.simMode,mapId,customBoard,slide:b.slide||null,locked:!!b.locked,fullscreen:!!b.studentFullscreen,revision:b.session?.revision||b.lastRevision||1}).then(()=>true).catch(()=>false);
+  const ok=await api({...auth,action:'rehydrate',modernBlocks,runLocked:!!b.runLocked,client:clientId||b.client||undefined,draft,mode:b.simMode,mapId,customBoard,slide:b.slide||null,locked:!!b.locked,fullscreen:!!b.studentFullscreen,revision:b.session?.revision||b.lastRevision||1}).then(()=>true).catch(()=>false);
   b.rehydrating=false;
   if(ok&&auth===b.auth)b.goneStrikes=0;
   return ok;
@@ -1171,6 +1192,7 @@ if(document.body.classList.contains('student')){
   const customName=typeof saved?.name==='string'?saved.name.trim().replace(/\s+/g,' ').slice(0,32):'';
   const frame=document.createElement('iframe'),row=document.createElement('article');
   const frameUrl='/editor/index.html?brainBay='+n+'&room='+lesson;
+  followBlocks(frame);
   frame.title='Studio '+(customName||('Nhóm '+n));frame.allow='bluetooth; fullscreen';
   row.innerHTML='<button>'+(customName||('Nhóm '+n))+'</button><button>Kết nối</button><button>Dừng</button><span></span><button>QR nhóm</button><button hidden>Tải bài</button><button hidden>Đã xử lý</button><small></small>';
   const b={n,customName,label:customName||('Nhóm '+n),frame,row,note:'',network:'',frameLoaded:false,ensureFrame(){if(b.frameLoaded||b.removing||ended)return;b.frameLoaded=true;frame.src=frameUrl},simMode:saved?.simMode==='virtual'?'virtual':'real',simMap:(typeof saved?.simMap==='string'&&saved.simMap)?saved.simMap:'sandbox'};bays.push(b);
@@ -1253,7 +1275,7 @@ if(document.body.classList.contains('student')){
    const otherMode=b.simMode==='virtual'?'real':'virtual';
    const otherDraft=safeGet(localStorage,draftKey(n,otherMode))||undefined;
    const boardData=window.brainVirtualMap?.getCustomBoard?.(b.simMap);
-   const {key,admin,urls,networks}=await api({action:'create',address,draft:initialDraft,otherDraft,mode:b.simMode,mapId:b.simMap,customBoard:boardData,slide:b.slide||null});
+   const {key,admin,urls,networks}=await api({action:'create',modernBlocks,address,draft:initialDraft,otherDraft,mode:b.simMode,mapId:b.simMap,customBoard:boardData,slide:b.slide||null});
    b.networks=networks;b.auth={key,admin};b.urls=urls;qr.textContent='Thu hồi QR';
    if(b.simMode==='virtual'){
     const auth=b.auth;
@@ -1574,6 +1596,17 @@ if(document.body.classList.contains('student')){
  window.brainOverview?.init({
   container:$('main'),
   getBays:()=>bays,
+  getBlockStyle:()=>modernBlocks,
+  async setBlockStyle(value){
+   modernBlocks=value;saveClass();
+   const results=await Promise.allSettled(bays.map(async b=>{
+    paintBlocks(b.frame);paintBlocks(b.room?.querySelector('iframe'));
+    if(!b.auth)return;
+    await api({...b.auth,action:'block_style',modernBlocks:value});
+    b.p2p?.send({type:'block_style',modernBlocks:value});
+   }));
+   return results.filter(r=>r.status==='rejected').length;
+  },
   onSelect:b=>{
    select(b);
    if(b.auth)sync(b);
@@ -1811,6 +1844,7 @@ if(document.body.classList.contains('student')){
   sessionStorage.removeItem(storageKey);
  }catch{}
  if(Array.isArray(saved?.groups)&&saved.groups.length&&saved.groups.length<=12){
+  modernBlocks=saved.modernBlocks!==false;
   for(const group of saved.groups)add(group);
   select(bays[saved.active]||bays[0]);
   expand(!saved.compact);

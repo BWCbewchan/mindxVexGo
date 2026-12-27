@@ -1,0 +1,198 @@
+{
+  "version": "4.68.1.63-c6fc6fc830",
+  "expected": {
+    "drivetrain": [
+      "go_drivetrain_drive",
+      "go_drivetrain_drive_for",
+      "go_drivetrain_drive_until",
+      "go_drivetrain_turn",
+      "go_drivetrain_turn_for",
+      "go_drivetrain_turn_to_heading",
+      "go_drivetrain_turn_to_rotation",
+      "go_drivetrain_stop_driving",
+      "go_drivetrain_set_drive_velocity",
+      "go_drivetrain_set_turn_velocity",
+      "go_drivetrain_set_drive_stopping",
+      "go_drivetrain_set_drive_timeout",
+      "go_drivetrain_set_drive_heading",
+      "go_drivetrain_set_drive_rotation",
+      "go_sensing_drive_is_done",
+      "go_sensing_drive_heading",
+      "go_sensing_drive_rotation",
+      "go_sensing_drive_velocity"
+    ],
+    "motion": [
+      "go_motion_spin",
+      "go_motion_spin_for",
+      "go_motion_spin_to_position",
+      "go_motion_stop_motor",
+      "go_motion_set_motor_position",
+      "go_motion_set_motor_velocity",
+      "go_motion_set_motor_stopping",
+      "go_motion_set_motor_torque",
+      "go_motion_set_motor_timeout",
+      "go_sensing_motor_is_done",
+      "go_sensing_motor_is_spinning",
+      "go_sensing_motor_position",
+      "go_sensing_motor_velocity",
+      "go_sensing_motor_current"
+    ],
+    "magnet": [
+      "go_magnet_energize"
+    ],
+    "leds": [
+      "go_looks_set_bumper_color",
+      "go_looks_set_bumper_brightness",
+      "go_sensing_bumper"
+    ],
+    "inertial": [
+      "go_sensing_calibrate_gyro",
+      "go_sensing_set_gyro_heading",
+      "go_sensing_set_gyro_rotation",
+      "go_sensing_gyro_heading",
+      "go_sensing_gyro_rotation",
+      "go_sensing_acceleration"
+    ],
+    "inertialDrive": [
+      "go_sensing_crash",
+      "go_sensing_acceleration"
+    ],
+    "eye": [
+      "go_sensing_eye_set_light_on",
+      "go_sensing_eye_set_range",
+      "go_sensing_eye_set_light_power",
+      "go_sensing_eye_found_object",
+      "go_sensing_eye_detect",
+      "go_sensing_eye_brightness",
+      "go_sensing_eye_hue"
+    ],
+    "console": [
+      "go_looks_print",
+      "go_looks_set_print_precision",
+      "go_looks_clear_all_rows",
+      "go_looks_next_row",
+      "go_looks_set_print_color"
+    ],
+    "control": [
+      "go_control_wait",
+      "go_control_wait_until",
+      "go_control_repeat",
+      "go_control_forever",
+      "go_control_repeat_until",
+      "go_control_while",
+      "go_control_if_then",
+      "go_control_if_then_else",
+      "go_control_if_elseif_else",
+      "go_control_break",
+      "go_control_stop_project"
+    ],
+    "timer": [
+      "go_sensing_reset_timer",
+      "go_sensing_timer_value",
+      "go_events_when_timer"
+    ],
+    "events": [
+      "go_events_when_started",
+      "go_events_when_broadcasted",
+      "go_events_broadcast",
+      "go_events_broadcast_and_wait"
+    ],
+    "operators": [
+      "go_operator_math",
+      "go_operator_comparison",
+      "go_operator_and_or",
+      "go_operator_not",
+      "go_operator_range",
+      "go_operator_random",
+      "go_operator_round",
+      "go_operator_function",
+      "go_operator_remainder",
+      "go_operator_join",
+      "go_operator_find",
+      "go_operator_length",
+      "go_operator_contains",
+      "go_operator_convert"
+    ],
+    "comments": [
+      "go_other_comment"
+    ]
+  },
+  "fields": {
+    "go_drivetrain_drive_for": {
+      "NUM": "100"
+    },
+    "go_drivetrain_turn": {
+      "TURNDIRECTION": "right"
+    },
+    "go_drivetrain_turn_for": {
+      "TURNDIRECTION": "right",
+      "NUM": "90"
+    },
+    "go_drivetrain_turn_to_heading": {
+      "NUM": "90"
+    },
+    "go_drivetrain_turn_to_rotation": {
+      "NUM": "90"
+    },
+    "go_drivetrain_set_drive_velocity": {
+      "NUM": "50"
+    },
+    "go_drivetrain_set_turn_velocity": {
+      "NUM": "50"
+    },
+    "go_drivetrain_set_drive_timeout": {
+      "NUM": "1"
+    },
+    "go_drivetrain_set_drive_heading": {
+      "NUM": "0"
+    },
+    "go_drivetrain_set_drive_rotation": {
+      "NUM": "0"
+    },
+    "go_motion_spin_for": {
+      "NUM": "90"
+    },
+    "go_motion_spin_to_position": {
+      "NUM": "90"
+    },
+    "go_motion_set_motor_position": {
+      "NUM": "0"
+    },
+    "go_motion_set_motor_velocity": {
+      "NUM": "50"
+    },
+    "go_motion_set_motor_torque": {
+      "NUM": "50"
+    },
+    "go_motion_set_motor_timeout": {
+      "NUM": "1"
+    },
+    "go_looks_set_bumper_brightness": {
+      "NUM": "50"
+    },
+    "go_sensing_set_gyro_heading": {
+      "NUM": "0"
+    },
+    "go_sensing_set_gyro_rotation": {
+      "NUM": "0"
+    },
+    "go_sensing_eye_set_light_power": {
+      "NUM": "50"
+    },
+    "go_looks_set_print_precision": {
+      "PRECISION": "1"
+    },
+    "go_control_wait": {
+      "NUM": "1"
+    },
+    "go_control_repeat": {
+      "NUM": "10"
+    },
+    "go_events_when_timer": {
+      "NUM": "1"
+    },
+    "go_looks_print": {
+      "TEXT": "VEXcode"
+    }
+  }
+}
