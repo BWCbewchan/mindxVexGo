@@ -5,6 +5,7 @@ function safeSet(s,k,v){try{s.setItem(k,v)}catch{}}
 function safeDel(s,k){try{s.removeItem(k)}catch{}}
 async function api(data){
  const r=await fetch('/studio/relay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout?.(8000)});
+ if(r.status===410&&(await r.clone().json().catch(()=>null))?.closed)throw Error('Phiên hết hạn · Giáo viên đã đóng phiên');
  if(!r.ok)throw Error(({403:'Mã đã ghép hoặc không có quyền',409:'Giáo viên chưa xử lý bài trước',410:'Phiên hết hạn, hãy quét QR mới',503:'Hãy kết nối laptop với Wi-Fi hoặc LAN của lớp',412:'Bài hoặc quyền chạy đã thay đổi. Kiểm tra lại.',413:'Bài quá lớn',422:'Không đúng định dạng VEX GO'})[r.status]||'Trạm không khả dụng');
  return r.json()
 }
@@ -277,6 +278,7 @@ if(document.body.classList.contains('student')){
    document.body.append(screen);
   }
  }
+ let pairAttempts=0;
  async function pair(){
   try{
    await api({action:'pair',key,client});
@@ -297,7 +299,9 @@ if(document.body.classList.contains('student')){
      else if(m.type==='disconnect')leaveStudio('Phiên hết hạn');
     },
     onState:st=>{
-     if(!disconnected&&st.open)msg.textContent='Đã kết nối Studio · ⚡ '+(st.path||'LAN P2P');
+     if(disconnected)return;
+     session?.refresh();studentCtrl?.refresh?.();
+     if(st.open)msg.textContent='Đã kết nối Studio · ⚡ '+(st.path||'LAN P2P');
     }
    });
    session=collaborate(frame,{key,client},msg,leaveStudio,studentP2P);
@@ -330,7 +334,7 @@ if(document.body.classList.contains('student')){
    checkFocus();
   }catch(e){
    msg.textContent=e.message;
-   if(/hết hạn|không có quyền/.test(e.message)){
+   if(/đã đóng phiên|không có quyền/.test(e.message)||(++pairAttempts>=8&&/hết hạn/.test(e.message))){
     leaveStudio(e.message);
    }else{
     msg.textContent='Đang thử lại · Kiểm tra Wi-Fi của lớp';
@@ -757,7 +761,7 @@ if(document.body.classList.contains('student')){
    localStorage.setItem(storageKey,JSON.stringify({lesson,
     active:bays.findIndex(b=>b.row.classList.contains('active')),
     compact:document.body.classList.contains('compact'),
-    groups:bays.map(b=>({n:b.n,name:b.customName||'',auth:b.auth,historyId:b.historyId,simMode:b.simMode||'real',simMap:b.simMap||'sandbox'}))
+    groups:bays.map(b=>({n:b.n,name:b.customName||'',auth:b.auth,pairedClient:b.auth?b.client:undefined,revision:b.session?.revision||b.lastRevision,historyId:b.historyId,simMode:b.simMode||'real',simMap:b.simMap||'sandbox'}))
    }));
   }catch{msg.textContent='Không lưu được phiên lớp. Hãy tải bài trước khi tải lại.'}
  }
@@ -766,7 +770,9 @@ if(document.body.classList.contains('student')){
   for(const b of bays){
    try{
     const studio=b.frame.contentWindow?.brainBay;
-    if(!b.loadingLocal&&studio?.canvas())localStorage.setItem(draftKey(b.n,b.simMode),studio.draft());
+    const shared=b.room?.querySelector('iframe')?.contentWindow?.brainBay;
+    if(b.paired&&b.session?.ready&&shared?.canvas())localStorage.setItem(draftKey(b.n,b.simMode),shared.draft());
+    else if(!b.paired&&!b.resuming&&!b.loadingLocal&&studio?.canvas())localStorage.setItem(draftKey(b.n,b.simMode),studio.draft());
    }catch{b.note='Không lưu được bản Studio trên máy'}
   }
   saveClass();
@@ -856,6 +862,7 @@ if(document.body.classList.contains('student')){
     onState:st=>{
      const wasOpen=!!b.p2pPath;
      b.p2pPath=st.open?(st.path||'LAN P2P'):'';
+     b.session?.refresh();
      if(wasOpen&&!st.open&&b.paired){
       sync(b);
      }
@@ -878,6 +885,7 @@ if(document.body.classList.contains('student')){
   b.p2p?.send({type:'disconnect'});
   b.p2p?.close();b.p2p=null;b.p2pPath='';
   b.remote?.revoke();
+  b.client=undefined;b.lastRevision=0;
   b.log?.reset();
   b.session?.close();b.room?.remove();b.room=null;b.session=null;
   Object.assign(b,{paired:false,watch:false,online:false,seen:false,resuming:false,studentState:'offline',slideProgress:null,monitorFrame:null});
@@ -977,7 +985,7 @@ if(document.body.classList.contains('student')){
  async function rehydrateBay(b,clientId){
   if(!b?.auth||b.rehydrating||b.removing||ended)return false;
   const now=Date.now();
-  if(b.lastRehydrateAt&&now-b.lastRehydrateAt<10000)return false;
+  if(b.lastRehydrateAt&&now-b.lastRehydrateAt<2200)return false;
   b.rehydrating=true;
   b.lastRehydrateAt=now;
   const auth=b.auth;
@@ -989,7 +997,8 @@ if(document.body.classList.contains('student')){
   }catch{}
   const mapId=b.simMap||'straight';
   const customBoard=window.brainVirtualMap?.getCustomBoard?.(mapId);
-  const ok=await api({...auth,action:'rehydrate',client:clientId||b.client||undefined,draft,mode:b.simMode,mapId,customBoard,slide:b.slide||null,locked:!!b.locked,fullscreen:!!b.studentFullscreen,revision:b.session?.revision||1}).then(()=>true).catch(()=>false);
+  if(!draft||b.loadingLocal||b.resuming)draft=safeGet(localStorage,draftKey(b.n,b.simMode))||draft;
+  const ok=await api({...auth,action:'rehydrate',client:clientId||b.client||undefined,draft,mode:b.simMode,mapId,customBoard,slide:b.slide||null,locked:!!b.locked,fullscreen:!!b.studentFullscreen,revision:b.session?.revision||b.lastRevision||1}).then(()=>true).catch(()=>false);
   b.rehydrating=false;
   if(ok&&auth===b.auth)b.goneStrikes=0;
   return ok;
@@ -1000,6 +1009,8 @@ if(document.body.classList.contains('student')){
   try{
    const s=await api({...auth,action:'read'});
    if(auth!==b.auth)return;
+   if(s.pairedClient&&b.client!==s.pairedClient){b.client=s.pairedClient;saveClass()}
+   if(s.revision)b.lastRevision=s.revision;
    if(b.resuming){
     b.resuming=false;
     if(s.paired&&s.revision)b.seen=true;
@@ -1038,10 +1049,11 @@ if(document.body.classList.contains('student')){
   }catch(e){
    if(auth!==b.auth)return;
    if(e.message.startsWith('Phiên hết hạn')){
+    if(e.message.includes('đã đóng phiên')){resetLive(b);b.auth=null;saveClass();if(b.row.classList.contains('active'))select(b);return}
     const ok=await rehydrateBay(b);
     if(ok||b.p2p?.isOpen?.())return;
     b.goneStrikes=(b.goneStrikes||0)+1;
-    if(b.goneStrikes<3){b.network='Đang nối lại phiên…';return}
+    if(!e.message.includes('đã đóng phiên')&&b.goneStrikes<25){b.network='Đang nối lại phiên…';return}
     b.id=null;resetLive(b);b.auth=null;saveClass();b.urls=[];b.row.querySelector('.qr').textContent='QR nhóm';if(b.row.classList.contains('active'))select(b);
     return;
    }
@@ -1308,7 +1320,7 @@ if(document.body.classList.contains('student')){
     },50);
    }
    if(saved.auth){
-    b.auth=saved.auth;b.network='Đang nối lại phiên lớp…';
+    b.auth=saved.auth;b.client=saved.pairedClient;b.lastRevision=saved.revision;b.network='Đang nối lại phiên lớp…';
     b.resuming=true;
    }
   }
@@ -1525,7 +1537,7 @@ if(document.body.classList.contains('student')){
     if(!b.auth)continue;
     try{await api({...b.auth,action:'close'})}
     catch(e){if(!e.message.startsWith('Phiên hết hạn'))throw e}
-    b.session?.close();b.auth=null;
+    b.p2p?.send({type:"disconnect"});b.session?.close();b.auth=null;
     saveClass();
    }
    ended=true;

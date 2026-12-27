@@ -160,14 +160,14 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
       lastRehydrateReq=Date.now();
       p2p.send({type:'rehydrate_req',client:auth.client});
      }
-     delay=30000;
-    }else if(++goneCount>=4){
+     delay=1800;
+    }else if(e.message.includes('đã đóng phiên')||++goneCount>=18){
      notify(e.message);
      closed=true;controls.hidden=true;
      onDisconnect?.(e.message);
     }else{
      notify('Đang kết nối lại phiên…');
-     delay=1500*goneCount;
+     delay=Math.min(4000,900*goneCount);
     }
    }else{
     goneCount=0;
