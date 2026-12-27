@@ -103,13 +103,15 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
         p2p.send({type:'rehydrate_req',client:auth.client});
        }
        nextDelay=30000;
-      }else if(++goneCount>=4){
+      }else if(e.message.includes('đã đóng phiên')||++goneCount>=18){
        closed=true;
        state.phase='offline';run.disabled=true;halt.disabled=true;
        onDisconnect?.(e.message);
        return;
       }else{
-       nextDelay=1800*goneCount;
+       state={phase:'offline'};run.disabled=true;halt.disabled=true;
+       label.textContent='Đang nối lại với laptop';
+       nextDelay=Math.min(4000,900*goneCount);
       }
      }else{
       goneCount=0;
@@ -130,6 +132,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
  };
  window.addEventListener('pagehide',onPageHide);
  return {
+  refresh(){clearTimeout(pollTimer);pollTimer=setTimeout(poll,100)},
   applyP2P(patch){
    if(closed||!patch||typeof patch!=='object')return;
    state={...state,...patch};

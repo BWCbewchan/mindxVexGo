@@ -29,7 +29,7 @@
   }
 
   let pc=null,dc=null,closed=false,open=false,path='',pollTimer=null,failCount=0;
-  let localIce=[],remoteIceSeen=new Set(),remoteSet=false,offerSent=false,answerSent=false,epoch=0;
+  let localIce=[],remoteIceSeen=new Set(),remoteSet=false,offerSent=false,answerSent=false,epoch=0,acceptedOffer="";
 
   function setState(nextOpen,nextPath=''){
    if(open===nextOpen&&path===nextPath)return;
@@ -44,7 +44,7 @@
     if(closed)return;
     clearTimeout(pollTimer);
     const p=await detectPath(pc);
-    if(!closed)setState(true,p);
+    if(!closed&&channel===dc&&channel.readyState==="open")setState(true,p);
    };
    dc.onclose=()=>{
     setState(false,'');
@@ -62,6 +62,8 @@
 
   function cleanupPc(){
    clearTimeout(pollTimer);
+   if(dc)dc.onclose=dc.onopen=dc.onmessage=dc.onerror=null;
+   if(pc)pc.onconnectionstatechange=pc.onicecandidate=pc.ondatachannel=null;
    try{dc?.close()}catch{}
    try{pc?.close()}catch{}
    dc=null;pc=null;
@@ -104,12 +106,13 @@
     if(remoteSet)await addRemoteIce(res.ice);
    }catch(e){
     if(/hết hạn|không có quyền/.test(e?.message||'')){
-     if(++failCount>=4){closed=true;cleanupPc();return}
+     if(++failCount>=12){closed=true;cleanupPc();return}
     }else failCount=Math.min(failCount+1,6);
    }
    if(!closed&&!open){
     clearTimeout(pollTimer);
     const delay=failCount?Math.min(5000,450*Math.pow(2,failCount)):450;
+    if(failCount)offerSent=false;
     pollTimer=setTimeout(()=>flushHost(false),delay);
    }
   }
@@ -126,13 +129,13 @@
     const res=await api(body);
     if(closed||!pc)return;
     failCount=0;
-    if(res.epoch&&epoch&&res.epoch!==epoch){
+    if((res.epoch&&epoch&&res.epoch!==epoch)||(remoteSet&&res.offer&&acceptedOffer!==res.offer)){
      start(false);
      return;
     }
     if(res.epoch)epoch=res.epoch;
     if(res.offer&&!remoteSet){
-     await pc.setRemoteDescription(JSON.parse(res.offer));
+     await pc.setRemoteDescription(JSON.parse(res.offer));acceptedOffer=res.offer;
      remoteSet=true;
      const answer=await pc.createAnswer();
      await pc.setLocalDescription(answer);
@@ -143,7 +146,7 @@
     if(remoteSet)await addRemoteIce(res.ice);
    }catch(e){
     if(/hết hạn|không có quyền/.test(e?.message||'')){
-     if(++failCount>=4){closed=true;cleanupPc();return}
+     if(++failCount>=12){closed=true;cleanupPc();return}
     }else failCount=Math.min(failCount+1,6);
    }
    if(!closed&&!open){
@@ -155,6 +158,7 @@
 
   async function start(reset=false){
    cleanupPc();
+   epoch=0;
    if(closed)return;
    try{
     pc=new RTCPeerConnection(ICE_CONFIG);

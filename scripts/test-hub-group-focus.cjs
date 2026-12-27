@@ -6,7 +6,7 @@ try{
  function trace(page){page.on('response',async res=>{if(!res.url().endsWith('/studio/relay'))return;try{const a=res.request().postDataJSON();if(!['edit','live'].includes(a.action))return;const b=await res.json();if(a.draft||b.draft)console.log(a.action,a.revision,a.draft?.length,'=>',b.revision,b.draft&&JSON.parse(b.draft).workspace.match(/>[0-9]+</g))}catch{}})}
  trace(t);
  t.setDefaultTimeout(45000);
- await t.goto('http://localhost:3100/brain-hub/index.html');
+ await t.goto(''+(process.env.HUB_URL||'http://localhost:3100')+'/brain-hub/index.html');
  await t.click('#add');
  async function select(i){
   await t.click('#group-trigger');await t.locator('#switcher button').nth(i).click();
@@ -22,7 +22,7 @@ try{
   const view=t.locator('#live .shared:not([hidden]) iframe');
   await view.waitFor();
   const f=await (await view.elementHandle()).contentFrame();
-  await f.waitForFunction(n=>window.brainBay?.canvas()&&brainBay.draft().includes('>'+n+'<'),n,{timeout:60000}).catch(async e=>{console.log('error',f.url().split('&')[0],await f.evaluate(()=>JSON.parse(brainBay.draft()).workspace),await t.locator('#live .shared:not([hidden])').innerText());throw e});
+  await f.waitForFunction(n=>window.brainBay?.canvas()&&brainBay.draft().includes('>'+n+'<'),n,{timeout:35000,polling:150}).catch(async e=>{console.log('error',f.url().split('&')[0],await f.evaluate(()=>JSON.parse(brainBay.draft()).workspace),await t.locator('#live .shared:not([hidden])').innerText());throw e});
   await t.waitForFunction(()=>{const el=document.querySelector('#live .shared:not([hidden]) iframe');return el&&!el.inert&&document.querySelector('.studio-loader').hidden});
   const hit=await view.evaluate(el=>{
    const r=el.getBoundingClientRect();
@@ -39,7 +39,9 @@ try{
   await t.locator('article .qr').nth(i).click();
   await t.locator('#pair a').waitFor();
   const s=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true});
-  trace(s);await s.goto(await t.locator('#pair a').getAttribute('href'));
+  trace(s);const url=new URL(await t.locator('#pair a').getAttribute('href'));
+  if(process.env.HUB_URL)assert.equal(url.origin,process.env.HUB_URL);
+  await s.goto(url.href);
   await s.getByText(/Đã kết nối Studio/).waitFor({timeout:45000});
   const frame=s.frames().find(f=>f.url().includes('brainBay=student'));await frame.waitForFunction(()=>window.brainBay?.canvas());students.push(frame);console.log('paired',i);await t.waitForFunction(()=>document.querySelector('#live .shared:not([hidden]) iframe')?.inert===false);await s.waitForTimeout(800);
   await edit(frame,7+i);
@@ -55,5 +57,11 @@ try{
  console.log('PASS teacher edit isolated');
  console.log('before reload',await t.evaluate(()=>Array.from(document.querySelectorAll('.shared iframe'),f=>JSON.parse(f.contentWindow.brainBay.draft()).workspace.match(/>[0-9]+</g))));const start=Date.now();await t.reload({waitUntil:'commit'});
  await verify(0,39);console.log("F5 paired ms",Date.now()-start);await select(1);await verify(1,22);
+ await Promise.all(students.map((f,i)=>edit(f,61+i)));
+ await verify(1,62);await select(0);await verify(0,61);
+ console.log('PASS both students edited after teacher reload without rejoining');
+ for(const frame of students)console.log('student status',await frame.page().locator('header').innerText());
+ t.once('dialog',d=>d.accept());
+ await Promise.all([t.waitForEvent('framenavigated',f=>f===t.mainFrame()),t.evaluate(()=>document.querySelector('#finish').click())]);
 }finally{await browser.close()}
 })();

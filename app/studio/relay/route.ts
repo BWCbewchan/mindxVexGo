@@ -280,6 +280,7 @@ export async function POST(req:Request){
   if(typeof d.key!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(d.key))return reply({},400);
   if(typeof d.admin!=='string'||d.admin.length<16||closedKeys.has(d.key))return reply({},410);
   let existing=lookup(d.key);
+  if(existing&&existing.admin!==d.admin)return reply({},403);
   if(!existing){
    const hasDraft=validDraft(d.draft);
    const mode=d.mode==='virtual'?'virtual':'real';
@@ -298,7 +299,7 @@ export async function POST(req:Request){
   return reply({ok:true,revision:existing.revision||0});
  }
  const slot=lookup(d.key);
- if(!slot)return reply({},410);
+ if(!slot)return reply({closed:closedKeys.has(d.key)},410);
  if(slot.control&&(now-slot.control.beat>4000||now-slot.control.student>5000))slot.control=undefined;
  if(slot.admin===d.admin){
 
@@ -349,7 +350,7 @@ export async function POST(req:Request){
    persist(next);
    return reply({revision:1});
   }
-  if(d.action==='edit'&&slot.draft)return exchange(slot,d,'Giáo viên');
+  if(d.action==='edit')return slot.draft?exchange(slot,d,'Giáo viên'):reply({revision:0});
   if(d.action==='mode'){
    const prev=slot.sim||defaultSim();
    const mode=d.mode==='virtual'?'virtual':'real';
@@ -465,7 +466,7 @@ export async function POST(req:Request){
   if(d.action==='read'||d.action==='clear'){
    const alive=!!slot.activeAt&&now-slot.activeAt<12000&&slot.studentState!=='offline';
    const studentState=slot.studentState==='offline'||!alive?'offline':(slot.studentState==='away'?'away':'active');
-   return reply({paired:!!slot.client,online:alive,studentState,
+   return reply({paired:!!slot.client,pairedClient:slot.client,online:alive,studentState,
     revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,slideProgress:slot.slideProgress||null,locked:!!slot.locked,screenActive:!!slot.screenActive,monitorWanted:!!slot.monitorWanted,monitorFrame:slot.monitorFrame||null});
   }
  }
