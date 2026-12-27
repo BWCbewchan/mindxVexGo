@@ -1,6 +1,6 @@
 function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,onFullscreen,onSlide,onScreen,onMonitor){
  const run=$('#run'),halt=$('#halt'),label=$('.remote output');
- let state={},epoch=0,pending=false,goneCount=0;
+ let state={},epoch=0,pending=false,goneCount=0,closed=false,pollTimer=null,lastRehydrateReq=0;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
  function render(){
   if(state.screenActive){
@@ -73,14 +73,18 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
   request('halt');
  };
  async function poll(){
+  if(closed)return;
+  let nextDelay=null;
   if(!pending){
    const id=epoch;
    try{
     const next=await api({...auth,action:'access'});
+    if(closed)return;
     if(id===epoch){
      state=next;
      goneCount=0;
      if(next.sim)onSim?.(next.sim);
+     if('slide' in next)onSlide?.(next.slide||null);
      if('screenActive' in next)onScreen?.(!!next.screenActive);
      if('monitorWanted' in next)onMonitor?.(!!next.monitorWanted);
      onLock?.(!!next.locked);
@@ -89,10 +93,24 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
     }
    }
    catch(e){
+    if(closed)return;
     if(id===epoch){
      if(/hết hạn|không có quyền/.test(e?.message||'')){
-      if(p2p?.isOpen?.()){goneCount=0}
-      else if(++goneCount>=3){state.phase='offline';run.disabled=true;halt.disabled=true;onDisconnect?.(e.message);return}
+      if(p2p?.isOpen?.()){
+       goneCount=0;
+       if(Date.now()-lastRehydrateReq>12000){
+        lastRehydrateReq=Date.now();
+        p2p.send({type:'rehydrate_req',client:auth.client});
+       }
+       nextDelay=30000;
+      }else if(++goneCount>=4){
+       closed=true;
+       state.phase='offline';run.disabled=true;halt.disabled=true;
+       onDisconnect?.(e.message);
+       return;
+      }else{
+       nextDelay=1800*goneCount;
+      }
      }else{
       goneCount=0;
       if(!p2p?.isOpen?.()){state.phase='offline';run.disabled=true;halt.disabled=true;label.textContent='Mất liên lạc với laptop'}
@@ -100,15 +118,30 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
     }
    }
   }
-  if(document.body.isConnected){
-   const interval=state.allowed?550:(p2p?.isOpen?.()?6000:(state.sim?.mode==='virtual'?850:1200));
-   setTimeout(poll,interval);
+  if(!closed&&document.body.isConnected){
+   const interval=nextDelay??(state.allowed?550:(p2p?.isOpen?.()?25000:(state.sim?.mode==='virtual'?1200:1500)));
+   clearTimeout(pollTimer);
+   pollTimer=setTimeout(poll,interval);
   }
  }
  poll();
- window.addEventListener('pagehide',()=>{
-  if(state.allowed)navigator.sendBeacon('/studio/relay',new Blob([JSON.stringify({...auth,action:'halt'})],{type:'application/json'}));
- });
+ const onPageHide=()=>{
+  if(!closed&&state.allowed)navigator.sendBeacon('/studio/relay',new Blob([JSON.stringify({...auth,action:'halt'})],{type:'application/json'}));
+ };
+ window.addEventListener('pagehide',onPageHide);
+ return {
+  applyP2P(patch){
+   if(closed||!patch||typeof patch!=='object')return;
+   state={...state,...patch};
+   render();
+  },
+  close(){
+   closed=true;
+   clearTimeout(pollTimer);
+   pollTimer=null;
+   window.removeEventListener('pagehide',onPageHide);
+  }
+ };
 }
 function teacherControls(b,button){
  const brain=()=>{try{return b.frame?.contentWindow?.brainBay}catch{return null}};

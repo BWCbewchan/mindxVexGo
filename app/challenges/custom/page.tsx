@@ -11,6 +11,16 @@ const tools={wall:'Vật cản',post:'Cọc tròn',crate:'Thùng đẩy',disc:'�
 type Tool=keyof typeof tools;
 import type {Controls,mount} from './scene.js';
 const key='mx.custom.fields.v1';
+function makeUuid(){
+ if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();
+ const b=new Uint8Array(16);
+ if(typeof crypto!=='undefined'&&typeof crypto.getRandomValues==='function')crypto.getRandomValues(b);
+ else for(let i=0;i<16;i++)b[i]=Math.floor(Math.random()*256);
+ b[6]=(b[6]&0x0f)|0x40;
+ b[8]=(b[8]&0x3f)|0x80;
+ const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+ return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
 
 export default function Editor(){
  const [boards,setBoards]=useState<Record<string,Board>>({});
@@ -48,12 +58,30 @@ export default function Editor(){
  const delivery=!!board.disc?.length;
  const inside=board.disc?.some(i=>Math.abs(point(i).x-point(board.goal).x)<=1&&Math.abs(point(i).z-point(board.goal).z)<=1);
  const error=mismatch(board)||(inside?'Di chuyển đĩa ra ngoài vùng giao hàng.':unreachable===undefined?'':'Đường đến '+(unreachable===board.goal?'đích':board.cp.includes(unreachable)?'điểm '+(board.cp.indexOf(unreachable)+1):'đĩa')+' bị chặn');
- const dirty=id?boards[id]!==board:board!==blank;
+ const [embedded,embed]=useState(false),[asking,ask]=useState<string|null>(null);
+ const fresh=useRef<Board>(blank);
+ const dirty=id?boards[id]!==board:board!==fresh.current;
+ // Inside a slide the parent dialog waits for the finished field.
+ const tell=(data:object)=>window.parent.postMessage({channel:'mx-field',...data},location.origin);
+ useEffect(()=>{if(embedded)tell({dirty})},[embedded,dirty]);
+ // The key stays inside this frame, so the dialog around it has to be told.
+ useEffect(()=>{
+  if(!embedded)return;
+  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.isComposing&&!e.defaultPrevented&&!document.querySelector('dialog[open]')){e.preventDefault();tell({escape:true})}};
+  window.addEventListener('keydown',escape);
+  return ()=>window.removeEventListener('keydown',escape);
+ },[embedded]);
  useEffect(()=>{
   const template=new URLSearchParams(location.search).get('template');
   const index=Number(template?.replace('workshop-',''))-1;
   if(template?.startsWith('workshop-')&&presets[index])setBoard(presets[index]);
-  try{setBoards(JSON.parse(localStorage.getItem(key)||'{}'))}catch{notify('Không đọc được sa bàn đã lưu.')}},[]);
+  let saved:Record<string,Board>={};
+  try{saved=JSON.parse(localStorage.getItem(key)||'{}');setBoards(saved)}catch{notify('Không đọc được sa bàn đã lưu.')}
+  if(window.parent!==window&&new URLSearchParams(location.search).has('embed')){
+   embed(true);
+   try{fresh.current=JSON.parse((window.frameElement as HTMLElement|null)?.dataset.board||'null')||{...blank,name:'Sa bàn '+(Object.keys(saved).length+1)}}catch{/* start empty */}
+   setBoard(fresh.current);
+  }},[]);
  const env=board.environment??{};
  const theme=env.theme??'studio';
  function configure(patch:Environment){edit({...board,environment:{...env,...patch}})}
@@ -81,8 +109,9 @@ export default function Editor(){
   else edit({...board,settings:{...board.settings,[active]:{...options,...o}}});
  }
  function open(next:string){
-  if(dirty&&!confirm('Bỏ thay đổi chưa lưu trên sân này?'))return;
-  selectCell(null);selectMode(false);choose('wall');setId(next);setBoard(boards[next]||blank);record([]);redo([]);notify('');show(false);
+  if(dirty&&asking!==next)return ask(next);
+  ask(null);
+  selectCell(null);selectMode(false);choose('wall');setId(next);setBoard(boards[next]||fresh.current);record([]);redo([]);notify('');show(false);
  }
  function paint(i:number){
   const d=drag.current;
@@ -144,17 +173,25 @@ export default function Editor(){
  }
  function save(run=false,copy=false){
   if(!board.name.trim())return notify('Hãy đặt tên cho sa bàn.');
-  if(run&&error)return;
+  if((run||embedded)&&error)return;
   try{
-   const uid=(!copy&&id)||'custom-'+crypto.randomUUID();
+   const uid=(!copy&&id)||'custom-'+makeUuid();
    const saved=copy?{...board,name:board.name.slice(0,49)+' · Bản sao'}:board;
-   const all={...JSON.parse(localStorage.getItem(key)||'{}'),[uid]:saved};
-   localStorage.setItem(key,JSON.stringify(all));
+   let all:Record<string,Board>={...boards,[uid]:saved},kept=true;
+   try{
+    all={...JSON.parse(localStorage.getItem(key)||'{}'),[uid]:saved};
+    localStorage.setItem(key,JSON.stringify(all));
+   }catch(e){
+    // The slide stores the field itself, so a full browser store must not lose the drawing.
+    if(!embedded)throw e;
+    kept=false;
+   }
    setBoards(all);setId(uid);setBoard(saved);notify('Đã lưu trên trình duyệt này.');
-   if(run)location.assign('/blocky?challenge='+uid);
+   if(embedded)tell({board:{...saved,robot:undefined},kept});
+   else if(run)location.assign('/blocky?challenge='+uid);
   }catch{notify('Không thể lưu. Hãy kiểm tra dung lượng trình duyệt.')}
  }
- return <section className="designer">
+ return <section className={embedded?"designer embedded":"designer"}>
  <div className="intro"><h1>Tạo sa bàn 3D</h1>
  <div className="actions">
  <button disabled={!history.length} title="Ctrl+Z" onClick={()=>undoStep()}>↶ Hoàn tác</button>
@@ -184,7 +221,7 @@ export default function Editor(){
  </div>
  </div> <div className="field-settings">
   {kind&&(!inspect||picked)&&<details className="config-piece" open={!!picked||kind==='disc'||kind==='crate'}>
- <summary>{tools[kind]} · {active===null?'Cài đặt nét vẽ':'X '+point(active).x+' Z '+point(active).z}</summary>
+ <summary>{tools[kind]} · {active===null?'Cài đặt nét vẽ':'X '+point(active).x*200+' · Z '+point(active).z*200+' mm'}</summary>
  <Properties kind={kind} index={active===null?-1:board[kind]?.indexOf(active)??-1} settings={options} change={changeOptions}
  apply={()=>{
   const settings={...board.settings};
@@ -195,7 +232,8 @@ export default function Editor(){
  remove={()=>{const settings={...board.settings};for(const [n,c] of (board.disc||[]).entries())if(!settings[c]?.color)settings[c]={...settings[c],color:spec('disc',n).color};delete settings[active!];edit({...board,settings,[kind]:board[kind]?.filter(c=>c!==active)});selectCell(null)}}
  copy={()=>{setDefaults({...defaults,[kind]:{...options,color:spec(kind,board[kind]?.indexOf(active!)??0,options).color}});choose(kind);selectMode(false);selectCell(null);show(false);notify('Chọn ô để đặt bản sao.')}}/>
  </details>}
- <strong className="panel-title">Cấu hình sa bàn</strong><label>Sa bàn của tôi<select value={id} onChange={e=>open(e.target.value)}><option value="">+ Tạo sân mới</option>{Object.entries(boards).map(([k,b])=><option key={k} value={k}>{b.name}</option>)}</select></label>
+ <strong className="panel-title">Cấu hình sa bàn</strong><label>Sa bàn đã lưu<select value={id} onChange={e=>open(e.target.value)}><option value="">+ Tạo sân mới</option>{Object.entries(boards).map(([k,b])=><option key={k} value={k}>{b.name}</option>)}</select></label>
+ {asking!==null&&<p role="alert" className="ask-drop">Bỏ thay đổi chưa lưu trên sân này? <button onClick={()=>open(asking)}>Bỏ thay đổi</button> <button onClick={()=>ask(null)}>Vẽ tiếp</button></p>}
  <label>Tên sa bàn<input maxLength={60} value={board.name} onChange={e=>{setBoard({...board,name:e.target.value});notify('')}}/></label>
  <label>Dùng mẫu<select value="" onChange={e=>{const b=presets[+e.target.value];if(b){edit({...b,environment:board.environment,robot:board.robot,name:id?board.name:b.name});selectCell(null);selectMode(false);choose('wall');show(false)}}}><option value="" disabled>Chọn bố cục…</option>{presets.map((b,i)=><option key={i} value={i}>{b.name}</option>)}</select></label>
  <details className="env-panel">
@@ -213,15 +251,17 @@ export default function Editor(){
   <p>Cảnh ngoài biên chỉ để trang trí. Cuộn để thu nhỏ và xem toàn cảnh.</p>
   <button onClick={()=>edit({...board,environment:undefined})}>Đặt lại môi trường</button>
  </details>
- <RobotLibrary board={board} onPick={robot=>edit({...board,robot})}/>
+ {!embedded&&<RobotLibrary board={board} onPick={robot=>edit({...board,robot})}/>}
  <div className="route-info">
  <p>{delivery?'Giao '+board.disc?.length+' đĩa đến cờ. Xóa hết đĩa để dùng điểm kiểm tra.':board.cp.length?'Qua '+board.cp.length+' điểm theo thứ tự. Xóa các điểm để dùng đĩa từ.':'Đến đích, thêm điểm kiểm tra hoặc đặt đĩa từ để tạo nhiệm vụ giao hàng.'}</p>
  {error?<b role="alert">{error}</b>:<b>✓ Các mốc thông nhau trên lưới</b>}</div>
  {board.cp.length>0&&<div className="route-order">{board.cp.map((c,i)=><div key={c}><span>{i+1}</span> X {point(c).x} · Z {point(c).z}
  {[-1,1].map(delta=><button key={delta} aria-label={(delta<0?'Đưa lên ':'Đưa xuống ')+(i+1)} disabled={board.cp[i+delta]===undefined} onClick={()=>{const cp=[...board.cp];cp[i]=cp[i+delta];cp[i+delta]=c;edit({...board,cp})}}>{delta<0?'↑':'↓'}</button>)}</div>)}</div>}
- <div className="save-row"><button onClick={()=>save()}>Lưu sa bàn</button>
+ {!embedded&&<><div className="save-row"><button onClick={()=>save()}>Lưu sa bàn</button>
  <button onClick={()=>save(false,true)}>Lưu bản sao</button></div>
- <button className="launch" disabled={!!error} onClick={()=>save(true)}>Lưu và mở RoboCode 3D →</button>
- <small role="status">{message||(dirty?'Chưa lưu thay đổi':'Lưu trên trình duyệt này')}</small>
+ <button className="launch" disabled={!!error} onClick={()=>save(true)}>Lưu và mở RoboCode 3D →</button></>}
+ {!embedded&&<small role="status">{message||(dirty?'Chưa lưu thay đổi':'Lưu trên trình duyệt này')}</small>}
+ {embedded&&<div className="use-field"><button className="launch" disabled={!!error} onClick={()=>save()}>Dùng sa bàn này</button>
+ <small role="status">{message||error||(dirty?'Sa bàn chưa lưu':'Vẽ xong thì bấm nút này')}</small></div>}
  </div></div></section>
 }

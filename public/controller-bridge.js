@@ -177,6 +177,17 @@
           data.workspace=new XMLSerializer().serializeToString(B.Xml.workspaceToDom(workspace()));
           return JSON.stringify(data);
         },
+        ensureVirtualDevices:()=>{
+          try{
+            if(workspace()&&config.getRCSaveData().length===0){
+              const device=new config.DeviceObject('Drivetrain',undefined,true);
+              device.portUpdate([1,4]);
+              device.addBufferedDevice();
+              return true;
+            }
+          }catch{}
+          return false;
+        },
         applyDraft:async content=>{
           if(interpreter.isRunning||pending||controllerDeviceActive)throw Error('Hãy dừng trước khi cập nhật');
           const data=JSON.parse(content);
@@ -494,13 +505,24 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden && enabled)stop();});
   window.addEventListener('pagehide',()=>{if(enabled)stop();});
   window.addEventListener('blur',()=>{post({type:'vex-controller-release'});setTimeout(()=>{if(enabled && !document.hasFocus())stop();},0);});
+  const isBrainBay = new URLSearchParams(location.search).has('brainBay');
   let last = '', mobileInitialized = false;
-  setInterval(()=>{
-    if(!workspace())return;
-    if(!connected()&&highlighted.length)clearFunctionHighlight();
-    const mobile = innerWidth <= 700;
-    if(mobile !== mobileInitialized){controllers.getCurrentMainController().setAutoCollapse(mobile);mobileInitialized=mobile;}
-    const state={type:'vex-controller-state',functions:functions(),connected:connected(),running:!!window.VexTraining?.running||interpreter.isRunning||pending||Date.now()<stopUntil};
-    const serialized=JSON.stringify(state);if(serialized!==last){post(state);last=serialized;}
-  },500);
+  if(isBrainBay){
+    const syncBayMobile = ()=>{
+      if(!workspace())return;
+      const mobile = innerWidth <= 700;
+      if(mobile !== mobileInitialized){controllers.getCurrentMainController().setAutoCollapse(mobile);mobileInitialized=mobile;}
+    };
+    window.addEventListener('resize',syncBayMobile);
+    setInterval(syncBayMobile,2000);
+  }else{
+    setInterval(()=>{
+      if(!workspace())return;
+      if(!connected()&&highlighted.length)clearFunctionHighlight();
+      const mobile = innerWidth <= 700;
+      if(mobile !== mobileInitialized){controllers.getCurrentMainController().setAutoCollapse(mobile);mobileInitialized=mobile;}
+      const state={type:'vex-controller-state',functions:functions(),connected:connected(),running:!!window.VexTraining?.running||interpreter.isRunning||pending||Date.now()<stopUntil};
+      const serialized=JSON.stringify(state);if(serialized!==last){post(state);last=serialized;}
+    },500);
+  }
 })();

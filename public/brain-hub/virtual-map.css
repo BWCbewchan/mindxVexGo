@@ -89,6 +89,7 @@ body.teacher:has(#overview:not([hidden])) .vmap-win{display:none}
  text-decoration:none;
  cursor:pointer;
 }
+.vmap-icon-btn[hidden]{display:none}
 .vmap-icon-btn:hover{
  background:rgba(255,255,255,.3);
  border-color:#fff;
@@ -108,6 +109,54 @@ body.teacher:has(#overview:not([hidden])) .vmap-win{display:none}
  display:block;
  background:#fff;
 }
+.vmap-toast{
+ position:absolute;
+ left:10px;
+ right:10px;
+ bottom:10px;
+ z-index:20;
+ padding:7px 11px;
+ border-radius:8px;
+ font-size:12px;
+ font-weight:600;
+ line-height:1.35;
+ color:#fff;
+ background:rgba(16,40,58,.92);
+ pointer-events:none;
+}
+.vmap-toast[hidden]{display:none}
+.vmap-toast[data-kind="error"]{background:#b91c1c}
+.vmap-toast[data-kind="warn"]{background:#b45309}
+.vmap-toast[data-kind="ok"]{background:#047857}
+.vmap-err-overlay{
+ position:absolute;
+ inset:0;
+ z-index:25;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ padding:18px;
+ text-align:center;
+ background:rgba(248,251,255,.96);
+ color:#182f4a;
+}
+.vmap-err-overlay[hidden]{display:none}
+.vmap-err-overlay strong{font-size:14px;color:#b91c1c}
+.vmap-err-overlay p{margin:0;font-size:12.5px;color:#4b647d}
+.vmap-err-overlay button{
+ margin-top:4px;
+ padding:7px 14px;
+ border-radius:8px;
+ border:1px solid #1e7fe2;
+ background:#2e92f7;
+ color:#fff;
+ font-size:12.5px;
+ font-weight:700;
+ cursor:pointer;
+}
+.vmap-err-overlay button:hover{background:#197ce0}
 
 @media(max-width:560px){
  .vmap-win{

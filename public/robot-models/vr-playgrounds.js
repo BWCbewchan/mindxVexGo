@@ -24,6 +24,10 @@
   };
   const X=x0,Z=-y0;
   paint(X,Z,2000,2000,'white',0);
+  // Same 200 mm floor grid as the other fields; Eye sensors ignore decoration.
+  if(key!=='grid'&&key!=='numbers')for(let i=-800;i<=800;i+=200){
+   add(X+i,Z,2,2000,1,'black',{surface:true,y:.0005,role:'decoration'});add(X,Z+i,2000,2,1,'black',{surface:true,y:.0005,role:'decoration'});
+  }
   for(const s of [-1,1]){
    add(X+s*1010,Z,20,2040,90,'black');add(X,Z+s*1010,2000,20,90,'black');
   }

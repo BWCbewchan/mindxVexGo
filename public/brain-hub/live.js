@@ -1,7 +1,7 @@
 // The shared editor has no Bluetooth access. Submitted jobs are separate snapshots.
 function collaborate(frame,auth,label,onDisconnect,p2p){
  const student=!!auth.client;
- let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0,lastMode='',goneCount=0;
+ let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0,lastMode='',goneCount=0,lastRehydrateReq=0;
  const edits=[];
  const pendingKey='brain-pending:'+auth.key+':'+(student?'student':'teacher');
  let resumed=false;
@@ -106,8 +106,8 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
     }
     frame.contentWindow.addEventListener('blur',()=>pointer=false);
    }
-   if(p2p?.isOpen?.())delay=8000;
-   if(!student&&frame.closest('[hidden]'))delay=p2p?.isOpen?.()?12000:1800;
+   if(p2p?.isOpen?.())delay=25000;
+   if(!student&&frame.closest('[hidden]'))delay=p2p?.isOpen?.()?30000:1800;
    const blocked=busy()||conflict;
    if(blocked&&(!student||Date.now()-beat<3000))return;
    const local=bay.draft();
@@ -150,14 +150,18 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
    if(fatal){
     if(p2p?.isOpen?.()){
      goneCount=0;
-     delay=8000;
-    }else if(++goneCount>=3){
+     if(student&&Date.now()-lastRehydrateReq>12000){
+      lastRehydrateReq=Date.now();
+      p2p.send({type:'rehydrate_req',client:auth.client});
+     }
+     delay=30000;
+    }else if(++goneCount>=4){
      notify(e.message);
      closed=true;controls.hidden=true;
      onDisconnect?.(e.message);
     }else{
      notify('Đang kết nối lại phiên…');
-     delay=1200;
+     delay=1500*goneCount;
     }
    }else{
     goneCount=0;
@@ -178,5 +182,5 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
  }
  if(!student)frame.inert=true;
  tick();
- return {refresh,receiveP2P,get revision(){return revision},get synced(){return ready&&!edits.length&&!closed&&!conflict&&!busy()&&bridge()?.draft()===base},get ready(){return ready},close(){window.removeEventListener('pagehide',checkpoint);try{localStorage.removeItem(pendingKey)}catch{}closed=true;controls.remove()}};
+ return {refresh,receiveP2P,get revision(){return revision},get synced(){return ready&&!edits.length&&!closed&&!conflict&&!busy()&&bridge()?.draft()===base},get ready(){return ready},close(){clearTimeout(timer);window.removeEventListener('pagehide',checkpoint);try{localStorage.removeItem(pendingKey)}catch{}closed=true;controls.remove()}};
 }

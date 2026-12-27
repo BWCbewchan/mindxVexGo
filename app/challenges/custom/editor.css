@@ -102,3 +102,19 @@
 .env-themes i.alpine:after{background:linear-gradient(white 35%,#497e92 35%)}
 .designer .env-panel label{display:grid;margin-top:10px;gap:4px}
 .env-panel p{font-size:12px;line-height:1.45;color:#456075}
+/* Opened from a slide: only the designer, without the site around it. */
+.problems:has(.designer.embedded)>header,.problems:has(.designer.embedded) .rail{display:none}
+.problems:has(.designer.embedded){padding:0}
+.problems:has(.designer.embedded) .hub{display:block;margin:0;padding:0}
+.designer.embedded .field-panel{height:calc(100dvh - 84px)}
+.designer.embedded .field-settings{max-height:calc(100dvh - 84px);overflow:auto;box-sizing:border-box}
+.ask-drop{margin:0;padding:10px;border-radius:9px;background:#fff1d2;color:#5a3a00;font-size:13px}
+/* The only way to keep the drawing: always on screen, whatever the column shows. */
+.use-field{position:sticky;bottom:-17px;z-index:3;display:grid;gap:4px;margin:auto -17px -17px;padding:10px 17px 12px;background:#fff;border-top:1px solid #d4e2eb;box-shadow:0 -8px 16px #24435b14}
+.designer .use-field .launch{width:100%;margin:0}
+.use-field small{font-size:12px;text-align:center}
+@media(max-width:960px){
+ .problems .hub .designer.embedded{padding-bottom:96px}
+ .designer.embedded .field-settings{max-height:none;overflow:visible}
+ .use-field{position:fixed;left:0;right:0;bottom:0;margin:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}

@@ -12,9 +12,9 @@ window.mxCustomField = maps => {
   const count=b.disc?.length||0;
   const eye=colors.some(c=>b[c]?.length)||b.line?.length;
   const selected=robots.find(r=>r.slug===b.robot);
-  const model=selected?.slug||(count?'go-super-code-base-2-0':eye?'go-code-base-2-0-eye-down':'go-code-base-2-0');
-  const robot=robots.find(r=>r.slug===model);
-  window.mxDiscFields.templates[id]={template:robot.motors===1?'single-motor':'basic',label:robot.title,magnet:robot.magnet,ledBumper:robot.led&&robot.motors>1};
+  const model=b.robot==='iq-delivery'?'iq-delivery':selected?.slug||(count?'go-super-code-base-2-0':eye?'go-code-base-2-0-eye-down':'go-code-base-2-0');
+  const robot=model==='iq-delivery'?{motors:2,title:'VEX IQ · Xe giao hàng',magnet:false,led:false}:robots.find(r=>r.slug===model);
+  window.mxDiscFields.templates[id]={template:robot.motors===1&&!window.mxSlideData?.board?'single-motor':'basic',label:robot.title,magnet:robot.magnet,ledBumper:robot.led&&robot.motors>1};
   for(const k of kinds)for(const [n,i] of (b[k]||[]).entries()){
    const obj={id:k+'-'+i,...point(i),width:.95,depth:.95,height:.65,color:'blue'};
    if(k==='post')Object.assign(obj,{shape:'disc',color:'yellow',width:.8,depth:.8,height:1});
@@ -37,6 +37,11 @@ window.mxCustomField = maps => {
  for(const b of designs)add(b,b.id);
  const id=new URLSearchParams(location.search).get('challenge');
  if(!/^custom-[a-f0-9-]{36}$/.test(id))return;
- try{add(JSON.parse(localStorage.getItem('mx.custom.fields.v1')||'{}')[id],id)}
+ try{
+  const data=window.mxSlideData?.board;
+  const field=data?JSON.parse(data):JSON.parse(localStorage.getItem('mx.custom.fields.v1')||'{}')[id];
+  add(field,id);
+  if(data)window.mxSlideField=maps.at(-1);
+ }
  catch(error){console.warn('Không đọc được sa bàn',error)}
 };

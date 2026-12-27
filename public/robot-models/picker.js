@@ -11,6 +11,7 @@
 
   if(['mindx-vr','rover'].includes(selected))selected=classic;
   window.mxFieldBody=({id,model}={})=>{
+    if(model==='iq-delivery')return model;
     if(!id||id==='sandbox'||id==='football-08')return selected;
     if(['single-motor-lesson-1','motor-eye-bumper'].includes(id))return 'go-shuttle-sensors';
     if(['two-motor-magnet-lesson-3a','forest-maze'].includes(id))return 'go-eye-led';
@@ -136,7 +137,16 @@
     if(!body)return;
     const markers=[];
     // Face centres and outward normals measured on the loaded GLB, in metres.
-    for(const [centre,normal] of eyeFrames[id]||[]){
+    const mounts=body.userData.iqMounts
+    if(mounts){
+      group.cadOptics.mounts={}
+      for(const [port,[pos,axis]] of Object.entries(mounts)){
+        const origin=new Vector(...pos).applyMatrix4(body.matrix)
+        const dir=new Vector(...axis).transformDirection(body.matrix)
+        group.cadOptics.mounts[port]={x:origin.x,y:origin.y,z:origin.z,yaw:Math.atan2(dir.x,dir.z),pitch:-Math.asin(Math.max(-1,Math.min(1,dir.y))),roll:0}
+      }
+    }
+    for(const [centre,normal] of (mounts?.['eye-front']?[mounts['eye-front']]:eyeFrames[id]||[])){
       const direction=new Vector(...normal).transformDirection(body.matrix);
       const scale=body.scale.x;
       const origin=new Vector(...centre).applyMatrix4(body.matrix);
@@ -194,7 +204,7 @@
     const token = ++state.version;
     let body, motion, boxes3d, moving = original;
     if (id !== 'rover') {
-      if(id==='local-go'){
+      if(id==='iq-delivery'){body=await window.mxLoadIQ(state)}else if(id==='local-go'){
         const result=await window.mxImportGo(localParts,state);
         body=result.body;
         eyeFrames[id]=result.eyes;
@@ -203,7 +213,7 @@
       if (state.version !== token) return release(body);
       moving = [];
       body.traverse(node => {
-        if (!(node instanceof Mesh)&&!(id==='local-go'&&node.name.startsWith('part-wheel-'))) return;
+        if (!node.isMesh&&!((id==='local-go'||id==='iq-delivery')&&node.name.startsWith('part-wheel-'))) return;
         node.castShadow = node.receiveShadow = true;
         if (node.name.startsWith('part-wheel-')) moving.push(node);
       });
@@ -239,6 +249,7 @@
     }
     release(state.body);
     state.body = body;
+    if(window.mxSlideData)group.userData.slideBody=id;
     group.rollCadWheels=motion;
     group.cadBoxes=boxes3d;
     attachEyes(group,body,id,Vector);
@@ -287,6 +298,35 @@
   <p>VEX GO · Đổi thân xe 3D cho robot hai động cơ. Chương trình được giữ nguyên. Mẫu 3D chỉ hiện thiết bị có sẵn trên xe. Cảm biến mô phỏng vẫn dùng cấu hình trong Xưởng Robot.</p>
   <label>Xe Assembly VEX GO · 2 motor, 2 Gray Wheel, đầu xe hướng −Z <input type="file" accept=".json" hidden></label><button data-id="local-go">Mở JSON của tôi…</button><div role="status"></div><section></section><footer><button data-id="vex-go-super-code-base">Super Code Base · 4 bánh</button><button class="settings">Mẫu và cài đặt khác ▸</button></footer>`;
   const grid = dialog.querySelector('section'), status = dialog.querySelector('[role=status]');
+  const local=document.createElement("select");
+  local.setAttribute("aria-label","Dự án Assembly trên máy");
+  local.style.cssText="display:block;max-width:100%;padding:10px;margin:10px 0;border:1px solid #b8cce2;border-radius:8px";
+  status.before(local);
+  const compatible=parts=>Array.isArray(parts)&&parts.length<=300&&
+    ["228-2500-1383","269-6690-000"].every(sku=>parts.filter(p=>p?.sku===sku).length===2)&&
+    parts.every(p=>[p?.rotation,p?.position].every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)));
+  async function projects(){
+    local.disabled=true;
+    local.replaceChildren(new Option("Đang đọc dự án Assembly…",""));
+    try{
+      const store=await import("/assembly/project-store.js");
+      const rows=store.listProjects().filter(p=>!p.deletedAt&&p.platform==="vexgo"&&p.partCount>0);
+      local.replaceChildren(new Option(rows.length?"Chọn xe VEX GO từ Assembly…":"Chưa có dự án VEX GO trên máy",""));
+      for(const row of rows)local.add(new Option(row.title+" · "+row.partCount+" chi tiết",row.id));
+      local.disabled=!rows.length;
+      local.onchange=()=>{
+        if(!local.value)return;
+        try{
+          const project=store.loadProject("vexgo",local.value);
+          if(!compatible(project?.parts))throw Error();
+          localParts=project.parts;
+          const button=dialog.querySelector('[data-id="local-go"]');
+          button.dataset.loaded="1";button.click();delete button.dataset.loaded;
+        }catch{status.textContent="Cần xe VEX GO có hai motor, hai Gray Wheel và tối đa 300 chi tiết."}
+        local.value="";
+      };
+    }catch{local.replaceChildren(new Option("Không đọc được Assembly. Hãy mở tệp JSON.",""))}
+  }
   function highlight(){
     dialog.querySelectorAll('[data-id]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.id===selected)));
   }
@@ -298,6 +338,7 @@
     menu.open=false;
     document.body.append(dialog);
     dialog.showModal();
+    void projects();
     highlight();
     if (catalog) return;
     status.textContent='Đang tải danh sách…';
@@ -335,9 +376,7 @@
           const file=input.files[0];
           if(!file||file.size>5e6)throw Error();
           const {parts}=JSON.parse(await file.text());
-          const count=sku=>parts.filter(p=>p.sku===sku).length;
-          if(!Array.isArray(parts)||parts.length>300||count('228-2500-1383')!==2||count('269-6690-000')!==2||
-             parts.some(p=>![p.rotation,p.position].every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite))))throw Error();
+          if(!compatible(parts))throw Error();
           localParts=parts;
           button.dataset.loaded='1';button.click();delete button.dataset.loaded;
         }catch{status.textContent='Cần JSON Assembly VEX GO có hai motor và hai bánh Gray Wheel, tối đa 300 chi tiết.'}
