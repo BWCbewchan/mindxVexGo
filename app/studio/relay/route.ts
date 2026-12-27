@@ -337,7 +337,7 @@ export async function POST(req:Request){
  if(slot.admin===d.admin){
 
   if(d.action==='grant'){
-   if(!slot.client||!slot.activeAt||now-slot.activeAt>4000||!slot.draft||slot.control)return reply({},409);
+   if(slot.locked||slot.sim?.mode==='virtual'||!slot.client||!slot.activeAt||now-slot.activeAt>4000||!slot.draft||slot.control)return reply({},409);
    slot.control={grant:randomUUID(),nonce:randomUUID(),beat:now,student:now,phase:'ready',stop:false};
    return reply({grant:slot.control.grant});
   }
@@ -345,7 +345,7 @@ export async function POST(req:Request){
    const c=slot.control;
    if(!c||c.grant!==d.grant)return reply({allowed:false});
    if(d.action==='revoke'){slot.control=undefined;return reply({allowed:false})}
-   c.beat=now;
+   if(!db||now-c.beat>=850||d.action==='claim')c.beat=now;
    if(d.action==='claim'){
     const cmd=c.command;
     if(!cmd||cmd.id!==d.id||cmd.until<=now||cmd.revision!==slot.revision||c.stop)return reply({allowed:false});
@@ -512,6 +512,8 @@ export async function POST(req:Request){
   const sim=slot.sim||defaultSim();
   const locked=!!slot.locked;
   const c=slot.control;
+  // The access request is authenticated by the paired student's client token.
+  if(!slot.activeAt||now-slot.activeAt>=1200)slot.activeAt=now;
   if(!c||locked)return reply({allowed:false,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive,monitorWanted:!!slot.monitorWanted});
   if(d.action==='halt'){
    c.stop=true;c.command=undefined;c.nonce=randomUUID();c.phase='stopping';
@@ -521,7 +523,7 @@ export async function POST(req:Request){
    c.nonce=randomUUID();c.phase='queued';
    c.command={id:randomUUID(),revision:slot.revision,until:now+1800};
   }
-  c.student=now;
+  if(!db||now-c.student>=1000||d.action!=='access')c.student=now;
   return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive,monitorWanted:!!slot.monitorWanted});
  }
  if(d.action==='rtc_guest'){

@@ -43,8 +43,8 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
   label.textContent=showControls?(state.phase==='ready'&&!session.synced?'Chờ đồng bộ':phases[state.phase]):'Chờ cấp quyền';
  }
  async function request(action){
-  const id=++epoch;
   if(action==='start'&&(pending||!state.allowed||state.phase!=='ready'||!session.synced)){render();return}
+  const id=++epoch;
   pending=true;run.disabled=true;
   if(action==='start')label.textContent='Đang gửi tới laptop';
   try{
@@ -58,6 +58,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
    onLock?.(!!next.locked);
    onFullscreen?.(!!next.fullscreen);
    render();
+   refreshAccess();
   }catch{
    if(id!==epoch)return;
    pending=false;run.disabled=true;
@@ -72,9 +73,18 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
   if(state.sim?.mode==='virtual'){virtualCtrl?.stop?.();return}
   request('halt');
  };
- async function poll(){
+ let polling=false,refreshRequested=false;
+ function refreshAccess(){
   if(closed)return;
+  clearTimeout(pollTimer);
+  if(polling){refreshRequested=true;return}
+  pollTimer=setTimeout(poll,0);
+ }
+ async function poll(){
+  if(closed||polling)return;
+  polling=true;
   let nextDelay=null;
+  try{
   if(!pending){
    const id=epoch;
    try{
@@ -102,7 +112,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
         lastRehydrateReq=Date.now();
         p2p.send({type:'rehydrate_req',client:auth.client});
        }
-       nextDelay=30000;
+       nextDelay=1500;
       }else if(e.message.includes('đã đóng phiên')||++goneCount>=18){
        closed=true;
        state.phase='offline';run.disabled=true;halt.disabled=true;
@@ -120,8 +130,10 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
     }
    }
   }
+  }finally{polling=false}
   if(!closed&&document.body.isConnected){
-   const interval=nextDelay??(state.allowed?550:(p2p?.isOpen?.()?25000:(state.sim?.mode==='virtual'?1200:1500)));
+   const interval=refreshRequested?0:nextDelay??(state.allowed?550:(state.sim?.mode==='virtual'?1200:1500));
+   refreshRequested=false;
    clearTimeout(pollTimer);
    pollTimer=setTimeout(poll,interval);
   }
@@ -132,7 +144,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
  };
  window.addEventListener('pagehide',onPageHide);
  return {
-  refresh(){clearTimeout(pollTimer);pollTimer=setTimeout(poll,100)},
+  refresh:refreshAccess,
   applyP2P(patch){
    if(closed||!patch||typeof patch!=='object')return;
    state={...state,...patch};
@@ -150,13 +162,13 @@ function teacherControls(b,button){
  const brain=()=>{try{return b.frame?.contentWindow?.brainBay}catch{return null}};
  const editor=()=>{try{return b.room?.querySelector('iframe')?.contentWindow?.brainBay}catch{return null}};
  const config=()=>{try{const d=editor()?.draft?.();return d?JSON.stringify(JSON.parse(d).rconfig):''}catch{return ''}};
- let access,sequence=0,lastBeat=0,phase='ready',started=0,until=0;
+ let granting=false,access,sequence=0,lastBeat=0,phase='ready',started=0,until=0;
  function revoke(reason){
   sequence++;
   const previous=access;access=null;
   if(previous){
    try{brain()?.stop()}catch{}
-   api({...previous,action:'revoke'}).catch(()=>{});
+   api({...previous,action:'revoke'}).then(()=>b.p2p?.send({type:'access_changed'})).catch(()=>{});
    b.note=reason||'Đã thu quyền · Kiểm tra robot';
   }
   b.frame.inert=!!b.watch;
@@ -168,8 +180,8 @@ function teacherControls(b,button){
  function refresh(){
   if(access&&(Date.now()-lastBeat>3000||!safe(access)))revoke('Mất tín hiệu hoặc đổi thiết bị · Kiểm tra robot');
   button.hidden=!b.paired;
-  button.disabled=!access&&(!b.connected||!b.online||!b.session?.ready||brain()?.running());
-  button.textContent=access?'Thu quyền chạy':'Cấp quyền chạy';
+  button.disabled=granting||(!access&&(!b.connected||!b.online||!b.session?.synced||b.locked||brain()?.running()));
+  button.textContent=granting?'Đang cấp quyền…':access?'Thu quyền chạy':'Cấp quyền chạy';
   button.title=access?'Dừng và thu hồi quyền':!b.connected?'Kết nối Brain trước':'Mở bài học viên và kiểm tra robot trước khi cấp quyền';
   button.setAttribute('aria-pressed',String(!!access));
  }
@@ -204,19 +216,22 @@ function teacherControls(b,button){
   if(a===access)setTimeout(()=>poll(a),250);
  }
  button.onclick=async()=>{
+  if(granting)return;
   if(access){revoke();refresh();return}
   if(document.hidden||!b.session?.synced||!brain()?.connected()||brain().running()){b.note='Chờ Studio đồng bộ và kết nối Brain';return}
   const auth=b.auth,id=++sequence,devices=config();
-  button.disabled=true;
+  granting=true;refresh();
   try{
    const {grant}=await api({...auth,action:'grant'});
-   if(id!==sequence||auth!==b.auth||document.hidden||!b.online||!brain()?.connected()||brain().running()||config()!==devices){
+   if(id!==sequence||auth!==b.auth||!b.session?.synced||b.locked||document.hidden||!b.online||!brain()?.connected()||brain().running()||config()!==devices){
     await api({...auth,action:'revoke',grant});return;
    }
    access={...auth,grant,config:devices};lastBeat=Date.now();phase='ready';
    b.note='Học viên được chạy Brain của nhóm';b.frame.inert=true;
-   refresh();poll(access);
+   b.p2p?.send({type:'access_changed'});
+   poll(access);
   }catch(e){b.note=e.message}
+  finally{granting=false;refresh()}
  };
  function blocked(){return access?(!safe(access)||phase!=='ready'):Date.now()<until}
  async function runTeacher(){
