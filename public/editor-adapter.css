@@ -74,7 +74,8 @@ html[data-homework="true"] .studio-toolbar-actions{display:none!important}
 /* Clear the editor toolbar and Dock. VEX may leave an inline left offset after rotation. */
 @media(max-width:900px){
  .brain-bay,.brain-bay body{overflow:hidden;width:100vw}
- .brain-bay #side_panel.expanded{
+}
+.brain-bay #side_panel.expanded{
   position:fixed!important;inset:48px auto 0 max(0px,100vw - 460px)!important;
   width:min(460px,100vw)!important;height:calc(100dvh - 48px)!important;
   z-index:50;background:#005da6;overflow:hidden;
@@ -85,7 +86,6 @@ html[data-homework="true"] .studio-toolbar-actions{display:none!important}
  .brain-bay #rc_wizard_wrapper #rc_card>.config_content{
   flex-shrink:1;min-height:0;overflow:auto;justify-content:flex-start
  }
-}
 @media(max-width:460px){
  .brain-bay #rc_wizard_wrapper #rc_card>.card_row{padding:6px}
  .brain-bay #rc_wizard_wrapper #rc_card>.card_row:last-child button.rc{padding:2px 6px;min-width:0;min-height:40px;font-size:14px;margin:2px}

@@ -788,8 +788,8 @@ if(document.body.classList.contains('student')){
   b.watch=!!(b.paired||b.resuming);
   live.hidden=!b.watch;
   b.frame.inert=!!b.loadingLocal||!!b.watch||b.remote?.enabled;
-  for(const x of bays)if(x.room)x.room.hidden=x!==b;
-  if(live.hidden)return;
+  for(const x of bays)if(x.room){x.room.hidden=x!==b;x.room.inert=x!==b}
+  if(live.hidden){b.ensureFrame();return}
   if(live.dataset.group!==String(b.n)){
    live.dataset.group=String(b.n);
    $('#teacher-run').disabled=true;
@@ -900,6 +900,7 @@ if(document.body.classList.contains('student')){
   }
   const ready=frame?.contentWindow?.brainBay?.canvas?.();
   studioLoader.hidden=!frame||!!ready;
+  if(ready&&b?.watch)b.ensureFrame();
   if(studioLoader.hidden)return;
   const slow=performance.now()-loadingSince>12000;
   loadMessage.textContent=failed?'Không tải được Studio':slow?'Studio đang tải lâu hơn dự kiến':'Đang tải không gian khối lệnh…';
@@ -920,7 +921,10 @@ if(document.body.classList.contains('student')){
   syncLoader(bays.find(x=>x.row.classList.contains('active')));
  });
  function select(b){
-  b.ensureFrame?.();
+  // Restored pairs show the shared editor first. BLE also starts on demand.
+  if(b.resuming&&!b.frameLoaded){
+   setTimeout(()=>{if(b.row.classList.contains('active'))b.ensureFrame()},4000);
+  }else b.ensureFrame();
   const wasActive=b.row.classList.contains('active');
   $('#current').textContent=b.label;
 

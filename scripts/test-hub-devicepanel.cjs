@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
   try{
     const page=await browser.newPage({viewport:{width:800,height:490},hasTouch:true,isMobile:true});
     page.setDefaultTimeout(45000);
-    await page.route('**/test-devices',r=>r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{width:100vw;height:100dvh;border:none}</style><iframe allow="bluetooth \'none\'" src="/editor/index.html?brainBay=student&amp;room=112233445566778899aabbcc"></iframe>'}));
+    await page.route('**/test-devices',r=>r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{width:100vw;height:100dvh;border:none}</style><iframe allow="bluetooth \'none\'" src="/editor/index.html?brainBay='+ (process.env.HUB_TEACHER?'coach1':'student') +'&amp;room=112233445566778899aabbcc"></iframe>'}));
     await page.goto('http://localhost:3100/test-devices');
     const p=page.frames()[1];
     await p.waitForFunction(()=>window.brainBay?.canvas());

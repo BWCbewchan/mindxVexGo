@@ -717,8 +717,8 @@ section > iframe:not(.active) { visibility: hidden; pointer-events: none; }
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.shared iframe { position: static; visibility: visible; pointer-events: auto; min-height: 0; flex: 1; }
-.shared iframe[inert] { pointer-events: none; }
+.shared iframe { position: static; visibility: inherit; pointer-events: inherit; min-height: 0; flex: 1; }
+.shared[hidden] iframe,.shared iframe[inert] { pointer-events: none; }
 
 /* =========================================================
    Student View & Remote Controls
