@@ -1,4 +1,51 @@
 (function () {
+  // 1. Prevent <svg preserveAspectRatio=""> console errors from VEXcode GO / Blockly icons
+  try {
+    const origSetAttr = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (name, value) {
+      if (name === 'preserveAspectRatio' && (value === '' || value == null)) {
+        return origSetAttr.call(this, name, 'xMidYMid meet');
+      }
+      return origSetAttr.call(this, name, value);
+    };
+    const origSetAttrNS = Element.prototype.setAttributeNS;
+    Element.prototype.setAttributeNS = function (ns, name, value) {
+      if (name === 'preserveAspectRatio' && (value === '' || value == null)) {
+        return origSetAttrNS.call(this, ns, name, 'xMidYMid meet');
+      }
+      return origSetAttrNS.call(this, ns, name, value);
+    };
+  } catch {}
+
+  // 2. Filter harmless VEXcode GO browser-mode noise & expected offline/BLE-cancel rejections
+  try {
+    const NOISE_PATTERNS = [
+      'Failed to copy project files to working location',
+      'User cancelled the requestDevice() chooser',
+      'error adding robot config listener',
+      'No wheel size for this platform',
+      'NoBrainConnectedError',
+      'Unrecognized platform. Cannot retrieve text help data',
+      'skipping monitor position - no virtical spacing',
+      'robomatter: nextTick not available',
+      'rmhelpers:'
+    ];
+    const isNoise = text => NOISE_PATTERNS.some(p => text.includes(p));
+    for (const level of ['error', 'warn', 'log']) {
+      const orig = console[level].bind(console);
+      console[level] = function (...args) {
+        const text = args.map(a => (typeof a === 'string' ? a : (a?.message || a?.name || ''))).join(' ');
+        if (isNoise(text)) return;
+        return orig(...args);
+      };
+    }
+    window.addEventListener('unhandledrejection', function (event) {
+      const r = event.reason;
+      const text = (r && (r.name || r.message)) ? `${r.name || ''} ${r.message || ''}` : String(r || '');
+      if (isNoise(text)) event.preventDefault();
+    });
+  } catch {}
+
   const bay=new URLSearchParams(location.search).get('brainBay');
   if(bay&&/^(student|coach[0-9]{1,2}|[0-9]{1,2})$/.test(bay)){
     if(!/^\d+$/.test(bay)){
@@ -10,7 +57,10 @@
     const scope=room&&/^[a-f0-9]{24}$/.test(room)?bay+':'+room:bay;
     for(const name of ['getItem','setItem','removeItem']){
       const original=Storage.prototype[name];
-      Storage.prototype[name]=function(key,...args){return original.call(this,'brain-hub:'+scope+':'+key,...args)};
+      Storage.prototype[name]=function(key,...args){
+        try{return original.call(this,'brain-hub:'+scope+':'+key,...args)}
+        catch{return name==='getItem'?null:undefined}
+      };
     }
     const ble=navigator.bluetooth;
     if(ble && navigator.locks && /^\d+$/.test(bay)){

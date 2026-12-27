@@ -1,11 +1,46 @@
-function studentControls(auth,session){
+function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,onFullscreen,onSlide,onScreen,onMonitor){
  const run=$('#run'),halt=$('#halt'),label=$('.remote output');
- let state={},epoch=0,pending=false;
+ let state={},epoch=0,pending=false,goneCount=0,closed=false,pollTimer=null,lastRehydrateReq=0;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
  function render(){
-  halt.disabled=!state.allowed;
-  run.disabled=pending||!state.allowed||state.phase!=='ready'||!session.synced;
-  label.textContent=state.allowed?(state.phase==='ready'&&!session.synced?'Chờ đồng bộ':phases[state.phase]):'Chờ cấp quyền';
+  if(state.screenActive){
+   run.hidden=true;
+   halt.hidden=true;
+   halt.disabled=true;
+   run.disabled=true;
+   label.textContent='🔴 Đang xem màn hình giáo viên';
+   return;
+  }
+  if(state.slide?.url){
+   run.hidden=true;
+   halt.hidden=true;
+   halt.disabled=true;
+   run.disabled=true;
+   label.textContent='📑 Chế độ xem Slide';
+   return;
+  }
+  if(state.locked){
+   run.hidden=true;
+   halt.hidden=true;
+   halt.disabled=true;
+   run.disabled=true;
+   label.textContent='🔒 Chỉ xem · Giáo viên đang khóa';
+   return;
+  }
+  if(state.sim?.mode==='virtual'){
+   run.hidden=false;
+   halt.hidden=false;
+   halt.disabled=false;
+   run.disabled=false;
+   label.textContent='Chế độ mô hình ảo · Xem bản đồ';
+   return;
+  }
+  const showControls=!!state.allowed;
+  run.hidden=!showControls;
+  halt.hidden=!showControls;
+  halt.disabled=!showControls;
+  run.disabled=pending||!showControls||state.phase!=='ready'||!session.synced;
+  label.textContent=showControls?(state.phase==='ready'&&!session.synced?'Chờ đồng bộ':phases[state.phase]):'Chờ cấp quyền';
  }
  async function request(action){
   const id=++epoch;
@@ -15,32 +50,103 @@ function studentControls(auth,session){
   try{
    const next=await api({...auth,action,nonce:state.nonce,revision:session.revision});
    if(id!==epoch)return;
-   state=next;pending=false;render();
+   state=next;pending=false;
+   if(next.sim)onSim?.(next.sim);
+   if('slide' in next)onSlide?.(next.slide||null);
+   if('screenActive' in next)onScreen?.(!!next.screenActive);
+   if('monitorWanted' in next)onMonitor?.(!!next.monitorWanted);
+   onLock?.(!!next.locked);
+   onFullscreen?.(!!next.fullscreen);
+   render();
   }catch{
    if(id!==epoch)return;
    pending=false;run.disabled=true;
    label.textContent=action==='halt'?'Báo giáo viên dừng ngay':'Kiểm tra kết nối';
   }
  }
- run.onclick=()=>request('start');
- halt.onclick=()=>request('halt');
+ run.onclick=()=>{
+  if(state.sim?.mode==='virtual'){virtualCtrl?.run?.();return}
+  request('start');
+ };
+ halt.onclick=()=>{
+  if(state.sim?.mode==='virtual'){virtualCtrl?.stop?.();return}
+  request('halt');
+ };
  async function poll(){
+  if(closed)return;
+  let nextDelay=null;
   if(!pending){
    const id=epoch;
-   try{const next=await api({...auth,action:'access'});if(id===epoch){state=next;render()}}
-   catch{if(id===epoch){state.phase='offline';run.disabled=true;label.textContent='Mất liên lạc với laptop'}}
+   try{
+    const next=await api({...auth,action:'access'});
+    if(closed)return;
+    if(id===epoch){
+     state=next;
+     goneCount=0;
+     if(next.sim)onSim?.(next.sim);
+     if('slide' in next)onSlide?.(next.slide||null);
+     if('screenActive' in next)onScreen?.(!!next.screenActive);
+     if('monitorWanted' in next)onMonitor?.(!!next.monitorWanted);
+     onLock?.(!!next.locked);
+     onFullscreen?.(!!next.fullscreen);
+     render();
+    }
+   }
+   catch(e){
+    if(closed)return;
+    if(id===epoch){
+     if(/hết hạn|không có quyền/.test(e?.message||'')){
+      if(p2p?.isOpen?.()){
+       goneCount=0;
+       if(Date.now()-lastRehydrateReq>12000){
+        lastRehydrateReq=Date.now();
+        p2p.send({type:'rehydrate_req',client:auth.client});
+       }
+       nextDelay=30000;
+      }else if(++goneCount>=4){
+       closed=true;
+       state.phase='offline';run.disabled=true;halt.disabled=true;
+       onDisconnect?.(e.message);
+       return;
+      }else{
+       nextDelay=1800*goneCount;
+      }
+     }else{
+      goneCount=0;
+      if(!p2p?.isOpen?.()){state.phase='offline';run.disabled=true;halt.disabled=true;label.textContent='Mất liên lạc với laptop'}
+     }
+    }
+   }
   }
-  if(document.body.isConnected)setTimeout(poll,state.allowed?550:1200);
+  if(!closed&&document.body.isConnected){
+   const interval=nextDelay??(state.allowed?550:(p2p?.isOpen?.()?25000:(state.sim?.mode==='virtual'?1200:1500)));
+   clearTimeout(pollTimer);
+   pollTimer=setTimeout(poll,interval);
+  }
  }
  poll();
- window.addEventListener('pagehide',()=>{
-  if(state.allowed)navigator.sendBeacon('/studio/relay',new Blob([JSON.stringify({...auth,action:'halt'})],{type:'application/json'}));
- });
+ const onPageHide=()=>{
+  if(!closed&&state.allowed)navigator.sendBeacon('/studio/relay',new Blob([JSON.stringify({...auth,action:'halt'})],{type:'application/json'}));
+ };
+ window.addEventListener('pagehide',onPageHide);
+ return {
+  applyP2P(patch){
+   if(closed||!patch||typeof patch!=='object')return;
+   state={...state,...patch};
+   render();
+  },
+  close(){
+   closed=true;
+   clearTimeout(pollTimer);
+   pollTimer=null;
+   window.removeEventListener('pagehide',onPageHide);
+  }
+ };
 }
 function teacherControls(b,button){
- const brain=()=>b.frame.contentWindow.brainBay;
- const editor=()=>b.room?.querySelector('iframe')?.contentWindow.brainBay;
- const config=()=>JSON.stringify(JSON.parse(editor().draft()).rconfig);
+ const brain=()=>{try{return b.frame?.contentWindow?.brainBay}catch{return null}};
+ const editor=()=>{try{return b.room?.querySelector('iframe')?.contentWindow?.brainBay}catch{return null}};
+ const config=()=>{try{const d=editor()?.draft?.();return d?JSON.stringify(JSON.parse(d).rconfig):''}catch{return ''}};
  let access,sequence=0,lastBeat=0,phase='ready',started=0,until=0;
  function revoke(reason){
   sequence++;

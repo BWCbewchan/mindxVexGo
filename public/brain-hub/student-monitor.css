@@ -1,0 +1,427 @@
+/* =========================================================
+   Brain Hub Low-FPS (1.5 FPS) Student Screen Monitor Styles
+   Standalone stylesheet for window.brainStudentMonitor
+   ========================================================= */
+
+@keyframes student-mon-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes student-mon-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes student-mon-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+/* Hidden offscreen capture video (kept inside viewport bounds so mobile Chrome decodes frames) */
+.student-mon-video {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* =========================================================
+   Student 1-Tap Prompt Overlay
+   ========================================================= */
+.student-mon-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: rgba(8, 21, 40, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: student-mon-fade 0.16s ease-out;
+}
+
+.student-mon-prompt[hidden] {
+  display: none !important;
+}
+
+.student-mon-card {
+  width: min(440px, 100%);
+  padding: 24px 22px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1.5px solid #c9dff5;
+  color: #162e49;
+  text-align: center;
+  box-shadow: 0 24px 64px rgba(4, 15, 34, 0.46), 0 4px 16px rgba(10, 32, 60, 0.22);
+  animation: student-mon-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.student-mon-title {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  color: #124b83;
+}
+
+.student-mon-desc {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.52;
+  color: #36506c;
+}
+
+.student-mon-card .student-mon-allow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: 1px solid #1b7ae0;
+  background: linear-gradient(180deg, #379aff 0%, #1d7fe4 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(29, 127, 228, 0.34);
+  transition: transform 0.12s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  touch-action: manipulation;
+}
+
+.student-mon-card .student-mon-allow:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2b8ff7 0%, #166fcc 100%);
+  border-color: #1567be;
+  box-shadow: 0 10px 26px rgba(22, 111, 204, 0.42);
+}
+
+.student-mon-card .student-mon-allow:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.student-mon-card .student-mon-allow:focus-visible {
+  outline: 3px solid #f6ad37;
+  outline-offset: 2px;
+}
+
+.student-mon-card .student-mon-allow:disabled {
+  opacity: 0.68;
+  cursor: wait;
+  box-shadow: none;
+}
+
+.student-mon-note {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #5b748f;
+}
+
+.student-mon-hint {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.student-mon-hint[hidden] {
+  display: none !important;
+}
+
+/* =========================================================
+   Student Non-Intrusive Live Chip (Bottom-Left)
+   ========================================================= */
+.student-mon-chip {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 75;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(10, 22, 38, 0.84);
+  border: 1px solid rgba(74, 222, 128, 0.4);
+  color: #f0fdf4;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.1px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(2, 8, 23, 0.36);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.student-mon-chip[hidden] {
+  display: none !important;
+}
+
+.student-mon-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.32);
+  animation: student-mon-pulse 1.5s ease-in-out infinite;
+}
+
+/* =========================================================
+   Teacher Enlarged Live Preview Modal
+   ========================================================= */
+.mon-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2vw, 24px);
+  background: rgba(7, 17, 32, 0.82);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: student-mon-fade 0.15s ease-out;
+}
+
+.mon-preview-backdrop[hidden] {
+  display: none !important;
+}
+
+.mon-preview-modal {
+  width: min(920px, 100%);
+  max-width: 920px;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0d1828;
+  border: 1px solid rgba(148, 184, 224, 0.3);
+  color: #f8fafc;
+  box-shadow: 0 28px 72px rgba(2, 8, 23, 0.64), 0 4px 16px rgba(2, 8, 23, 0.36);
+  outline: none;
+  animation: student-mon-pop 0.17s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mon-preview-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  background: #132338;
+  border-bottom: 1px solid rgba(148, 184, 224, 0.22);
+}
+
+.mon-preview-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #f8fafc;
+  letter-spacing: -0.1px;
+}
+
+.mon-preview-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.32);
+  animation: student-mon-pulse 1.4s ease-in-out infinite;
+}
+
+.mon-preview-dot.is-waiting {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+}
+
+.mon-preview-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-left: auto;
+}
+
+.mon-preview-head .mon-preview-stop,
+.mon-preview-head .mon-preview-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.mon-preview-head .mon-preview-stop {
+  background: #dc2626;
+  border: 1px solid #ef4444;
+  color: #ffffff;
+}
+
+.mon-preview-head .mon-preview-stop:hover {
+  background: #b91c1c;
+  border-color: #dc2626;
+}
+
+.mon-preview-head .mon-preview-close {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f8fafc;
+}
+
+.mon-preview-head .mon-preview-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.mon-preview-head .mon-preview-stop:focus-visible,
+.mon-preview-head .mon-preview-close:focus-visible {
+  outline: 3px solid #f6ad37;
+  outline-offset: 2px;
+}
+
+.mon-preview-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  background: #070e18;
+  overflow: hidden;
+}
+
+.mon-preview-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92dvh - 104px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #000000;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.mon-preview-img[hidden] {
+  display: none !important;
+}
+
+.mon-preview-status {
+  margin: 0;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: rgba(19, 35, 56, 0.92);
+  border: 1px solid rgba(148, 184, 224, 0.28);
+  color: #e2e8f0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  max-width: 480px;
+}
+
+.mon-preview-status[hidden] {
+  display: none !important;
+}
+
+/* =========================================================
+   Responsive & Reduced Motion
+   ========================================================= */
+@media (max-width: 600px) {
+  .student-mon-card {
+    padding: 20px 16px 18px;
+    border-radius: 16px;
+  }
+
+  .student-mon-title {
+    font-size: 16.5px;
+  }
+
+  .student-mon-desc {
+    font-size: 13.5px;
+  }
+
+  .mon-preview-modal {
+    border-radius: 12px;
+    max-height: 94dvh;
+  }
+
+  .mon-preview-head {
+    padding: 10px 12px;
+  }
+
+  .mon-preview-title {
+    font-size: 13.5px;
+  }
+
+  .mon-preview-body {
+    min-height: 200px;
+    padding: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-mon-prompt,
+  .student-mon-card,
+  .student-mon-dot,
+  .mon-preview-backdrop,
+  .mon-preview-modal,
+  .mon-preview-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}

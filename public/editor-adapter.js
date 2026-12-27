@@ -1,4 +1,14 @@
 (function () {
+  if(document.documentElement.classList.contains('shared-go')){
+    const compact=matchMedia('(max-width:600px)');
+    const fit=()=>{
+      if(!compact.matches||!window.brainBay?.canvas())return;
+      document.querySelector('button.autocollapse.off')?.click();
+      requestAnimationFrame(()=>window.brainBay?.dock('center'));
+    };
+    compact.addEventListener('change',fit);
+    window.addEventListener('load',()=>setTimeout(fit,500),{once:true});
+  }
   let toolbarState = {controls:false,help:false,dock:true};
   const post = data => window.parent.postMessage(data, location.origin);
   let autosave={enabled:window.__vexAutoSaveEnabled!==false,status:'Loading…',savedAt:null};
@@ -86,11 +96,21 @@
     toolbarState={controls:event.data.controls===true,help:event.data.help===true,dock:event.data.dock===true};
     syncToolbar();
   });
-  setInterval(function () {
+  let readySent = false;
+  function checkReady() {
     syncToolbar();
     syncAutosave();
-    if (document.querySelector('.blocklySvg')) {
+    if (!readySent && document.querySelector('.blocklySvg')) {
+      readySent = true;
       window.parent.postMessage({ type: 'vex-editor-ready' }, window.location.origin);
     }
-  }, 1000);
+  }
+  const fastTimer = setInterval(function () {
+    checkReady();
+    if (readySent) {
+      clearInterval(fastTimer);
+      setInterval(checkReady, 2000);
+    }
+  }, 120);
+  checkReady();
 })();
