@@ -21,7 +21,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  console.log('PASS mobile dock, relay-only workspace and layout');
  assert(await s.isDisabled('#run'));
- assert(await p.isDisabled('.grant'));
+ assert.equal(await p.locator('.grant').innerText(),'Khóa chạy');
  const hw=p.frames()[1];
  await hw.evaluate(()=>{
   const orig=window.brainBay;
@@ -30,13 +30,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     runShared:async(editor,valid,claim)=>{if(!valid()||(claim&&!await claim()))throw Error('cancelled');const data=editor.compileShared();if(!data.code)throw Error('empty');trace.runs++;trace.running=true},
     stop:()=>{trace.stops++;trace.running=false}};
  });
- await p.click('.grant');
+
  await s.click('#run');
  await hw.waitForFunction(()=>trace.running);
  await s.click('#halt');
  await hw.waitForFunction(()=>!trace.running);
  assert.equal(await hw.evaluate(()=>trace.runs),1);
- console.log('PASS teacher grant, native compile, mock run and student stop');
+ console.log('PASS auto access, native compile, mock run and student stop');
  await s.click('#run');
  await hw.waitForFunction(()=>trace.runs===2);
  await p.click('.grant');

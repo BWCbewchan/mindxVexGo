@@ -894,7 +894,7 @@
   addItem('▶',isVirtual?'Chạy mô hình ảo':'Chạy chương trình',()=>{opts?.onAction?.(b,'run');sync()});
   addItem('■','Dừng robot',()=>{opts?.onStop?.(b);sync()});
   if(canGrant){
-   addItem('🎮',granted?'Thu quyền chạy học viên':'Cấp quyền chạy học viên',()=>{opts?.onAction?.(b,'grant');sync()},{disabled:grantBtn.disabled});
+   addItem('🎮',granted?'Mở khóa chạy':'Khóa chạy',()=>{opts?.onAction?.(b,'grant');sync()},{disabled:grantBtn.disabled});
   }
 
   addSep();

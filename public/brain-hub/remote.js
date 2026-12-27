@@ -40,7 +40,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
   halt.hidden=!showControls;
   halt.disabled=!showControls;
   run.disabled=pending||!showControls||state.phase!=='ready'||!session.synced;
-  label.textContent=showControls?(state.phase==='ready'&&!session.synced?'Chờ đồng bộ':phases[state.phase]):'Chờ cấp quyền';
+  label.textContent=showControls?(state.phase==='ready'&&!session.synced?'Chờ đồng bộ':phases[state.phase]):(state.runLocked?'Giáo viên đã khóa chạy':'Chờ Brain và bài đồng bộ');
  }
  async function request(action){
   if(action==='start'&&(pending||!state.allowed||state.phase!=='ready'||!session.synced)){render();return}
@@ -162,28 +162,30 @@ function teacherControls(b,button){
  const brain=()=>{try{return b.frame?.contentWindow?.brainBay}catch{return null}};
  const editor=()=>{try{return b.room?.querySelector('iframe')?.contentWindow?.brainBay}catch{return null}};
  const config=()=>{try{const d=editor()?.draft?.();return d?JSON.stringify(JSON.parse(d).rconfig):''}catch{return ''}};
- let granting=false,access,sequence=0,lastBeat=0,phase='ready',started=0,until=0;
+ let retryAt=0,granting=false,access,sequence=0,lastBeat=0,phase='ready',started=0,until=0;
  function revoke(reason){
   sequence++;
+  retryAt=Date.now()+1200;
   const previous=access;access=null;
   if(previous){
    try{brain()?.stop()}catch{}
    api({...previous,action:'revoke'}).then(()=>b.p2p?.send({type:'access_changed'})).catch(()=>{});
-   b.note=reason||'Đã thu quyền · Kiểm tra robot';
+   b.note=reason||'Đã ngắt điều khiển · Kiểm tra robot';
   }
   b.frame.inert=!!b.watch;
  }
  function safe(a){
-  try{return a===access&&b.auth?.key===a.key&&brain()?.connected()&&b.online&&
+  try{return !b.runLocked&&!b.locked&&a===access&&b.auth?.key===a.key&&brain()?.connected()&&b.online&&
    !document.hidden&&editor()&&config()===a.config}catch{return false}
  }
  function refresh(){
   if(access&&(Date.now()-lastBeat>3000||!safe(access)))revoke('Mất tín hiệu hoặc đổi thiết bị · Kiểm tra robot');
-  button.hidden=!b.paired;
-  button.disabled=granting||(!access&&(!b.connected||!b.online||!b.session?.synced||b.locked||brain()?.running()));
-  button.textContent=granting?'Đang cấp quyền…':access?'Thu quyền chạy':'Cấp quyền chạy';
-  button.title=access?'Dừng và thu hồi quyền':!b.connected?'Kết nối Brain trước':'Mở bài học viên và kiểm tra robot trước khi cấp quyền';
-  button.setAttribute('aria-pressed',String(!!access));
+  button.hidden=!b.paired||b.simMode==='virtual';
+  button.disabled=!!b.runLockBusy;
+  button.textContent=b.runLocked?'Mở khóa chạy':'Khóa chạy';
+  button.title=b.runLocked?'Cho học viên tự bấm Chạy':'Dừng và khóa học viên chạy robot';
+  if(!access&&!granting&&!button.hidden&&!b.busyHardware&&!b.runLockBusy&&!b.runLocked&&!b.locked&&b.connected&&b.online&&b.session?.synced&&Date.now()>=retryAt&&!document.hidden&&!brain()?.running())connectStudent();
+  button.setAttribute('aria-pressed',String(!!b.runLocked));
  }
  async function poll(a){
   if(a!==access)return;
@@ -204,7 +206,7 @@ function teacherControls(b,button){
    }else if(data.command){
     const cmd=data.command;
     const valid=()=>safe(a)&&phase==='ready'&&!brain().running()&&b.session.synced&&b.session.revision===cmd.revision;
-    if(!valid())return revoke('Bài chưa đồng bộ · Cần cấp lại quyền');
+    if(!valid())return revoke('Bài chưa đồng bộ · Đang chờ đồng bộ');
     const stillReady=()=>safe(a)&&phase==='ready'&&Date.now()-lastBeat<1500&&b.session.synced&&b.session.revision===cmd.revision;
     await brain().runShared(editor(),stillReady,async()=>{
      const ok=await api({grant,key,admin,action:'claim',id:cmd.id});
@@ -215,15 +217,36 @@ function teacherControls(b,button){
   }catch(e){if(a===access)revoke('Không thể tiếp tục · '+e.message)}
   if(a===access)setTimeout(()=>poll(a),250);
  }
- button.onclick=async()=>{
-  if(granting)return;
-  if(access){revoke();refresh();return}
+ async function setLocked(locked){
+  const auth=b.auth;
+  if(!auth||!b.paired||b.simMode==='virtual'||(b.runLockBusy&&!locked))return;
+  if(b.runLockBusy){b.lockAfter=true;return}
+  b.runLockBusy=true;
+  b.runLockSeq=(b.runLockSeq||0)+1;
+  if(locked){b.runLocked=true;revoke()}
+  refresh();
+  try{
+   const result=await api({...auth,action:'run_lock',locked});
+   if(auth!==b.auth)return;
+   b.runLockFailed=false;b.runLocked=result.runLocked;
+   b.p2p?.send({type:'access_changed'});
+   b.note=locked?'Đã khóa chạy':'Học viên có thể tự chạy khi Brain sẵn sàng';
+  }catch{b.note='Chưa đồng bộ khóa chạy · Kiểm tra mạng';b.runLockFailed=true;b.runLocked=true}
+  finally{
+   b.runLockBusy=false;
+   if(b.lockAfter){b.lockAfter=false;setLocked(true)}
+   else refresh();
+  }
+ }
+ button.onclick=()=>setLocked(!b.runLocked);
+ async function connectStudent(){
+  if(granting||access||b.runLocked)return;
   if(document.hidden||!b.session?.synced||!brain()?.connected()||brain().running()){b.note='Chờ Studio đồng bộ và kết nối Brain';return}
   const auth=b.auth,id=++sequence,devices=config();
   granting=true;refresh();
   try{
    const {grant}=await api({...auth,action:'grant'});
-   if(id!==sequence||auth!==b.auth||!b.session?.synced||b.locked||document.hidden||!b.online||!brain()?.connected()||brain().running()||config()!==devices){
+   if(id!==sequence||auth!==b.auth||!b.session?.synced||b.busyHardware||b.runLocked||b.locked||document.hidden||!b.online||!brain()?.connected()||brain().running()||config()!==devices){
     await api({...auth,action:'revoke',grant});return;
    }
    access={...auth,grant,config:devices};lastBeat=Date.now();phase='ready';
@@ -231,7 +254,7 @@ function teacherControls(b,button){
    b.p2p?.send({type:'access_changed'});
    poll(access);
   }catch(e){b.note=e.message}
-  finally{granting=false;refresh()}
+  finally{granting=false;retryAt=Date.now()+1500;refresh()}
  };
  function blocked(){return access?(!safe(access)||phase!=='ready'):Date.now()<until}
  async function runTeacher(){
@@ -241,5 +264,5 @@ function teacherControls(b,button){
   started=Date.now();until=started+1000;
   if(access)phase='running';
  }
- return {revoke,refresh,blocked,runTeacher,get enabled(){return !!access}};
+ return {setLocked,revoke,refresh,blocked,runTeacher,get enabled(){return !!access}};
 }
