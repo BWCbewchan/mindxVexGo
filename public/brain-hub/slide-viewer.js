@@ -7,12 +7,15 @@
  const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
  const PDFJS_LOAD_TIMEOUT_MS = 8000;
  const PDF_DOC_TIMEOUT_MS = 15000;
- const THUMB_MAX_W = 320;
- const THUMB_MAX_H = 220;
- const THUMB_QUALITY = 0.62;
- const THUMB_MAX_LEN = 42000;
+ const THUMB_W = 360;
+ const THUMB_H = 220;
+ const THUMB_QUALITY = 0.58;
+ const THUMB_MAX_LEN = 55000;
  const PROGRESS_DEBOUNCE_MS = 220;
+ const SCROLL_THROTTLE_MS = 180;
+ const SCROLL_TRAILING_MS = 140;
  const TEACHER_PAGE_DEBOUNCE_MS = 120;
+ const TEACHER_MANUAL_PAUSE_MS = 2500;
 
  function safeUrl(raw) {
   if (typeof raw !== 'string') return '';
@@ -110,30 +113,32 @@
   if (/\.(pptx?|ppsx?)(\?|#|$)/i.test(lower)) return null;
   if (/canva\.com\/design\//i.test(url)) return null;
 
-  // Google Slides -> PDF export via proxy
+  // Google Slides -> PDF export via proxy (skip /d/e/ published web embeds)
   const gSlides = url.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
-  if (gSlides && gSlides[1] && gSlides[1] !== 'e') {
+  if (gSlides && gSlides[1]) {
+   if (gSlides[1] === 'e') return null;
    return '/studio/slide-proxy?url=' + encodeURIComponent('https://docs.google.com/presentation/d/' + gSlides[1] + '/export/pdf');
   }
 
-  // Google Drive -> direct download via proxy (falls back to iframe if private or non-PDF)
+  // Google Drive -> direct usercontent download via proxy (falls back to iframe if private or non-PDF)
   const gDrive = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)
    || url.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]+)/);
   if (gDrive && gDrive[1]) {
-   return '/studio/slide-proxy?url=' + encodeURIComponent('https://drive.google.com/uc?export=download&id=' + gDrive[1]);
+   return '/studio/slide-proxy?url=' + encodeURIComponent('https://drive.usercontent.google.com/download?id=' + gDrive[1] + '&export=download&confirm=t');
   }
 
-  // Direct .pdf URL
-  if (/\.pdf(\?|#|$)/i.test(lower)) {
-   const clean = url.split('#')[0];
-   try {
-    const parsed = new URL(clean, location.origin);
-    if (parsed.origin === location.origin) return clean;
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-     return '/studio/slide-proxy?url=' + encodeURIComponent(parsed.href);
-    }
-   } catch {}
-  }
+  const clean = url.split('#')[0];
+  try {
+   const parsed = new URL(clean, location.origin);
+   // Same-origin .pdf loads directly without proxy
+   if (parsed.origin === location.origin) {
+    return /\.pdf(\?|$)/i.test(clean) ? clean : null;
+   }
+   // Any external http(s) URL tries slide-proxy first (proxy verifies %PDF- magic bytes & returns 415 fast for non-PDFs)
+   if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+    return '/studio/slide-proxy?url=' + encodeURIComponent(parsed.href);
+   }
+  } catch {}
 
   return null;
  }
@@ -259,11 +264,37 @@
   const titleInput = titleField.querySelector('input');
   if (currentSlide?.title) titleInput.value = currentSlide.title;
 
-  const followOpt = document.createElement('label');
+  const followOpt = document.createElement('div');
   followOpt.className = 'slide-follow-opt';
-  followOpt.innerHTML = '<input type="checkbox"> <span><b>👁 Học viên tự động theo trang slide của giáo viên</b> <small>(Khi thầy lật trang, toàn bộ máy học viên nhảy theo ngay lập tức)</small></span>';
-  const followInput = followOpt.querySelector('input');
-  followInput.checked = currentSlide ? !!currentSlide.follow : true;
+  followOpt.setAttribute('role', 'radiogroup');
+  followOpt.setAttribute('aria-label', 'Chế độ xem slide của học viên');
+
+  let followMode = currentSlide ? !!currentSlide.follow : false;
+
+  const freeChoice = document.createElement('button');
+  freeChoice.type = 'button';
+  freeChoice.className = 'slide-follow-choice';
+  freeChoice.dataset.follow = 'false';
+  freeChoice.setAttribute('role', 'radio');
+  freeChoice.innerHTML = '<b>👀 Xem tự do (giám sát realtime)</b><small>Học viên tự cuộn slide · Thầy xem trực tiếp từng máy</small>';
+
+  const lockChoice = document.createElement('button');
+  lockChoice.type = 'button';
+  lockChoice.className = 'slide-follow-choice';
+  lockChoice.dataset.follow = 'true';
+  lockChoice.setAttribute('role', 'radio');
+  lockChoice.innerHTML = '<b>👁 Theo màn hình thầy (khóa trang)</b><small>Khi thầy lật trang, máy học viên nhảy theo ngay</small>';
+
+  function syncFollowChoice() {
+   freeChoice.classList.toggle('is-selected', !followMode);
+   freeChoice.setAttribute('aria-checked', String(!followMode));
+   lockChoice.classList.toggle('is-selected', followMode);
+   lockChoice.setAttribute('aria-checked', String(followMode));
+  }
+  freeChoice.onclick = () => { followMode = false; syncFollowChoice(); };
+  lockChoice.onclick = () => { followMode = true; syncFollowChoice(); };
+  syncFollowChoice();
+  followOpt.append(freeChoice, lockChoice);
 
   const errorEl = document.createElement('p');
   errorEl.className = 'slide-error';
@@ -352,7 +383,7 @@
     url: info.url,
     title,
     at: Date.now(),
-    follow: !!followInput.checked,
+    follow: !!followMode,
     page: startPage
    });
    close();
@@ -420,12 +451,19 @@
   let scrollRaf = 0;
   let programmaticScrollUntil = 0;
 
-  // Progress & teacher page broadcast state
+  // Progress, live mirroring & teacher page broadcast state
+  let progressSeq = 0;
   let progressTimer = null;
+  let scrollThrottleTimer = null;
+  let scrollTrailingTimer = null;
+  let lastScrollEmitAt = 0;
   let lastProgress = null;
   let lastReportedKey = '';
   let teacherPageTimer = null;
   let lastTeacherPageKey = '';
+  let teacherManualUntil = 0;
+  let lastMirroredProgress = null;
+  let lastMirroredLabel = '';
   const thumbCanvas = document.createElement('canvas');
   const thumbCtx = thumbCanvas.getContext('2d');
 
@@ -523,8 +561,13 @@
 
   let followBtn = null;
   let followBannerEl = null;
+  let mirrorBannerEl = null;
 
   if (role === 'teacher') {
+   mirrorBannerEl = document.createElement('span');
+   mirrorBannerEl.className = 'slide-mirror-banner';
+   mirrorBannerEl.hidden = true;
+
    followBtn = document.createElement('button');
    followBtn.type = 'button';
    followBtn.className = 'slide-stage-follow';
@@ -534,6 +577,7 @@
     if (!current) return;
     const nextFollow = !current.follow;
     current.follow = nextFollow;
+    if (nextFollow) clearMirrorState();
     syncFollowUI();
     onToggleFollow?.(nextFollow, currentPage);
    };
@@ -551,7 +595,7 @@
    exitBtn.onclick = () => onExitSlide?.();
 
    tools.append(followBtn, changeBtn, exitBtn);
-   bar.append(titleEl, navEl, tools);
+   bar.append(titleEl, mirrorBannerEl, navEl, tools);
   } else {
    followBannerEl = document.createElement('span');
    followBannerEl.className = 'slide-follow-banner';
@@ -608,25 +652,93 @@
   stage.append(bar, body);
   (container || document.body).append(stage);
 
-  /* ---------- Thumbnail Capture & Progress Reporting ---------- */
-  function captureThumb(srcCanvas) {
+  /* ---------- Thumbnail Capture & Continuous Progress Reporting ---------- */
+  function computeScrollRatio() {
+   if (!usingPdf || totalPages <= 0) return 0;
+   if (viewMode === 'scroll') {
+    const maxScroll = Math.max(0, pdfView.scrollHeight - pdfView.clientHeight);
+    return maxScroll > 0 ? Math.max(0, Math.min(1, pdfView.scrollTop / maxScroll)) : 0;
+   }
+   return totalPages > 1 ? Math.max(0, Math.min(1, (currentPage - 1) / (totalPages - 1))) : 0;
+  }
+
+  function computePercent(page, total, scrollRatio) {
+   if (!usingPdf || total <= 0) return 0;
+   if (viewMode === 'scroll') {
+    const maxScroll = Math.max(0, pdfView.scrollHeight - pdfView.clientHeight);
+    if (maxScroll > 20) return Math.round(scrollRatio * 100);
+   }
+   return Math.round((page / total) * 100);
+  }
+
+  function drawCenteredCanvas(srcCanvas) {
+   if (!srcCanvas || !srcCanvas.width || !srcCanvas.height || !thumbCtx) return false;
+   const scale = Math.min(THUMB_W / srcCanvas.width, THUMB_H / srcCanvas.height);
+   const dw = Math.max(1, Math.round(srcCanvas.width * scale));
+   const dh = Math.max(1, Math.round(srcCanvas.height * scale));
+   const dx = Math.round((THUMB_W - dw) * 0.5);
+   const dy = Math.round((THUMB_H - dh) * 0.5);
+   thumbCtx.fillStyle = '#ffffff';
+   thumbCtx.fillRect(dx, dy, dw, dh);
+   thumbCtx.drawImage(srcCanvas, dx, dy, dw, dh);
+   return true;
+  }
+
+  function captureViewportThumb() {
    if (typeof onProgress !== 'function') return undefined;
-   if (!srcCanvas || !srcCanvas.width || !srcCanvas.height || !thumbCtx) return undefined;
+   if (!usingPdf || !thumbCtx) return undefined;
    try {
-    const ratio = srcCanvas.width / srcCanvas.height;
-    let tw = THUMB_MAX_W;
-    let th = Math.round(tw / ratio);
-    if (th > THUMB_MAX_H) {
-     th = THUMB_MAX_H;
-     tw = Math.round(th * ratio);
+    thumbCanvas.width = THUMB_W;
+    thumbCanvas.height = THUMB_H;
+    thumbCtx.fillStyle = '#182a42';
+    thumbCtx.fillRect(0, 0, THUMB_W, THUMB_H);
+
+    if (viewMode === 'single') {
+     const activeCanvas = pageStates.get(currentPage)?.canvas;
+     if (!drawCenteredCanvas(activeCanvas)) return undefined;
+    } else {
+     const viewRect = pdfView.getBoundingClientRect();
+     let drawn = 0;
+     if (viewRect && viewRect.width > 0 && viewRect.height > 0) {
+      const vw = Math.max(1, viewRect.width);
+      const vh = Math.max(1, viewRect.height);
+      const s = Math.min(THUMB_W / vw, THUMB_H / vh);
+      const ox = (THUMB_W - vw * s) * 0.5;
+      const oy = (THUMB_H - vh * s) * 0.5;
+
+      thumbCtx.save();
+      thumbCtx.beginPath();
+      thumbCtx.rect(ox, oy, vw * s, vh * s);
+      thumbCtx.clip();
+
+      for (const [pageNum, st] of pageStates) {
+       const srcCanvas = st?.canvas;
+       if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) continue;
+       let r = srcCanvas.getBoundingClientRect?.();
+       if (!r || r.width <= 0 || r.height <= 0) {
+        r = pageEls[pageNum - 1]?.getBoundingClientRect?.();
+       }
+       if (!r || r.width <= 0 || r.height <= 0) continue;
+       if (r.bottom <= viewRect.top || r.top >= viewRect.bottom || r.right <= viewRect.left || r.left >= viewRect.right) {
+        continue;
+       }
+       const dx = ox + (r.left - viewRect.left) * s;
+       const dy = oy + (r.top - viewRect.top) * s;
+       const dw = r.width * s;
+       const dh = r.height * s;
+       thumbCtx.fillStyle = '#ffffff';
+       thumbCtx.fillRect(dx, dy, dw, dh);
+       thumbCtx.drawImage(srcCanvas, dx, dy, dw, dh);
+       drawn++;
+      }
+      thumbCtx.restore();
+     }
+     if (drawn === 0) {
+      const fallbackCanvas = pageStates.get(currentPage)?.canvas;
+      if (!drawCenteredCanvas(fallbackCanvas)) return undefined;
+     }
     }
-    tw = Math.max(1, tw);
-    th = Math.max(1, th);
-    thumbCanvas.width = tw;
-    thumbCanvas.height = th;
-    thumbCtx.fillStyle = '#ffffff';
-    thumbCtx.fillRect(0, 0, tw, th);
-    thumbCtx.drawImage(srcCanvas, 0, 0, tw, th);
+
     const dataUrl = thumbCanvas.toDataURL('image/jpeg', THUMB_QUALITY);
     return (typeof dataUrl === 'string' && dataUrl.length <= THUMB_MAX_LEN) ? dataUrl : undefined;
    } catch {
@@ -634,40 +746,51 @@
    }
   }
 
-  function buildProgressPayload(page, total, thumb) {
+  function buildProgressPayload(page, total, scrollRatio, thumb) {
    const safeTotal = total > 0 ? total : 0;
    const safePage = Math.max(1, safeTotal > 0 ? Math.min(page, safeTotal) : page);
+   const roundedRatio = Math.round(Math.max(0, Math.min(1, scrollRatio)) * 10000) / 10000;
    const payload = {
     page: safePage,
     total: safeTotal,
-    percent: safeTotal > 0 ? Math.round((safePage / safeTotal) * 100) : 0,
+    percent: computePercent(safePage, safeTotal, scrollRatio),
+    scrollRatio: roundedRatio,
+    seq: ++progressSeq,
     at: Date.now()
    };
    if (thumb && thumb.length <= THUMB_MAX_LEN) payload.thumb = thumb;
    return payload;
   }
 
-  function emitProgressNow({ force = false } = {}) {
+  function clearProgressTimers() {
    clearTimeout(progressTimer);
    progressTimer = null;
+   clearTimeout(scrollThrottleTimer);
+   scrollThrottleTimer = null;
+   clearTimeout(scrollTrailingTimer);
+   scrollTrailingTimer = null;
+  }
+
+  function emitProgressNow({ force = false } = {}) {
+   clearProgressTimers();
    if (destroyed || !current || stage.hidden) return;
    const total = usingPdf ? totalPages : 0;
    const page = currentPage;
+   const scrollRatio = computeScrollRatio();
    let thumb;
    if (usingPdf && typeof onProgress === 'function') {
-    thumb = thumbCache.get(page);
-    if (!thumb) {
-     const st = pageStates.get(page);
-     if (st?.canvas) {
-      thumb = captureThumb(st.canvas);
-      if (thumb) thumbCache.set(page, thumb);
-     }
+    thumb = captureViewportThumb();
+    if (!thumb && viewMode === 'single') {
+     thumb = thumbCache.get(page);
+    } else if (thumb && viewMode === 'single') {
+     thumbCache.set(page, thumb);
     }
    }
-   const reportKey = `${current.url}|${current.at || 0}|${page}|${total}|${thumb ? 1 : 0}`;
+   const ratioBucket = Math.round(scrollRatio * 200);
+   const reportKey = `${current.url}|${current.at || 0}|${page}|${total}|${ratioBucket}|${thumb ? 1 : 0}`;
    if (!force && reportKey === lastReportedKey) return;
    lastReportedKey = reportKey;
-   const payload = buildProgressPayload(page, total, thumb);
+   const payload = buildProgressPayload(page, total, scrollRatio, thumb);
    lastProgress = payload;
    if (typeof onProgress === 'function') {
     try { onProgress(payload); } catch {}
@@ -680,6 +803,86 @@
     progressTimer = null;
     emitProgressNow();
    }, delay);
+  }
+
+  function scheduleLiveScrollProgress() {
+   if (destroyed || typeof onProgress !== 'function') return;
+   const now = Date.now();
+   const elapsed = now - lastScrollEmitAt;
+   if (elapsed >= SCROLL_THROTTLE_MS) {
+    clearTimeout(scrollThrottleTimer);
+    scrollThrottleTimer = null;
+    lastScrollEmitAt = now;
+    emitProgressNow();
+   } else if (!scrollThrottleTimer) {
+    scrollThrottleTimer = setTimeout(() => {
+     scrollThrottleTimer = null;
+     lastScrollEmitAt = Date.now();
+     emitProgressNow();
+    }, SCROLL_THROTTLE_MS - elapsed);
+   }
+   clearTimeout(scrollTrailingTimer);
+   scrollTrailingTimer = setTimeout(() => {
+    scrollTrailingTimer = null;
+    lastScrollEmitAt = Date.now();
+    emitProgressNow();
+   }, SCROLL_TRAILING_MS);
+  }
+
+  function clearMirrorState() {
+   lastMirroredProgress = null;
+   lastMirroredLabel = '';
+   if (mirrorBannerEl) mirrorBannerEl.hidden = true;
+   stage.classList.remove('is-mirroring');
+  }
+
+  function applyMirroredViewport(progress) {
+   if (destroyed || role !== 'teacher' || !current || current.follow || !progress) return;
+   if (Date.now() <= teacherManualUntil) return;
+   const pNum = Math.max(1, parseInt(progress.page, 10) || 1);
+   if (usingPdf && totalPages > 0) {
+    if (typeof progress.scrollRatio === 'number' && Number.isFinite(progress.scrollRatio) && viewMode === 'scroll') {
+     const ratio = Math.max(0, Math.min(1, progress.scrollRatio));
+     const maxScroll = Math.max(0, pdfView.scrollHeight - pdfView.clientHeight);
+     const targetTop = ratio * maxScroll;
+     programmaticScrollUntil = Date.now() + 300;
+     pdfView.scrollTop = targetTop;
+     const clampedPage = Math.max(1, Math.min(totalPages, pNum));
+     currentPage = clampedPage;
+     setActivePageClass(currentPage);
+     syncNavUI();
+     renderWindow(loadSeq);
+    } else {
+     goToPage(pNum, { immediate: false, scroll: true, fromSync: true });
+    }
+   } else if (loadingEl.hidden) {
+    const clampedPage = Math.max(1, Math.min(999, pNum));
+    if (clampedPage !== currentPage) {
+     currentPage = clampedPage;
+     renderIframeSrc();
+     syncNavUI();
+    }
+   }
+  }
+
+  function mirrorStudentProgress(progress, studentLabel) {
+   if (destroyed || role !== 'teacher') return;
+   const hasValid = !!(progress && (Number(progress.page) >= 1 || typeof progress.scrollRatio === 'number'));
+   if (!current || current.follow || !hasValid) {
+    clearMirrorState();
+    return;
+   }
+   lastMirroredProgress = progress;
+   lastMirroredLabel = typeof studentLabel === 'string' ? studentLabel : '';
+   const pNum = Math.max(1, parseInt(progress.page, 10) || 1);
+   const pTotal = parseInt(progress.total, 10) || (usingPdf ? totalPages : 0);
+   const who = lastMirroredLabel || 'Học viên';
+   if (mirrorBannerEl) {
+    mirrorBannerEl.textContent = `🟢 Đang xem ${who} · Trang ${pNum}${pTotal > 0 ? '/' + pTotal : ''}`;
+    mirrorBannerEl.hidden = false;
+   }
+   stage.classList.add('is-mirroring');
+   applyMirroredViewport(progress);
   }
 
   function emitTeacherPageNow() {
@@ -809,8 +1012,7 @@
   }
 
   function cleanupPdf() {
-   clearTimeout(progressTimer);
-   progressTimer = null;
+   clearProgressTimers();
    clearTimeout(teacherPageTimer);
    teacherPageTimer = null;
    clearTimeout(resizeTimer);
@@ -959,6 +1161,7 @@
    st.renderTask = null;
    st.rendering = false;
 
+   const hadCanvas = !!st.canvas;
    if (st.canvas) {
     st.canvas.width = 0;
     st.canvas.height = 0;
@@ -969,12 +1172,12 @@
    st.canvas = nextCanvas;
    pageEl.classList.add('is-rendered');
 
-   if (typeof onProgress === 'function') {
-    const thumb = captureThumb(nextCanvas);
-    if (thumb) thumbCache.set(pageNum, thumb);
-    // If active page was already reported without a thumb (e.g. fast jump or slow render), send thumb now
-    if (pageNum === currentPage && !progressTimer && lastProgress && lastProgress.page === pageNum && !lastProgress.thumb && thumb) {
-     emitProgressNow();
+   if (typeof onProgress === 'function' && lastProgress && !progressTimer && !scrollThrottleTimer && !scrollTrailingTimer) {
+    // If active page had no thumb yet, or an adjacent visible scroll-mode page just rendered, refresh composite thumb
+    if (pageNum === currentPage && !lastProgress.thumb) {
+     emitProgressNow({ force: true });
+    } else if (!hadCanvas && viewMode === 'scroll' && Math.abs(pageNum - currentPage) <= 1) {
+     emitProgressNow({ force: true });
     }
    }
   }
@@ -1066,6 +1269,9 @@
   function goToPage(target, { immediate = true, scroll = true, fromSync = false } = {}) {
    if (!current) return;
    if (!fromSync && isStudentFollowing()) return;
+   if (!fromSync && role === 'teacher') {
+    teacherManualUntil = Date.now() + TEACHER_MANUAL_PAUSE_MS;
+   }
    if (usingPdf && totalPages > 0) {
     const clamped = Math.max(1, Math.min(totalPages, Math.floor(Number(target) || 1)));
     const delta = Math.abs(clamped - currentPage);
@@ -1084,8 +1290,14 @@
     }
 
     renderWindow(loadSeq);
-    if (immediate) emitProgressNow();
-    else scheduleProgressReport();
+    if (immediate) {
+     emitProgressNow();
+     if (viewMode === 'scroll' && scroll && delta > 0 && delta <= 2 && role !== 'teacher') {
+      scheduleProgressReport(380);
+     }
+    } else {
+     scheduleProgressReport();
+    }
     if (!fromSync && role === 'teacher') {
      if (immediate) emitTeacherPageNow();
      else scheduleTeacherPage();
@@ -1272,7 +1484,10 @@
 
     pdfDoc = doc;
     totalPages = doc.numPages;
-    const requestedPage = Math.max(1, Math.min(totalPages, parseInt(current?.page, 10) || 1));
+    const mirrorSeedPage = (role === 'teacher' && !current?.follow && lastMirroredProgress)
+     ? (parseInt(lastMirroredProgress.page, 10) || 1)
+     : null;
+    const requestedPage = Math.max(1, Math.min(totalPages, mirrorSeedPage || parseInt(current?.page, 10) || 1));
     currentPage = (isStudentFollowing() || role === 'teacher') ? requestedPage : 1;
     defaultRatio = vp1.width / vp1.height;
     pageRatios.set(1, defaultRatio);
@@ -1346,7 +1561,7 @@
         setActivePageClass(currentPage);
         syncNavUI();
         renderWindow(loadSeq);
-        scheduleProgressReport();
+        if (role !== 'teacher') scheduleLiveScrollProgress();
         scheduleTeacherPage();
        }
       }
@@ -1370,6 +1585,16 @@
 
     // Pre-render neighboring pages
     renderWindow(seq);
+
+    // If teacher stage had a pending student mirror snapshot while PDF was loading, snap right to it now
+    if (role === 'teacher' && !current?.follow && lastMirroredProgress) {
+     applyMirroredViewport(lastMirroredProgress);
+     requestAnimationFrame(() => {
+      if (destroyed || seq !== loadSeq || !usingPdf || current?.follow || !lastMirroredProgress) return;
+      applyMirroredViewport(lastMirroredProgress);
+     });
+    }
+
     pdfView.focus({ preventScroll: true });
    } catch {
     if (destroyed || seq !== loadSeq) {
@@ -1433,7 +1658,19 @@
    }
   };
 
-  // Scroll tracking (continuous mode)
+  // Track manual teacher wheel/touch scrolling so live mirroring pauses for 2.5s
+  if (role === 'teacher') {
+   const markTeacherManual = () => {
+    if (!destroyed && !stage.hidden) {
+     teacherManualUntil = Date.now() + TEACHER_MANUAL_PAUSE_MS;
+    }
+   };
+   pdfView.addEventListener('wheel', markTeacherManual, { passive: true });
+   pdfView.addEventListener('touchstart', markTeacherManual, { passive: true });
+   pdfView.addEventListener('pointerdown', markTeacherManual, { passive: true });
+  }
+
+  // Scroll tracking (continuous mode — live throttled viewport mirroring for students)
   pdfView.addEventListener('scroll', () => {
    if (destroyed || !usingPdf || viewMode !== 'scroll' || isStudentFollowing()) return;
    if (scrollRaf) return;
@@ -1441,14 +1678,19 @@
     scrollRaf = 0;
     if (destroyed || !usingPdf || viewMode !== 'scroll' || isStudentFollowing()) return;
     if (Date.now() < programmaticScrollUntil) return;
+    if (role === 'teacher') {
+     teacherManualUntil = Date.now() + TEACHER_MANUAL_PAUSE_MS;
+    }
     const detected = detectScrollActivePage();
     if (detected !== currentPage) {
      currentPage = detected;
      setActivePageClass(currentPage);
      syncNavUI();
      renderWindow(loadSeq);
-     scheduleProgressReport();
      scheduleTeacherPage();
+    }
+    if (role !== 'teacher') {
+     scheduleLiveScrollProgress();
     }
    });
   }, { passive: true });
@@ -1535,6 +1777,7 @@
     if (!current && stage.hidden) return;
     loadSeq++;
     cleanupPdf();
+    clearMirrorState();
     current = null;
     currentInfo = null;
     wasFollowing = false;
@@ -1578,6 +1821,7 @@
 
    if (sameUrl) {
     if (role === 'teacher') {
+     if (nextFollow) clearMirrorState();
      syncFollowUI();
      syncToolbarButtons();
      syncNavUI();
@@ -1644,6 +1888,7 @@
 
    const seq = ++loadSeq;
    cleanupPdf();
+   clearMirrorState();
    useAlt = false;
    savedViewModeBeforeFollow = 'scroll';
    wasFollowing = isStudentFollowing();
@@ -1652,6 +1897,7 @@
    lastProgress = null;
    lastReportedKey = '';
    lastTeacherPageKey = '';
+   lastScrollEmitAt = 0;
    syncFollowUI();
 
    const proxyUrl = resolvePdfProxyUrl(current.url);
@@ -1664,16 +1910,20 @@
 
   return {
    setSlide,
+   mirrorStudentProgress,
    isActive: () => !destroyed && !!current && !stage.hidden,
    getProgress: () => lastProgress ? { ...lastProgress } : null,
    destroy() {
     destroyed = true;
     loadSeq++;
     cleanupPdf();
+    clearMirrorState();
     current = null;
     currentInfo = null;
+    wasFollowing = false;
     lastProgress = null;
     lastReportedKey = '';
+    lastTeacherPageKey = '';
     iframe.dataset.src = '';
     iframe.src = 'about:blank';
     stage.hidden = true;

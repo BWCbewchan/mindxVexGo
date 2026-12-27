@@ -49,7 +49,7 @@ type Control={grant:string,nonce:string,beat:number,student:number,phase:string,
  command?:{id:string,revision:number,until:number},stop:boolean};
 type SimState={mode:'real'|'virtual',mapId:string,runId:number,stopId:number,customBoard?:unknown};
 type SlideState={url:string,title?:string,at:number,follow?:boolean,page?:number};
-type SlideProgress={page:number,total:number,percent:number,thumb?:string,at:number};
+type SlideProgress={page:number,total:number,percent:number,scrollRatio?:number,seq?:number,thumb?:string,at:number};
 type RtcSignal={offer?:string,answer?:string,hostIce:string[],guestIce:string[],epoch:number};
 type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
@@ -79,9 +79,14 @@ function validSlideProgress(raw:unknown):SlideProgress|null{
  if(typeof total!=='number'||!Number.isInteger(total)||total<0||total>2000)return null;
  const rawPercent=typeof obj.percent==='number'&&Number.isFinite(obj.percent)?obj.percent:(total>0?Math.round((obj.page/total)*100):0);
  const percent=Math.max(0,Math.min(100,rawPercent));
- const at=typeof obj.at==='number'&&Number.isFinite(obj.at)?obj.at:Date.now();
- const result:SlideProgress={page:obj.page,total,percent,at};
- if(typeof obj.thumb==='string'&&obj.thumb.length<=45000&&(obj.thumb.startsWith('data:image/jpeg;base64,')||obj.thumb.startsWith('data:image/webp;base64,'))){
+ const result:SlideProgress={page:obj.page,total,percent,at:Date.now()};
+ if(typeof obj.scrollRatio==='number'&&Number.isFinite(obj.scrollRatio)){
+  result.scrollRatio=Math.round(Math.max(0,Math.min(1,obj.scrollRatio))*10000)/10000;
+ }
+ if(typeof obj.seq==='number'&&Number.isSafeInteger(obj.seq)&&obj.seq>=0&&obj.seq<=1000000000){
+  result.seq=obj.seq;
+ }
+ if(typeof obj.thumb==='string'&&obj.thumb.length<=60000&&(obj.thumb.startsWith('data:image/jpeg;base64,')||obj.thumb.startsWith('data:image/webp;base64,'))){
   result.thumb=obj.thumb;
  }
  return result;
@@ -427,9 +432,18 @@ export async function POST(req:Request){
   return reply({ok:true,studentState:st});
  }
  if(d.action==='slide_progress'){
-  const progress=validSlideProgress(d.progress??d);
+  const rawProgress=d.progress??d;
+  const progress=validSlideProgress(rawProgress);
   if(!progress)return reply({},422);
-  slot.slideProgress=progress;
+  progress.at=now;
+  const prev=slot.slideProgress;
+  const staleSeq=prev&&prev.seq!==undefined&&progress.seq!==undefined&&progress.seq<prev.seq&&now-prev.at<3000;
+  if(!staleSeq){
+   if(progress.thumb===undefined&&prev?.thumb&&prev.page===progress.page&&!(rawProgress&&typeof rawProgress==='object'&&'thumb' in rawProgress&&(rawProgress as Record<string,unknown>).thumb!==undefined)){
+    progress.thumb=prev.thumb;
+   }
+   slot.slideProgress=progress;
+  }
   slot.activeAt=now;
   if(slot.studentState==='offline')slot.studentState='active';
   slots.set(slot.key,slot);
