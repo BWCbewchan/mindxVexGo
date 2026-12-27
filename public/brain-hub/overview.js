@@ -347,6 +347,15 @@
    pillsEl.append(lockPill);
   }
 
+  const cast=opts?.getScreenCastState?.();
+  if(cast?.active&&cast.isTargeted?.(b)){
+   const st=cast.getBayState?.(b);
+   const screenPill=document.createElement('span');
+   screenPill.className='ov-pill ov-pill-screen'+(st==='watching'?' is-watching':'');
+   screenPill.textContent=st==='watching'?'🔴 Đang xem màn hình thầy':'⏳ Đang nối video…';
+   pillsEl.append(screenPill);
+  }
+
   if(b.slide?.url){
    const slidePill=document.createElement('span');
    const following=!!b.slide.follow;
@@ -632,6 +641,15 @@
    simControls.slideFollowBtn.textContent=allFollow?'👁 Theo thầy: BẬT':'👁 Tự do';
    simControls.slideFollowBtn.title=allFollow?'Đang khóa học viên theo màn hình giáo viên · Bấm để cho học viên tự lướt':'Học viên đang tự lướt slide · Bấm để khóa theo màn hình giáo viên';
    simControls.slidePresentBtn.hidden=!anySlide;
+   const cast=opts?.getScreenCastState?.();
+   if(simControls.screenCastBtn){
+    const live=!!cast?.active;
+    simControls.screenCastBtn.setAttribute('aria-pressed',String(live));
+    simControls.screenCastBtn.classList.toggle('is-live',live);
+    simControls.screenCastBtn.textContent=live
+     ?('🔴 Đang chiếu ('+(cast.watchingCount||0)+'/'+(cast.totalTargets||0)+') · Dừng')
+     :'📺 Chiếu màn hình';
+   }
   }
 
   if(visibleCards.length){
@@ -914,6 +932,15 @@
    });
   };
 
+  const screenBulkBtn=document.createElement('button');
+  screenBulkBtn.type='button';screenBulkBtn.className='ov-bulk-btn';screenBulkBtn.dataset.needSel='1';
+  screenBulkBtn.textContent='📺 Chiếu màn hình';
+  screenBulkBtn.onclick=()=>{
+   const targets=getSelected();
+   if(!targets.length)return;
+   opts?.onScreenCast?.(targets);
+  };
+
   const qrBulkBtn=document.createElement('button');
   qrBulkBtn.type='button';qrBulkBtn.className='ov-bulk-btn ov-bulk-primary';qrBulkBtn.dataset.needSel='1';
   qrBulkBtn.textContent='📱 Mở QR';
@@ -935,7 +962,7 @@
    sync();
   };
 
-  bar.append(count,selAll,clearSel,qrBulkBtn,lockBtn,unlockBtn,fsBtn,slideBulkBtn,virtBtn,realBtn,runBtn,stopBtn,delBtn);
+  bar.append(count,selAll,clearSel,qrBulkBtn,lockBtn,unlockBtn,fsBtn,slideBulkBtn,screenBulkBtn,virtBtn,realBtn,runBtn,stopBtn,delBtn);
   return bar;
  }
 
@@ -1058,6 +1085,13 @@
   slideBtn.type='button';
   slideBtn.textContent='📑 Xem Slide';
   slideBtn.setAttribute('aria-pressed','false');
+  const screenCastBtn=document.createElement('button');
+  screenCastBtn.type='button';
+  screenCastBtn.className='ov-screen-cast-btn';
+  screenCastBtn.textContent='📺 Chiếu màn hình';
+  screenCastBtn.title='Chiếu trực tiếp màn hình/tab Slide của thầy (kể cả Google Drive chặn tải) xuống toàn bộ máy học viên qua LAN';
+  screenCastBtn.setAttribute('aria-pressed','false');
+  screenCastBtn.onclick=()=>opts?.onScreenCast?.();
   const mapBtn=document.createElement('button');
   mapBtn.type='button';
   mapBtn.className='ov-map-select';
@@ -1127,8 +1161,8 @@
    close();
   };
   window.addEventListener('brain-virtual-maps-ready',()=>sync());
-  simWrap.append(realBtn,virtualBtn,slideBtn,mapBtn,slidePickBtn,slideFollowBtn,slidePresentBtn);
-  simControls={realBtn,virtualBtn,slideBtn,mapBtn,slidePickBtn,slideFollowBtn,slidePresentBtn,currentMapId:'straight'};
+  simWrap.append(realBtn,virtualBtn,slideBtn,screenCastBtn,mapBtn,slidePickBtn,slideFollowBtn,slidePresentBtn);
+  simControls={realBtn,virtualBtn,slideBtn,screenCastBtn,mapBtn,slidePickBtn,slideFollowBtn,slidePresentBtn,currentMapId:'straight'};
 
   selectModeBtn=document.createElement('button');
   selectModeBtn.type='button';

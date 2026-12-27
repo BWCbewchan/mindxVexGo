@@ -1,0 +1,410 @@
+/* Brain Hub WebRTC LAN Teacher Screen Broadcast Styles */
+
+/* =========================================================
+   Student Full-Screen Theatre Stage
+   ========================================================= */
+body.student.student-screen-mode > iframe,
+body.student.student-screen-mode .vmap-win,
+body.student.student-screen-mode .slide-stage.is-student {
+  display: none !important;
+}
+
+.student-screen-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a1524;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.student-screen-stage[hidden] {
+  display: none !important;
+}
+
+.student-screen-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #0a1524;
+}
+
+.student-screen-badge {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(10, 21, 36, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f1f5f9;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.student-screen-badge.is-dim {
+  opacity: 0.28;
+}
+
+.student-screen-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+  flex: none;
+  animation: screen-cast-pulse 1.5s ease-in-out infinite;
+}
+
+.student-screen-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgba(15, 30, 52, 0.92);
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  color: #e8f3ff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.student-screen-loading[hidden] {
+  display: none !important;
+}
+
+.student-screen-spinner {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(148, 197, 255, 0.28);
+  border-top-color: #38bdf8;
+  flex: none;
+  animation: screen-cast-spin 0.75s linear infinite;
+}
+
+.student-screen-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background: #2e92f7;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(46, 146, 247, 0.28);
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.student-screen-play:hover {
+  background: #1b7fe6;
+  border-color: #ffffff;
+}
+
+.student-screen-play:active {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
+.student-screen-play[hidden] {
+  display: none !important;
+}
+
+/* =========================================================
+   Teacher Floating Broadcast Dock
+   ========================================================= */
+.screen-cast-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 70;
+  width: 264px;
+  max-width: calc(100vw - 24px);
+  border-radius: 14px;
+  background: rgba(14, 24, 40, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #f8fafc;
+  box-shadow: 0 18px 44px rgba(2, 8, 23, 0.52), 0 2px 10px rgba(2, 8, 23, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.screen-cast-dock.is-dragging {
+  box-shadow: 0 24px 56px rgba(2, 8, 23, 0.65), 0 0 0 2px rgba(56, 189, 248, 0.45);
+}
+
+.screen-cast-dock.is-collapsed {
+  width: 248px;
+}
+
+.screen-cast-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 12px;
+  background: rgba(30, 41, 59, 0.85);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  cursor: grab;
+  touch-action: none;
+}
+
+.screen-cast-dock.is-dragging .screen-cast-dock-head {
+  cursor: grabbing;
+}
+
+.screen-cast-dock.is-collapsed .screen-cast-dock-head {
+  border-bottom: 0;
+}
+
+.screen-cast-dock-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.screen-cast-dock-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.screen-cast-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.32);
+  flex: none;
+  animation: screen-cast-pulse 1.5s ease-in-out infinite;
+}
+
+.screen-cast-dock-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.screen-cast-dock-count {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.screen-cast-dock-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.screen-cast-dock-toggle:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(226, 232, 240, 0.55);
+  color: #ffffff;
+}
+
+.screen-cast-dock-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px 12px 12px;
+}
+
+.screen-cast-dock-body[hidden] {
+  display: none !important;
+}
+
+.screen-cast-preview {
+  width: 240px;
+  height: 135px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 9px;
+  background: #060d18;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.screen-cast-preview-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #060d18;
+}
+
+.screen-cast-dock-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.screen-cast-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.screen-cast-btn-switch {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #e0f2fe;
+}
+
+.screen-cast-btn-switch:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+.screen-cast-btn-stop {
+  background: #dc2626;
+  border: 1px solid #ef4444;
+  color: #ffffff;
+}
+
+.screen-cast-btn-stop:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #fca5a5;
+  color: #ffffff;
+}
+
+/* =========================================================
+   Animations & Responsive Adjustments
+   ========================================================= */
+@keyframes screen-cast-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes screen-cast-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .student-screen-badge {
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+
+  .student-screen-loading {
+    padding: 10px 15px;
+    font-size: 13px;
+  }
+
+  .student-screen-play {
+    font-size: 14px;
+    padding: 11px 18px;
+  }
+
+  .screen-cast-dock {
+    right: 10px;
+    bottom: 10px;
+    width: min(264px, calc(100vw - 20px));
+  }
+
+  .screen-cast-preview {
+    width: 100%;
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-screen-dot,
+  .screen-cast-live-dot,
+  .student-screen-spinner {
+    animation: none;
+  }
+
+  .student-screen-badge,
+  .student-screen-play,
+  .screen-cast-btn {
+    transition: none;
+  }
+}

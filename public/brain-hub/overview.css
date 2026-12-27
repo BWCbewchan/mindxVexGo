@@ -1001,3 +1001,52 @@
 .ov-btn-qr { background: #e8f3ff; color: #0e5399; border-color: #9dcaf7; font-weight: 700; }
 .ov-btn-qr:hover { background: #d6eaff; border-color: #62aaf4; }
 .ov-btn-qr.is-done { background: #e6f9f0; color: #0b6e49; border-color: #9ae0c3; }
+
+.ov-sim .ov-screen-cast-btn,
+.ov-screen-cast-btn {
+ min-height: 30px;
+ padding: 5px 10px;
+ border-radius: 6px;
+ border: 1px solid #93c5fd;
+ background: #e0f2fe;
+ color: #0c4a6e;
+ font-size: 12px;
+ font-weight: 700;
+ white-space: nowrap;
+ transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.ov-sim .ov-screen-cast-btn:hover,
+.ov-screen-cast-btn:hover {
+ background: #bae6fd;
+ border-color: #38bdf8;
+ color: #082f49;
+}
+.ov-sim .ov-screen-cast-btn.is-live,
+.ov-sim .ov-screen-cast-btn[aria-pressed=true],
+.ov-screen-cast-btn.is-live {
+ background: #dc2626;
+ border-color: #b91c1c;
+ color: #fff;
+ box-shadow: 0 0 0 2px rgba(220, 38, 38, .25);
+ animation: ov-cast-pulse 1.6s ease-in-out infinite;
+}
+.ov-sim .ov-screen-cast-btn.is-live:hover,
+.ov-sim .ov-screen-cast-btn[aria-pressed=true]:hover,
+.ov-screen-cast-btn.is-live:hover {
+ background: #b91c1c;
+ border-color: #991b1b;
+ color: #fff;
+}
+@keyframes ov-cast-pulse {
+ 0%, 100% { box-shadow: 0 0 0 2px rgba(220, 38, 38, .28); }
+ 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, .14); }
+}
+.ov-pill-screen {
+ background: #ffe4e6;
+ color: #9f1239;
+ border: 1px solid #fda4af;
+}
+.ov-pill-screen::before {
+ background: #e11d48;
+ animation: ov-pulse 1.2s ease-in-out infinite;
+}

@@ -53,7 +53,7 @@ type SlideProgress={page:number,total:number,percent:number,scrollRatio?:number,
 type RtcSignal={offer?:string,answer?:string,hostIce:string[],guestIce:string[],epoch:number};
 type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
-type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,slide?:SlideState|null,slideProgress?:SlideProgress|null,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal};
+type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,slide?:SlideState|null,slideProgress?:SlideProgress|null,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal,screenActive?:boolean,screenRtc?:RtcSignal};
 function validSlide(raw:unknown):SlideState|null{
  if(!raw||typeof raw!=='object')return null;
  const obj=raw as Record<string,unknown>;
@@ -393,6 +393,24 @@ export async function POST(req:Request){
    slots.set(slot.key,slot);
    return reply({answer:rtc.answer||'',ice:rtc.guestIce,epoch:rtc.epoch});
   }
+  if(d.action==='screen'){
+   const active=!!d.active;
+   slot.screenActive=active;
+   if(!active)slot.screenRtc=undefined;
+   slots.set(slot.key,slot);
+   return reply({screenActive:active});
+  }
+  if(d.action==='rtc_screen_host'){
+   if(d.reset||!slot.screenRtc)slot.screenRtc={hostIce:[],guestIce:[],epoch:(slot.screenRtc?.epoch||0)+1};
+   slot.screenActive=true;
+   const srtc=slot.screenRtc;
+   if(typeof d.offer==='string'&&d.offer.length<32000)srtc.offer=d.offer;
+   if(Array.isArray(d.ice)){
+    for(const c of d.ice.slice(0,32))if(typeof c==='string'&&c.length<2000&&!srtc.hostIce.includes(c))srtc.hostIce.push(c);
+   }
+   slots.set(slot.key,slot);
+   return reply({answer:srtc.answer||'',ice:srtc.guestIce,epoch:srtc.epoch});
+  }
   if(d.action==='network')return reply(await groupQr(d.key,d.address,origin));
   if(d.action==='close'){
    closedKeys.add(d.key);
@@ -407,7 +425,7 @@ export async function POST(req:Request){
    const alive=!!slot.activeAt&&now-slot.activeAt<12000&&slot.studentState!=='offline';
    const studentState=slot.studentState==='offline'||!alive?'offline':(slot.studentState==='away'?'away':'active');
    return reply({paired:!!slot.client,online:alive,studentState,
-    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,slideProgress:slot.slideProgress||null,locked:!!slot.locked});
+    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,slideProgress:slot.slideProgress||null,locked:!!slot.locked,screenActive:!!slot.screenActive});
   }
  }
  if(typeof d.client!=='string'||!/^[0-9a-f]{48}$/.test(d.client))return reply({},403);
@@ -419,7 +437,7 @@ export async function POST(req:Request){
   const sim=slot.sim||defaultSim();
   const locked=!!slot.locked;
   const c=slot.control;
-  if(!c||locked)return reply({allowed:false,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen});
+  if(!c||locked)return reply({allowed:false,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive});
   if(d.action==='halt'){
    c.stop=true;c.command=undefined;c.nonce=randomUUID();c.phase='stopping';
   }
@@ -429,7 +447,7 @@ export async function POST(req:Request){
    c.command={id:randomUUID(),revision:slot.revision,until:now+1800};
   }
   c.student=now;
-  return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen});
+  return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive});
  }
  if(d.action==='rtc_guest'){
   const rtc=slot.rtc;
@@ -440,6 +458,16 @@ export async function POST(req:Request){
   }
   slots.set(slot.key,slot);
   return reply({offer:rtc.offer||'',ice:rtc.hostIce,epoch:rtc.epoch});
+ }
+ if(d.action==='rtc_screen_guest'){
+  const srtc=slot.screenRtc;
+  if(!slot.screenActive||!srtc)return reply({offer:'',ice:[],epoch:0,active:!!slot.screenActive});
+  if(typeof d.answer==='string'&&d.answer.length<32000)srtc.answer=d.answer;
+  if(Array.isArray(d.ice)){
+   for(const c of d.ice.slice(0,32))if(typeof c==='string'&&c.length<2000&&!srtc.guestIce.includes(c))srtc.guestIce.push(c);
+  }
+  slots.set(slot.key,slot);
+  return reply({offer:srtc.offer||'',ice:srtc.hostIce,epoch:srtc.epoch,active:true});
  }
  if(d.action==='presence'){
   const st=d.state==='away'||d.state==='offline'?'offline'===d.state?'offline':'away':'active';

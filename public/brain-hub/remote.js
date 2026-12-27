@@ -1,8 +1,16 @@
-function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,onFullscreen,onSlide){
+function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,onFullscreen,onSlide,onScreen){
  const run=$('#run'),halt=$('#halt'),label=$('.remote output');
  let state={},epoch=0,pending=false,goneCount=0;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
  function render(){
+  if(state.screenActive){
+   run.hidden=true;
+   halt.hidden=true;
+   halt.disabled=true;
+   run.disabled=true;
+   label.textContent='🔴 Đang xem màn hình giáo viên';
+   return;
+  }
   if(state.slide?.url){
    run.hidden=true;
    halt.hidden=true;
@@ -45,6 +53,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
    state=next;pending=false;
    if(next.sim)onSim?.(next.sim);
    if('slide' in next)onSlide?.(next.slide||null);
+   if('screenActive' in next)onScreen?.(!!next.screenActive);
    onLock?.(!!next.locked);
    onFullscreen?.(!!next.fullscreen);
    render();
@@ -71,6 +80,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
      state=next;
      goneCount=0;
      if(next.sim)onSim?.(next.sim);
+     if('screenActive' in next)onScreen?.(!!next.screenActive);
      onLock?.(!!next.locked);
      onFullscreen?.(!!next.fullscreen);
      render();

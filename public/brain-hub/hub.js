@@ -63,7 +63,7 @@ if(document.body.classList.contains('student')){
   document.addEventListener('webkitfullscreenchange',syncStudentFsUI);
   syncStudentFsUI();
  }
- let session,studentP2P=null,disconnected=false,studentMap=null,studentSlide=null,lastSimRunId=null,lastSimStopId=null,lastSimMapId=null;
+ let session,studentP2P=null,disconnected=false,studentMap=null,studentSlide=null,studentScreen=null,lastSimRunId=null,lastSimStopId=null,lastSimMapId=null;
  let slideProgTimer=null,lastSlideProgAt=0,pendingSlideProg=null;
  function sendSlideProgress(progress){
   if(disconnected||!progress)return;
@@ -92,6 +92,13 @@ if(document.body.classList.contains('student')){
   if(!slide||!slide.url){clearTimeout(slideProgTimer);slideProgTimer=null;pendingSlideProg=null}
   if(!studentSlide&&window.brainSlide?.createStudentViewer)studentSlide=window.brainSlide.createStudentViewer({onProgress:sendSlideProgress});
   studentSlide?.setSlide(slide||null);
+ }
+ function onScreen(active){
+  if(disconnected)return;
+  if(!studentScreen&&active&&window.brainScreenCast?.createStudentReceiver){
+   studentScreen=window.brainScreenCast.createStudentReceiver({auth:{key,client}});
+  }
+  studentScreen?.setActive?.(!!active);
  }
  const room=safeGet(localStorage,'room:'+key)||safeGet(sessionStorage,'room:'+key)||token().slice(0,24);
  safeSet(localStorage,'room:'+key,room);safeSet(sessionStorage,'room:'+key,room);
@@ -184,6 +191,8 @@ if(document.body.classList.contains('student')){
   studentMap=null;
   studentSlide?.destroy?.();
   studentSlide=null;
+  studentScreen?.destroy?.();
+  studentScreen=null;
   session?.close();
   frame.hidden=true;
   frame.src='about:blank';
@@ -236,6 +245,7 @@ if(document.body.classList.contains('student')){
      else if(m.type==='lock')onLock(!!m.locked);
      else if(m.type==='fullscreen')onFullscreen(!!m.fullscreen);
      else if(m.type==='slide')onSlide(m.slide||null);
+     else if(m.type==='screen')onScreen(!!m.active);
      else if(m.type==='disconnect')leaveStudio('Phiên hết hạn');
     },
     onState:st=>{
@@ -246,7 +256,7 @@ if(document.body.classList.contains('student')){
    studentControls({key,client},session,leaveStudio,onSim,{
     run:()=>ensureStudentMap()?.run?.(),
     stop:()=>ensureStudentMap()?.stop?.()
-   },onLock,studentP2P,onFullscreen,onSlide);
+   },onLock,studentP2P,onFullscreen,onSlide,onScreen);
    const reportPresence=state=>{
     if(disconnected)return;
     studentP2P?.send?.({type:'presence',state});
@@ -302,6 +312,10 @@ if(document.body.classList.contains('student')){
   getDraft:()=>getActiveBayDraft()
  });
  let teacherSlide=null;
+ const teacherScreenCast=window.brainScreenCast?.createTeacherBroadcaster?.({
+  getBays:()=>bays,
+  onStateChange:()=>window.brainOverview?.sync()
+ })||null;
  const teacherModeToggle=$('#teacher-mode-toggle'),teacherMapSelect=$('#teacher-map-select');
  function mapLabelFor(id){
   return window.brainVirtualMap?.mapName?.(id)||id||'01 · Đường thẳng';
@@ -847,6 +861,7 @@ if(document.body.classList.contains('student')){
    }
    b.id=s.id;b.log.sync(s.revision);
    b.paired=s.paired;b.online=s.online;
+   if(s.paired&&teacherScreenCast?.isActive?.())teacherScreenCast.syncPeers?.();
    b.studentState=s.studentState||(s.online?'active':'offline');
    if(typeof s.locked==='boolean'&&!b.lockBusy)b.locked=s.locked;
    if(s.sim&&!b.modeBusy){
@@ -1354,6 +1369,7 @@ if(document.body.classList.contains('student')){
   if(ending||bays.some(b=>b.row.querySelector('.qr').disabled))return;
   if(!confirm('Kết thúc phiên lớp? Các nhóm sẽ ngắt kết nối, mã QR hết hiệu lực và bài hiện tại sẽ đóng. Lịch sử đã lưu trên trình duyệt vẫn tải được trong 30 ngày.'))return;
   ending=true;
+  teacherScreenCast?.stop?.();
   bays.forEach(stop);
   captureLocal();
   $('main').inert=true;$('#add').disabled=true;$('#finish').disabled=true;
@@ -1410,6 +1426,16 @@ if(document.body.classList.contains('student')){
    updateTeacherSimUI();
   },
   onSlide:(targets,slide)=>applySlide(targets,slide),
+  getScreenCastState:()=>teacherScreenCast?.getStats?.()||{active:false,watchingCount:0,totalTargets:0},
+  onScreenCast:async targets=>{
+   if(!teacherScreenCast)return;
+   if(teacherScreenCast.isActive()){
+    teacherScreenCast.stop();
+   }else{
+    try{await teacherScreenCast.start(Array.isArray(targets)&&targets.length?targets:null)}catch{}
+   }
+   window.brainOverview?.sync();
+  },
   onSlideFollow:(targets,follow)=>{
    const list=Array.isArray(targets)?targets:(targets?[targets]:[]);
    const active=getActiveBay();
@@ -1578,7 +1604,7 @@ if(document.body.classList.contains('student')){
   if(e.origin===location.origin&&b&&e.data?.type==='brain-busy')b.note='Brain đã ghép nhóm khác';
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)bays.forEach(b=>b.remote.revoke())});
- window.addEventListener('pagehide',()=>{bays.forEach(stop);captureLocal()});
+ window.addEventListener('pagehide',()=>{teacherScreenCast?.stop?.();bays.forEach(stop);captureLocal()});
  setInterval(()=>{bays.forEach(b=>b.refresh());updateGroupPicker();const act=bays.find(x=>x.row.classList.contains('active'));if(act&&!studioLoader.hidden)syncLoader(act)},500);
  setInterval(()=>{
   const now=Date.now();
