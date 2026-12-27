@@ -1,4 +1,4 @@
-function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,onFullscreen,onSlide,onScreen){
+function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,onFullscreen,onSlide,onScreen,onMonitor){
  const run=$('#run'),halt=$('#halt'),label=$('.remote output');
  let state={},epoch=0,pending=false,goneCount=0;
  const phases={ready:'Sẵn sàng · Qua laptop',queued:'Laptop đang nhận bài',starting:'Đang khởi động',running:'Laptop đang chạy bài',stopping:'Đã yêu cầu dừng',blocked:'Kiểm tra bài'};
@@ -54,6 +54,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
    if(next.sim)onSim?.(next.sim);
    if('slide' in next)onSlide?.(next.slide||null);
    if('screenActive' in next)onScreen?.(!!next.screenActive);
+   if('monitorWanted' in next)onMonitor?.(!!next.monitorWanted);
    onLock?.(!!next.locked);
    onFullscreen?.(!!next.fullscreen);
    render();
@@ -81,6 +82,7 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
      goneCount=0;
      if(next.sim)onSim?.(next.sim);
      if('screenActive' in next)onScreen?.(!!next.screenActive);
+     if('monitorWanted' in next)onMonitor?.(!!next.monitorWanted);
      onLock?.(!!next.locked);
      onFullscreen?.(!!next.fullscreen);
      render();

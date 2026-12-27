@@ -50,10 +50,11 @@ type Control={grant:string,nonce:string,beat:number,student:number,phase:string,
 type SimState={mode:'real'|'virtual',mapId:string,runId:number,stopId:number,customBoard?:unknown};
 type SlideState={url:string,title?:string,at:number,follow?:boolean,page?:number};
 type SlideProgress={page:number,total:number,percent:number,scrollRatio?:number,seq?:number,thumb?:string,at:number};
+type MonitorFrame={thumb?:string,w?:number,h?:number,seq:number,unsupported?:boolean,stopped?:boolean,at:number};
 type RtcSignal={offer?:string,answer?:string,hostIce:string[],guestIce:string[],epoch:number};
 type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
-type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,slide?:SlideState|null,slideProgress?:SlideProgress|null,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal,screenActive?:boolean,screenRtc?:RtcSignal};
+type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,slide?:SlideState|null,slideProgress?:SlideProgress|null,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal,screenActive?:boolean,screenRtc?:RtcSignal,monitorWanted?:boolean,monitorFrame?:MonitorFrame|null};
 function validSlide(raw:unknown):SlideState|null{
  if(!raw||typeof raw!=='object')return null;
  const obj=raw as Record<string,unknown>;
@@ -89,6 +90,23 @@ function validSlideProgress(raw:unknown):SlideProgress|null{
  if(typeof obj.thumb==='string'&&obj.thumb.length<=60000&&(obj.thumb.startsWith('data:image/jpeg;base64,')||obj.thumb.startsWith('data:image/webp;base64,'))){
   result.thumb=obj.thumb;
  }
+ return result;
+}
+function validMonitorFrame(raw:unknown):MonitorFrame|null{
+ if(!raw||typeof raw!=='object')return null;
+ const obj=raw as Record<string,unknown>;
+ const seq=obj.seq===undefined?0:obj.seq;
+ if(typeof seq!=='number'||!Number.isSafeInteger(seq)||seq<0||seq>1000000000)return null;
+ const unsupported=Boolean(obj.unsupported);
+ const stopped=Boolean(obj.stopped);
+ const thumb=typeof obj.thumb==='string'&&obj.thumb.length<=90000&&(obj.thumb.startsWith('data:image/jpeg;base64,')||obj.thumb.startsWith('data:image/webp;base64,'))?obj.thumb:undefined;
+ if(!thumb&&!unsupported&&!stopped)return null;
+ const result:MonitorFrame={seq,at:Date.now()};
+ if(thumb)result.thumb=thumb;
+ if(unsupported)result.unsupported=true;
+ if(stopped)result.stopped=true;
+ if(typeof obj.w==='number'&&Number.isInteger(obj.w)&&obj.w>0&&obj.w<=1920)result.w=obj.w;
+ if(typeof obj.h==='number'&&Number.isInteger(obj.h)&&obj.h>0&&obj.h<=1920)result.h=obj.h;
  return result;
 }
 const defaultSim=():SimState=>({mode:'real',mapId:'straight',runId:0,stopId:0});
@@ -160,6 +178,19 @@ function lookup(key:string){
      if(validated){
       if(typeof loaded.at==='number'&&Number.isFinite(loaded.at))validated.at=loaded.at;
       slot.slideProgress=validated;
+     }
+    }
+   }
+  }catch{}
+  try{
+   const mfPath=join(folder(key),'monitor-frame.json');
+   if(existsSync(mfPath)){
+    const loaded=JSON.parse(readFileSync(mfPath,'utf8'));
+    if(loaded&&typeof loaded==='object'){
+     const validated=validMonitorFrame(loaded);
+     if(validated){
+      if(typeof loaded.at==='number'&&Number.isFinite(loaded.at))validated.at=loaded.at;
+      slot.monitorFrame=validated;
      }
     }
    }
@@ -400,6 +431,16 @@ export async function POST(req:Request){
    slots.set(slot.key,slot);
    return reply({screenActive:active});
   }
+  if(d.action==='monitor'){
+   const enabled=!!d.enabled;
+   slot.monitorWanted=enabled;
+   if(!enabled){
+    slot.monitorFrame=null;
+    try{rmSync(join(folder(slot.key),'monitor-frame.json'),{force:true})}catch{}
+   }
+   slots.set(slot.key,slot);
+   return reply({monitorWanted:enabled});
+  }
   if(d.action==='rtc_screen_host'){
    if(d.reset||!slot.screenRtc)slot.screenRtc={hostIce:[],guestIce:[],epoch:(slot.screenRtc?.epoch||0)+1};
    slot.screenActive=true;
@@ -425,7 +466,7 @@ export async function POST(req:Request){
    const alive=!!slot.activeAt&&now-slot.activeAt<12000&&slot.studentState!=='offline';
    const studentState=slot.studentState==='offline'||!alive?'offline':(slot.studentState==='away'?'away':'active');
    return reply({paired:!!slot.client,online:alive,studentState,
-    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,slideProgress:slot.slideProgress||null,locked:!!slot.locked,screenActive:!!slot.screenActive});
+    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,slideProgress:slot.slideProgress||null,locked:!!slot.locked,screenActive:!!slot.screenActive,monitorWanted:!!slot.monitorWanted,monitorFrame:slot.monitorFrame||null});
   }
  }
  if(typeof d.client!=='string'||!/^[0-9a-f]{48}$/.test(d.client))return reply({},403);
@@ -437,7 +478,7 @@ export async function POST(req:Request){
   const sim=slot.sim||defaultSim();
   const locked=!!slot.locked;
   const c=slot.control;
-  if(!c||locked)return reply({allowed:false,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive});
+  if(!c||locked)return reply({allowed:false,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive,monitorWanted:!!slot.monitorWanted});
   if(d.action==='halt'){
    c.stop=true;c.command=undefined;c.nonce=randomUUID();c.phase='stopping';
   }
@@ -447,7 +488,7 @@ export async function POST(req:Request){
    c.command={id:randomUUID(),revision:slot.revision,until:now+1800};
   }
   c.student=now;
-  return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive});
+  return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive,monitorWanted:!!slot.monitorWanted});
  }
  if(d.action==='rtc_guest'){
   const rtc=slot.rtc;
@@ -489,6 +530,21 @@ export async function POST(req:Request){
    }
    slot.slideProgress=progress;
    write(slot.key,'slide-progress.json',slot.slideProgress);
+  }
+  slot.activeAt=now;
+  if(slot.studentState==='offline')slot.studentState='active';
+  slots.set(slot.key,slot);
+  return reply({ok:true});
+ }
+ if(d.action==='monitor_frame'){
+  const frame=validMonitorFrame(d.frame??d);
+  if(!frame)return reply({},422);
+  frame.at=now;
+  const prev=slot.monitorFrame;
+  const staleSeq=prev&&!frame.stopped&&!frame.unsupported&&frame.seq<prev.seq&&now-prev.at<3000;
+  if(!staleSeq){
+   slot.monitorFrame=frame;
+   write(slot.key,'monitor-frame.json',frame);
   }
   slot.activeAt=now;
   if(slot.studentState==='offline')slot.studentState='active';
