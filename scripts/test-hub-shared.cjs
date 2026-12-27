@@ -33,6 +33,16 @@ const server=()=>{
  const c=server();
  assert.equal((await c({action:'read',key,admin})).revision,2);
  assert.equal((await c({action:'read',key,admin:'wrong'})).status,403);
+ const issued=await a({action:'grant',admin,key});assert(issued.grant);
+ const access=await b({action:'access',client,key});assert(access.allowed);
+ assert.equal((await b({action:'run_lock',client,key,locked:true})).status,400);
+ assert((await c({action:'run_lock',admin,key,locked:true})).runLocked);
+ assert.equal((await b({action:'start',key,client,nonce:access.nonce,revision:2})).allowed,false);
+ assert.equal((await a({action:'grant',key,admin})).status,409);
+ assert((await server()({action:'read',key,admin})).runLocked);
+ assert.equal((await c({action:'run_lock',admin,key,locked:false})).runLocked,false);
+ assert.equal((await a({action:'poll',key,admin,grant:issued.grant})).allowed,false);
+ console.log('PASS server run lock, stale commands blocked');
  assert((await a({action:'close',key,admin})).closed);
  assert((await b({action:'read',key,admin})).closed);
  assert.equal((await c({action:'rehydrate',key,admin})).status,410);

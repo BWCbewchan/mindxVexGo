@@ -22,7 +22,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  console.log('PASS mobile dock, relay-only workspace and layout');
  assert(await s.isDisabled('#run'));
- assert(await p.isDisabled('.grant'));
+ await p.getByRole('button',{name:'Khóa chạy',exact:true}).waitFor();
+ let grants=0;
+ p.on('request',r=>{if(r.url().endsWith('/studio/relay')&&r.postData()?.includes('"action":"grant"'))grants++});
+
  const hw=await (await p.locator('section iframe.active').elementHandle()).contentFrame();
  await hw.evaluate(()=>{
   const orig=window.brainBay;
@@ -31,29 +34,38 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     runShared:async(editor,valid,claim)=>{if(!valid()||(claim&&!await claim()))throw Error('cancelled');const data=editor.compileShared();if(!data.code)throw Error('empty');trace.runs++;trace.running=true},
     stop:()=>{trace.stops++;trace.running=false}};
  });
- await p.waitForTimeout(8500);
- let grants=0;
- p.on('request',r=>{if(r.url().endsWith('/studio/relay')&&r.postData()?.includes('"action":"grant"'))grants++});
+
  for(const page of [p,s])page.on('response',r=>{if(!r.url().endsWith('/studio/relay'))return;try{const action=r.request().postDataJSON()?.action;if(r.status()>=400||['grant','start','claim','revoke','halt'].includes(action))console.log(action,r.status(),Date.now()-r.request().timing().startTime)}catch{}});
  const start=Date.now();
- await p.click('.grant');
  await s.waitForFunction(()=>!document.querySelector('#run').hidden&&!document.querySelector('#run').disabled);
  console.log('access ms',Date.now()-start);
  await p.waitForTimeout(7500);
- assert.equal(await p.getAttribute('.grant','aria-pressed'),'true');
+ assert.equal(await p.getAttribute('.grant','aria-pressed'),'false');
  assert.equal(grants,1);
  await s.click('#run',{timeout:9000});
  await hw.waitForFunction(()=>trace.running,null,{timeout:8000});
  await s.click('#halt');
  await hw.waitForFunction(()=>!trace.running);
  assert.equal(await hw.evaluate(()=>trace.runs),1);
- console.log('PASS teacher grant, native compile, mock run and student stop');
+ console.log('PASS automatic access, native compile, mock run and student stop');
  await s.click('#run');
  await hw.waitForFunction(()=>trace.runs===2,null,{timeout:8000});assert.equal(grants,1);
  await p.click('.grant');
  await hw.waitForFunction(()=>!trace.running);
  await s.waitForFunction(()=>document.querySelector('#run').disabled);
- console.log('PASS revoke while running');
+ await s.waitForFunction(()=>document.querySelector('.remote output').textContent.includes('đã khóa'));
+ console.log('PASS default access, lock while running');
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.getByRole('button',{name:'Mở khóa chạy',exact:true}).waitFor();
+ await p.waitForFunction(()=>document.querySelector('#live iframe')?.inert===false&&document.querySelector('section iframe.active')?.contentWindow.brainBay?.canvas());
+ const again=await (await p.locator('section iframe.active').elementHandle()).contentFrame();
+ await again.evaluate(()=>{const prev=window.brainBay;window.trace={runs:0};window.brainBay={...prev,connected:()=>true,running:()=>false,stop:()=>{},runShared:async()=>{trace.runs++}}});
+ await p.waitForTimeout(3000);
+ assert.equal(grants,1);assert(await s.isDisabled('#run'));
+ await p.click('.grant');
+ await s.waitForFunction(()=>!document.querySelector('#run').disabled);
+ assert.equal(await again.evaluate(()=>trace.runs),0);
+ console.log('PASS lock survives reload, unlock without running');
  p.once('dialog',d=>d.accept());
  await Promise.all([p.waitForEvent('framenavigated',f=>f===p.mainFrame()),p.evaluate(()=>document.querySelector('#finish').click())]);
 }finally{await b.close()}

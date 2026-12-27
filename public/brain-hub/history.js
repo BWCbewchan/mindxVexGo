@@ -157,7 +157,7 @@ function groupHistory(b){
 
  async function doRestore(item){
   if(b.remote?.enabled||b.frame.contentWindow?.brainBay?.running?.()){
-   b.note='Dừng và thu quyền chạy trước khi khôi phục';
+   b.note='Dừng và khóa chạy trước khi khôi phục';
    return;
   }
   if(!confirm('Đưa bản #'+item.revision+' về cả hai máy? Bản hiện tại vẫn còn trong lịch sử.'))return;
