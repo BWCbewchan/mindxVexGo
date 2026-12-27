@@ -1,3 +1,4 @@
+import {sharedRelay} from './shared';
 import {mkdirSync,readFileSync,renameSync,writeFileSync,existsSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {homedir,tmpdir,networkInterfaces} from 'node:os';
@@ -258,11 +259,43 @@ export async function POST(req:Request){
  if(Number(req.headers.get('content-length'))>512000)return reply({},413);
  const d=await req.json().catch(()=>null);
  if(!d||typeof d!=='object')return reply({},400);
+ const db=sharedRelay();
+ if(!db)return handle();
+ const id=d.action==='create'?randomUUID():d.key;
+ if(typeof id!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(id))return reply({},400);
+ try{
+  for(let attempt=0;attempt<5;attempt++){
+   const before=await db.load(id);
+   if(before?.payload===null)return reply({closed:true},410);
+   if(!before&&d.action!=='create'&&d.action!=='rehydrate')return reply({},410);
+   if(before){
+    const restored=JSON.parse(before.payload!);
+    restored.seen=new Set(restored.seen);
+    restored.monitorFrame=slots.get(id)?.monitorFrame;
+    slots.set(id,restored);
+   }else slots.delete(id);
+   // All state transitions are synchronous except QR generation for new groups
+   // and read-only network discovery. Capture the result before yielding.
+   const pending=handle(id);
+   if(d.action==='network')return pending;
+   if(d.action==='create')await pending;
+   const current=slots.get(id);
+   const payload=current?JSON.stringify({...current,monitorFrame:undefined,seen:[...current.seen]}):null;
+   const result=await pending;
+   if(!result.ok||payload===before?.payload)return result;
+   if(await db.commit(id,before,payload))return result;
+  }
+  return reply({},503);
+ }catch(error){
+  console.error('Brain Hub shared session unavailable',error instanceof Error?error.message:'');
+  return reply({},503);
+ }
+ async function handle(newKey?:string):Promise<Response>{
  const now=Date.now();
  if(d.action==='create'){
 
-  const key=randomUUID(),admin=randomUUID();
-  const qr=await groupQr(key,d.address,origin);
+  const key=newKey||randomUUID(),admin=randomUUID();
+  const qr=await groupQr(key,d.address,origin!);
   if(!qr.urls.length){slots.delete(key);return reply({},503)}
   const hasDraft=validDraft(d.draft);
   const initMode=d.mode==='virtual'?'virtual':'real';
@@ -279,7 +312,7 @@ export async function POST(req:Request){
  if(d.action==='rehydrate'){
   if(typeof d.key!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(d.key))return reply({},400);
   if(typeof d.admin!=='string'||d.admin.length<16||closedKeys.has(d.key))return reply({},410);
-  let existing=lookup(d.key);
+  let existing=db?slots.get(d.key):lookup(d.key);
   if(existing&&existing.admin!==d.admin)return reply({},403);
   if(!existing){
    const hasDraft=validDraft(d.draft);
@@ -298,7 +331,7 @@ export async function POST(req:Request){
   }
   return reply({ok:true,revision:existing.revision||0});
  }
- const slot=lookup(d.key);
+ const slot=db?slots.get(d.key):lookup(d.key);
  if(!slot)return reply({closed:closedKeys.has(d.key)},410);
  if(slot.control&&(now-slot.control.beat>4000||now-slot.control.student>5000))slot.control=undefined;
  if(slot.admin===d.admin){
@@ -453,7 +486,7 @@ export async function POST(req:Request){
    slots.set(slot.key,slot);
    return reply({answer:srtc.answer||'',ice:srtc.guestIce,epoch:srtc.epoch});
   }
-  if(d.action==='network')return reply(await groupQr(d.key,d.address,origin));
+  if(d.action==='network')return reply(await groupQr(d.key,d.address,origin!));
   if(d.action==='close'){
    closedKeys.add(d.key);
    if(closedKeys.size>500){const first=closedKeys.values().next().value;if(first)closedKeys.delete(first)}
@@ -553,7 +586,7 @@ export async function POST(req:Request){
   return reply({ok:true});
  }
  if(d.action==='live'){
-  slot.activeAt=now;
+  if(!db||!slot.activeAt||now-slot.activeAt>1500)slot.activeAt=now;
   if(slot.studentState==='offline')slot.studentState='active';
   return exchange(slot,d);
  }
@@ -567,4 +600,5 @@ export async function POST(req:Request){
  }catch{return reply({},422)}
  persist({...slot,job:{id:d.id,content:d.content},seen:new Set(slot.seen).add(d.id)});
  return reply({received:true});
+}
 }
