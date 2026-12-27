@@ -1485,3 +1485,219 @@ dialog.history::backdrop { background: rgba(12, 32, 56, .58); backdrop-filter: b
   animation: studio-spin .7s linear infinite;
 }
 @keyframes studio-spin { to { transform: rotate(360deg); } }
+
+/* =========================================================
+   Slide Sharing Modal (Teacher) & Floating Viewer (Student)
+   ========================================================= */
+.slide-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(12, 32, 56, .58);
+  backdrop-filter: blur(4px);
+}
+.slide-modal {
+  width: min(560px, 100%);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #cfe0f2;
+  box-shadow: 0 24px 60px rgba(8, 24, 44, .34);
+  overflow: hidden;
+}
+.slide-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: #f4f9ff;
+  border-bottom: 1px solid #dbe8f6;
+}
+.slide-modal-head strong { display: block; font-size: 16px; color: #124b83; }
+.slide-modal-head small { display: block; font-size: 12px; color: #546e8a; margin-top: 2px; }
+.slide-modal-close { min-height: 32px; padding: 4px 10px; border-radius: 8px; background: #fff; color: #355473; }
+.slide-modal-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+.slide-field { display: flex; flex-direction: column; gap: 5px; }
+.slide-field span { font-size: 12.5px; font-weight: 700; color: #1b3b5c; }
+.slide-url-row { display: flex; align-items: center; gap: 8px; }
+.slide-field input {
+  width: 100%;
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 11px;
+  font: inherit;
+  font-size: 13.5px;
+  color: #16324f;
+  background: #f9fcff;
+  border: 1px solid #c5daf0;
+  border-radius: 9px;
+}
+.slide-field input:focus { outline: 2px solid #2e92f7; border-color: #2e92f7; background: #fff; }
+.slide-kind-badge {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e6f2ff;
+  color: #12518b;
+  border: 1px solid #bedbfb;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.slide-kind-badge[hidden] { display: none; }
+.slide-error { margin: 0; font-size: 12.5px; font-weight: 600; color: #c52238; }
+.slide-error[hidden] { display: none; }
+.slide-hint { margin: 0; font-size: 12px; color: #56708a; line-height: 1.45; }
+.slide-recent { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px dashed #d8e6f4; }
+.slide-recent-title { font-size: 12px; font-weight: 700; color: #466380; }
+.slide-recent-list { display: flex; flex-direction: column; gap: 5px; max-height: 160px; overflow-y: auto; }
+.slide-recent-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #f7fbff;
+  border: 1px solid #d7e6f5;
+  text-align: left;
+}
+.slide-recent-item:hover { background: #eaf4ff; border-color: #7eb6f2; }
+.slide-recent-item b { font-size: 12.5px; color: #124b83; }
+.slide-recent-item span { font-size: 11px; color: #5d7690; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slide-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #f7fbff;
+  border-top: 1px solid #dbe8f6;
+  flex-wrap: wrap;
+}
+.slide-btn-clear { margin-right: auto; background: #fff1f3; color: #b41e33; border-color: #f3c1c8; }
+.slide-btn-clear:hover { background: #ffe3e7; border-color: #e48f9b; }
+.slide-btn-clear[hidden] { display: none; }
+.slide-btn-send { background: #2e92f7; color: #fff; border-color: #1e7fe2; }
+.slide-btn-send:hover { background: #197ce0; border-color: #156ec8; }
+
+/* Student Floating Slide Window */
+.student-slide-win {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 42;
+  width: min(560px, calc(100vw - 24px));
+  height: min(440px, calc(100dvh - 76px));
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #9dc4eb;
+  border-radius: 14px;
+  box-shadow: 0 18px 46px rgba(10, 30, 56, .28);
+  overflow: hidden;
+  resize: both;
+}
+.student-slide-win[hidden] { display: none; }
+.student-slide-win.is-max {
+  left: 8px !important;
+  top: 48px !important;
+  right: 8px !important;
+  bottom: 8px !important;
+  width: auto !important;
+  height: auto !important;
+  resize: none;
+}
+.student-slide-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #124b83;
+  color: #fff;
+  cursor: grab;
+  user-select: none;
+}
+.student-slide-bar:active { cursor: grabbing; }
+.student-slide-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+.student-slide-badge {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .18);
+  font-size: 11px;
+  font-weight: 700;
+}
+.student-slide-title strong {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.student-slide-tools { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.student-slide-tools button, .student-slide-tools a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 28px;
+  padding: 2px 7px;
+  font-size: 13px;
+  color: #fff;
+  background: rgba(255, 255, 255, .16);
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 6px;
+  text-decoration: none;
+}
+.student-slide-tools button:hover, .student-slide-tools a:hover { background: rgba(255, 255, 255, .28); border-color: #fff; }
+.student-slide-tools button[hidden] { display: none; }
+.student-slide-body { flex: 1; min-height: 0; background: #eef4fb; }
+.student-slide-body iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.student-slide-pill {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(260px, calc(100vw - 24px));
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: #124b83;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: 0 10px 26px rgba(10, 30, 56, .3);
+  font-size: 13px;
+  font-weight: 700;
+}
+.student-slide-pill b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.student-slide-pill:hover { background: #0d3c6b; border-color: #fff; }
+.student-slide-pill[hidden] { display: none; }
+@media (max-width: 719px) {
+  .student-slide-win {
+    left: 6px; right: 6px; bottom: 6px;
+    width: auto; height: min(56dvh, 420px);
+    resize: none;
+  }
+}

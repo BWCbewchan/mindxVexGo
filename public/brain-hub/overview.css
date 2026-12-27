@@ -775,3 +775,7 @@
  font-size:15px;
  font-weight:600;
 }
+
+.ov-pill-slide { background: #ede9fe; color: #5b21b6; border: 1px solid #d8b4fe; }
+.ov-btn-slide { background: #f3eeff; color: #5b21b6; border-color: #d4bffc; }
+.ov-btn-slide:hover { background: #e8ddff; border-color: #b794f4; }

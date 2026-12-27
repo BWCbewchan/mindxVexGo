@@ -48,10 +48,25 @@ async function groupQr(key:string,address?:string,origin?:string){
 type Control={grant:string,nonce:string,beat:number,student:number,phase:string,
  command?:{id:string,revision:number,until:number},stop:boolean};
 type SimState={mode:'real'|'virtual',mapId:string,runId:number,stopId:number,customBoard?:unknown};
+type SlideState={url:string,title?:string,at:number};
 type RtcSignal={offer?:string,answer?:string,hostIce:string[],guestIce:string[],epoch:number};
 type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
-type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal};
+type Slot={key:string,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,slide?:SlideState|null,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal};
+function validSlide(raw:unknown):SlideState|null{
+ if(!raw||typeof raw!=='object')return null;
+ const obj=raw as Record<string,unknown>;
+ if(typeof obj.url!=='string')return null;
+ const url=obj.url.trim();
+ if(!url||url.length>2048)return null;
+ if(!url.startsWith('/')){
+  try{const u=new URL(url);if(u.protocol!=='http:'&&u.protocol!=='https:')return null}
+  catch{return null}
+ }
+ const title=typeof obj.title==='string'?obj.title.trim().slice(0,80):'';
+ const at=Number.isFinite(Number(obj.at))?Number(obj.at):Date.now();
+ return {url,title,at};
+}
 const defaultSim=():SimState=>({mode:'real',mapId:'straight',runId:0,stopId:0});
 const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',rconfig:[],workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
 // Only durable lesson data crosses a restart. Hardware grants and commands stay in memory.
@@ -89,8 +104,8 @@ function write(key:string,name:string,value:unknown){
  }catch{}
 }
 function persist(slot:Slot){
- const {key,admin,client,revision,job,seen,sim,modeDrafts,locked}=slot;
- write(key,'session.json',{key,admin,client,revision,job,seen:[...seen],sim:sim?{mode:sim.mode,mapId:sim.mapId,runId:0,stopId:0,customBoard:sim.customBoard}:undefined,modeDrafts,locked:!!locked});
+ const {key,admin,client,revision,job,seen,sim,slide,modeDrafts,locked}=slot;
+ write(key,'session.json',{key,admin,client,revision,job,seen:[...seen],sim:sim?{mode:sim.mode,mapId:sim.mapId,runId:0,stopId:0,customBoard:sim.customBoard}:undefined,slide:slide||null,modeDrafts,locked:!!locked});
  slots.set(key,slot);
 }
 function snapshot(key:string,n:number):Snapshot|null{
@@ -188,7 +203,7 @@ export async function POST(req:Request){
   const modeDrafts:ModeDrafts={};
   if(hasDraft)modeDrafts[initMode]=d.draft;
   if(validDraft(d.otherDraft))modeDrafts[initMode==='virtual'?'real':'virtual']=d.otherDraft;
-  const slot:Slot={key,admin,client:'',seen:new Set(),sim:initSim,modeDrafts,...(hasDraft?{draft:d.draft,revision:1}:{})};
+  const slot:Slot={key,admin,client:'',seen:new Set(),sim:initSim,slide:validSlide(d.slide),modeDrafts,...(hasDraft?{draft:d.draft,revision:1}:{})};
   if(hasDraft)write(key,'1.json',{revision:1,at:now,actor:'Giáo viên',content:d.draft});
   persist(slot);
   return reply({key,admin,...qr});
@@ -206,7 +221,7 @@ export async function POST(req:Request){
    if(hasDraft)modeDrafts[mode]=d.draft;
    existing={
     key:d.key,admin:d.admin,client:typeof d.client==='string'?d.client:'',rehydrated:true,seen:new Set(),
-    sim,modeDrafts,locked:!!d.locked,fullscreen:!!d.fullscreen,
+    sim,slide:validSlide(d.slide),modeDrafts,locked:!!d.locked,fullscreen:!!d.fullscreen,
     ...(hasDraft?{draft:d.draft,revision:Math.max(1,Number(d.revision)||1)}:{})
    };
    if(hasDraft)write(d.key,existing.revision+'.json',{revision:existing.revision,at:now,actor:'Giáo viên',content:d.draft});
@@ -308,6 +323,12 @@ export async function POST(req:Request){
    slots.set(slot.key,slot);
    return reply({fullscreen});
   }
+  if(d.action==='slide'){
+   const slide=d.slide?validSlide(d.slide):null;
+   if(d.slide&&!slide)return reply({},422);
+   persist({...slot,slide});
+   return reply({slide});
+  }
   if(d.action==='broadcast'){
    if(typeof d.draft!=='string'||d.draft.length>450000)return reply({},413);
    if(!validDraft(d.draft))return reply({},422);
@@ -343,7 +364,7 @@ export async function POST(req:Request){
    const alive=!!slot.activeAt&&now-slot.activeAt<12000&&slot.studentState!=='offline';
    const studentState=slot.studentState==='offline'||!alive?'offline':(slot.studentState==='away'?'away':'active');
    return reply({paired:!!slot.client,online:alive,studentState,
-    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),locked:!!slot.locked});
+    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,locked:!!slot.locked});
   }
  }
  if(typeof d.client!=='string'||!/^[0-9a-f]{48}$/.test(d.client))return reply({},403);
@@ -355,7 +376,7 @@ export async function POST(req:Request){
   const sim=slot.sim||defaultSim();
   const locked=!!slot.locked;
   const c=slot.control;
-  if(!c||locked)return reply({allowed:false,sim,locked,fullscreen:!!slot.fullscreen});
+  if(!c||locked)return reply({allowed:false,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen});
   if(d.action==='halt'){
    c.stop=true;c.command=undefined;c.nonce=randomUUID();c.phase='stopping';
   }
@@ -365,7 +386,7 @@ export async function POST(req:Request){
    c.command={id:randomUUID(),revision:slot.revision,until:now+1800};
   }
   c.student=now;
-  return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,locked,fullscreen:!!slot.fullscreen});
+  return reply({allowed:true,phase:c.phase,nonce:c.nonce,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen});
  }
  if(d.action==='rtc_guest'){
   const rtc=slot.rtc;

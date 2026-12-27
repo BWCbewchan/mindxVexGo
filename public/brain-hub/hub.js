@@ -63,7 +63,8 @@ if(document.body.classList.contains('student')){
   document.addEventListener('webkitfullscreenchange',syncStudentFsUI);
   syncStudentFsUI();
  }
- let session,studentP2P=null,disconnected=false,studentMap=null,lastSimRunId=null,lastSimStopId=null,lastSimMapId=null;
+ let session,studentP2P=null,disconnected=false,studentMap=null,studentSlide=null,lastSimRunId=null,lastSimStopId=null,lastSimMapId=null;
+ function onSlide(slide){if(disconnected)return;if(!studentSlide&&window.brainSlide?.createStudentViewer)studentSlide=window.brainSlide.createStudentViewer();studentSlide?.setSlide(slide||null)}
  const room=safeGet(localStorage,'room:'+key)||safeGet(sessionStorage,'room:'+key)||token().slice(0,24);
  safeSet(localStorage,'room:'+key,room);safeSet(sessionStorage,'room:'+key,room);
  function ensureStudentMap(){
@@ -150,6 +151,8 @@ if(document.body.classList.contains('student')){
   studentP2P?.close?.();studentP2P=null;
   studentMap?.destroy?.();
   studentMap=null;
+  studentSlide?.destroy?.();
+  studentSlide=null;
   session?.close();
   frame.hidden=true;
   frame.src='about:blank';
@@ -201,6 +204,7 @@ if(document.body.classList.contains('student')){
      else if(m.type==='sim'&&m.sim)onSim(m.sim);
      else if(m.type==='lock')onLock(!!m.locked);
      else if(m.type==='fullscreen')onFullscreen(!!m.fullscreen);
+     else if(m.type==='slide')onSlide(m.slide||null);
      else if(m.type==='disconnect')leaveStudio('Phiên hết hạn');
     },
     onState:st=>{
@@ -211,7 +215,7 @@ if(document.body.classList.contains('student')){
    studentControls({key,client},session,leaveStudio,onSim,{
     run:()=>ensureStudentMap()?.run?.(),
     stop:()=>ensureStudentMap()?.stop?.()
-   },onLock,studentP2P,onFullscreen);
+   },onLock,studentP2P,onFullscreen,onSlide);
    const reportPresence=state=>{
     if(disconnected)return;
     studentP2P?.send?.({type:'presence',state});
@@ -698,7 +702,7 @@ if(document.body.classList.contains('student')){
       const st=activeFrame?.contentWindow?.brainBay;
       if(st?.canvas?.())draft=st.draft();
      }catch{}
-     const ok=await api({...auth,action:'rehydrate',draft,mode:b.simMode,mapId:b.simMap,locked:!!b.locked,fullscreen:!!b.studentFullscreen,revision:b.session?.revision||1}).then(()=>true).catch(()=>false);
+     const ok=await api({...auth,action:'rehydrate',draft,mode:b.simMode,mapId:b.simMap,slide:b.slide||null,locked:!!b.locked,fullscreen:!!b.studentFullscreen,revision:b.session?.revision||1}).then(()=>true).catch(()=>false);
      b.rehydrating=false;
      if(ok&&auth===b.auth){b.goneStrikes=0;return}
     }
@@ -896,7 +900,7 @@ if(document.body.classList.contains('student')){
      const otherMode=b.simMode==='virtual'?'real':'virtual';
      const otherDraft=localStorage.getItem(draftKey(n,otherMode))||undefined;
      const boardData=window.brainVirtualMap?.getCustomBoard?.(b.simMap);
-     const {key,admin,urls,networks}=await api({action:'create',address,draft:initialDraft,otherDraft,mode:b.simMode,mapId:b.simMap,customBoard:boardData});b.networks=networks;
+     const {key,admin,urls,networks}=await api({action:'create',address,draft:initialDraft,otherDraft,mode:b.simMode,mapId:b.simMap,customBoard:boardData,slide:b.slide||null});b.networks=networks;
      b.auth={key,admin};b.urls=urls;qr.textContent='Thu hồi QR';
      if(b.simMode==='virtual'){
       const auth=b.auth;
@@ -1211,6 +1215,17 @@ if(document.body.classList.contains('student')){
   onModeOne:(b,mode,mapId,customBoard)=>{
    setBaySimMode(b,mode,mapId,customBoard);
    updateTeacherSimUI();
+  },
+  onSlide:async(targets,slide)=>{
+   for(const b of targets){
+    if(ending||ended||b.removing)continue;
+    b.slide=slide||null;
+    if(b.auth){
+     b.p2p?.send({type:'slide',slide:b.slide});
+     api({...b.auth,action:'slide',slide:b.slide}).catch(()=>{});
+    }
+   }
+   window.brainOverview?.sync();
   },
   onFullscreen:async(targets,fullscreen)=>{
    for(const b of targets){
