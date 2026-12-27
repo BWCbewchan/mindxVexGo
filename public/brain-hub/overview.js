@@ -495,7 +495,8 @@
    const seq=Number(prog?.seq)||0;
    const isLive=!!(b.online&&prog);
    const slideTitle=b.slide.title||window.brainSlide?.deriveTitle?.(b.slide.url)||b.slide.url;
-   const slideKey=b.slide.url+'|'+slideTitle+'|'+(b.online?1:0)+'|'+(isFollow?1:0)+'|'+teacherPage+'|'+page+'|'+total+'|'+percent+'|'+scrollBucket+'|'+seq+'|'+(isLive?1:0)+'|'+(thumb?(thumb.length+':'+thumb.slice(-16)):0);
+   const monState=b.monitorWanted?(b.monitorFrame?.unsupported?'unsupported':'waiting'):'off';
+   const slideKey=b.slide.url+'|'+slideTitle+'|'+(b.online?1:0)+'|'+(isFollow?1:0)+'|'+teacherPage+'|'+page+'|'+total+'|'+percent+'|'+scrollBucket+'|'+seq+'|'+(isLive?1:0)+'|'+monState+'|'+(thumb?(thumb.length+':'+thumb.slice(-16)):0);
    if(prev?.slideKey!==slideKey){
     let dom=prev?.slideDom;
     if(!dom||!refs.stage.contains(dom.wrap)){
@@ -524,11 +525,11 @@
      hud.append(meta,bar);
      wrap.append(hud);
      refs.stage.replaceChildren(wrap);
-     dom={wrap,hud,mediaMode:'',img:null,ph:null,phTitle:null,phSub:null,liveDot,pageSpan,pctSpan,bar,fill};
+     dom={wrap,hud,mediaMode:'',img:null,ph:null,phTitle:null,phSub:null,phBtn:null,liveDot,pageSpan,pctSpan,bar,fill};
     }
     if(thumb){
      if(dom.mediaMode!=='thumb'){
-      if(dom.ph){dom.ph.remove();dom.ph=null;dom.phTitle=null;dom.phSub=null}
+      if(dom.ph){dom.ph.remove();dom.ph=null;dom.phTitle=null;dom.phSub=null;dom.phBtn=null}
       const img=new Image();
       img.className='ov-slide-thumb';
       img.alt='Slide hiện tại';
@@ -549,15 +550,36 @@
       icon.textContent='📑';
       const phTitle=document.createElement('strong');
       const phSub=document.createElement('small');
-      ph.append(icon,phTitle,phSub);
+      const phBtn=document.createElement('button');
+      phBtn.type='button';
+      phBtn.className='ov-slide-ask-mon';
+      phBtn.addEventListener('click',e=>{
+       e.stopPropagation();
+       opts?.onMonitor?.([b],!b.monitorWanted);
+       sync();
+      });
+      ph.append(icon,phTitle,phSub,phBtn);
       dom.wrap.insertBefore(ph,dom.hud);
       dom.ph=ph;
       dom.phTitle=phTitle;
       dom.phSub=phSub;
+      dom.phBtn=phBtn;
       dom.mediaMode='ph';
      }
      dom.phTitle.textContent=slideTitle;
-     dom.phSub.textContent=b.online?(isFollow?'Đang theo màn hình giáo viên…':'Đang xem slide…'):'Chờ học viên mở slide';
+     if(b.monitorWanted&&b.monitorFrame?.unsupported){
+      dom.phSub.textContent='⚠ Trình duyệt máy này không hỗ trợ chia sẻ màn hình';
+      dom.phBtn.textContent='⏹ Tắt yêu cầu';
+      dom.phBtn.hidden=false;
+     }else if(b.monitorWanted){
+      dom.phSub.textContent='📡 Đang chờ học viên bấm "Cho phép" trên máy…';
+      dom.phBtn.textContent='⏹ Hủy yêu cầu';
+      dom.phBtn.hidden=false;
+     }else{
+      dom.phSub.textContent=b.online?(isFollow?'Đang theo màn hình giáo viên…':'Đang xem slide (iframe ngoài)'):'Chờ học viên mở slide';
+      dom.phBtn.textContent='📡 Yêu cầu chia sẻ màn hình (1.5 FPS)';
+      dom.phBtn.hidden=!b.online;
+     }
     }
     dom.liveDot.hidden=!isLive;
     const prefix=isFollow?'👁 Theo thầy · ':'';

@@ -23,13 +23,15 @@
  };
 
  const TEXT = {
-  title: '📡 Chia sẻ màn hình cho giáo viên',
-  desc: 'Giáo viên đang bật chế độ xem màn hình tiết kiệm mạng (1–2 khung hình/giây) để hỗ trợ theo dõi bài học.',
-  allowBtn: 'Bấm để cho phép chia sẻ màn hình',
-  openingBtn: 'Đang mở hộp thoại…',
-  note: 'Chọn "Thẻ hiện tại" hoặc "Toàn màn hình" trong hộp thoại tiếp theo.',
-  cancelHint: 'Bạn đã hủy — bấm lại để cho phép chia sẻ màn hình.',
-  retryHint: 'Không thể bắt đầu chia sẻ màn hình — bấm lại để thử.',
+  title: '📡 Cho phép chia sẻ màn hình',
+  desc: 'Giáo viên đang yêu cầu xem màn hình (tiết kiệm mạng 1–2 khung hình/giây) để theo dõi bài học của bạn.',
+  allowBtn: '✓ Cho phép chia sẻ màn hình',
+  openingBtn: 'Đang mở hộp thoại cho phép…',
+  note: 'Bấm "Cho phép" rồi chọn "Thẻ hiện tại" hoặc "Toàn màn hình".',
+  cancelHint: '⚠ Bạn chưa bấm Cho phép. Hãy bấm lại nút "✓ Cho phép chia sẻ màn hình" bên trên để tiếp tục.',
+  retryHint: '⚠ Chưa bắt đầu được chia sẻ màn hình — hãy bấm lại "✓ Cho phép chia sẻ màn hình".',
+  insecureHint: '⚠ Trang đang mở qua HTTP không bảo mật nên trình duyệt chặn nút chia sẻ màn hình. Hãy mở bằng link HTTPS (robotics.tpsmindx.com).',
+  unsupportedHint: '⚠ Trình duyệt trên thiết bị này không hỗ trợ chia sẻ màn hình web (getDisplayMedia). Thử mở bằng trình duyệt hỗ trợ hoặc dùng chế độ Chiếu màn hình từ máy thầy.',
   liveChip: 'Đang chia sẻ màn hình',
   previewStop: '⏹ Dừng xem',
   previewClose: '✕ Đóng',
@@ -383,13 +385,17 @@
 
    if (!supported()) {
     reportedUnsupported = true;
-    hidePrompt();
     hideChip();
     emitFrame({
      unsupported: true,
      seq: ++seq,
      at: Date.now()
     });
+    if (wanted) {
+     showPrompt(window.isSecureContext === false ? TEXT.insecureHint : TEXT.unsupportedHint);
+    } else {
+     hidePrompt();
+    }
     return;
    }
 
@@ -406,20 +412,33 @@
 
    let mediaStream = null;
    try {
-    mediaStream = await navigator.mediaDevices.getDisplayMedia(DISPLAY_CONSTRAINTS);
+    try {
+     mediaStream = await navigator.mediaDevices.getDisplayMedia(DISPLAY_CONSTRAINTS);
+    } catch (firstErr) {
+     if (isUserCancelError(firstErr)) throw firstErr;
+     const name = firstErr && typeof firstErr.name === 'string' ? firstErr.name : '';
+     if (firstErr instanceof TypeError || name === 'OverconstrainedError') {
+      mediaStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+     } else {
+      throw firstErr;
+     }
+    }
    } catch (err) {
     starting = false;
     if (destroyed) return;
 
     if (isUnsupportedError(err)) {
      reportedUnsupported = true;
-     hidePrompt();
-     hideChip();
      emitFrame({
       unsupported: true,
       seq: ++seq,
       at: Date.now()
      });
+     if (wanted) {
+      showPrompt(window.isSecureContext === false ? TEXT.insecureHint : TEXT.unsupportedHint);
+     } else {
+      hidePrompt();
+     }
      return;
     }
 
@@ -522,7 +541,6 @@
    }
 
    if (!supported()) {
-    hidePrompt();
     hideChip();
     if (!reportedUnsupported) {
      reportedUnsupported = true;
@@ -532,12 +550,13 @@
       at: Date.now()
      });
     }
+    showPrompt(window.isSecureContext === false ? TEXT.insecureHint : TEXT.unsupportedHint);
     return;
    }
 
    if (reportedUnsupported) {
-    hidePrompt();
     hideChip();
+    showPrompt(window.isSecureContext === false ? TEXT.insecureHint : TEXT.unsupportedHint);
     return;
    }
 
@@ -554,11 +573,24 @@
    showPrompt();
   }
 
+  const onFocusCheck = () => {
+   if (destroyed || !wanted || capturing || starting) return;
+   if (promptEl && promptEl.hidden) showPrompt(TEXT.cancelHint);
+  };
+  if (typeof window !== 'undefined') {
+   window.addEventListener('focus', onFocusCheck);
+   document.addEventListener('visibilitychange', onFocusCheck);
+  }
+
   function destroy() {
    if (destroyed) return;
    destroyed = true;
    wanted = false;
    starting = false;
+   if (typeof window !== 'undefined') {
+    window.removeEventListener('focus', onFocusCheck);
+    document.removeEventListener('visibilitychange', onFocusCheck);
+   }
    stopCapture(false);
 
    if (promptEl) promptEl.remove();

@@ -1165,3 +1165,7 @@
 .ov-pill-warn::before {
  background: #d97706;
 }
+
+.ov-slide-ask-mon { margin-top: 8px; padding: 6px 12px; min-height: 32px; border-radius: 8px; border: 1px solid #86bdfa; background: #e8f3ff; color: #0e4f94; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ov-slide-ask-mon:hover { background: #d4e9ff; border-color: #2e92f7; }
+.ov-slide-ask-mon[hidden] { display: none; }

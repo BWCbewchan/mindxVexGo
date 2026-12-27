@@ -146,8 +146,8 @@ function write(key:string,name:string,value:unknown){
  }catch{}
 }
 function persist(slot:Slot){
- const {key,admin,client,revision,job,seen,sim,slide,modeDrafts,locked,fullscreen}=slot;
- write(key,'session.json',{key,admin,client,revision,job,seen:[...seen],sim:sim?{mode:sim.mode,mapId:sim.mapId,runId:0,stopId:0,customBoard:sim.customBoard}:undefined,slide:slide||null,modeDrafts,locked:!!locked,fullscreen:!!fullscreen});
+ const {key,admin,client,revision,job,seen,sim,slide,modeDrafts,locked,fullscreen,screenActive,monitorWanted}=slot;
+ write(key,'session.json',{key,admin,client,revision,job,seen:[...seen],sim:sim?{mode:sim.mode,mapId:sim.mapId,runId:0,stopId:0,customBoard:sim.customBoard}:undefined,slide:slide||null,modeDrafts,locked:!!locked,fullscreen:!!fullscreen,screenActive:!!screenActive,monitorWanted:!!monitorWanted});
  slots.set(key,slot);
 }
 function snapshot(key:string,n:number):Snapshot|null{
@@ -428,7 +428,7 @@ export async function POST(req:Request){
    const active=!!d.active;
    slot.screenActive=active;
    if(!active)slot.screenRtc=undefined;
-   slots.set(slot.key,slot);
+   persist(slot);
    return reply({screenActive:active});
   }
   if(d.action==='monitor'){
@@ -438,7 +438,7 @@ export async function POST(req:Request){
     slot.monitorFrame=null;
     try{rmSync(join(folder(slot.key),'monitor-frame.json'),{force:true})}catch{}
    }
-   slots.set(slot.key,slot);
+   persist(slot);
    return reply({monitorWanted:enabled});
   }
   if(d.action==='rtc_screen_host'){
