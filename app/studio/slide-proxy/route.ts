@@ -222,6 +222,15 @@ function extractCookieHeader(headers: Headers): string | undefined {
   return pairs.length ? pairs.join('; ') : undefined;
 }
 
+function isDriveDownloadDisabledHtml(html: string): boolean {
+  return (
+    html.includes("hasn&#39;t given you permission to download") ||
+    html.includes("hasn't given you permission to download") ||
+    html.includes("Can&#39;t download file") ||
+    html.includes("Can't download file")
+  );
+}
+
 function jsonError(error: string, status: number, extra?: Record<string, unknown>) {
   return Response.json({ error, ...extra }, { status, headers: { 'Cache-Control': 'no-store' } });
 }
@@ -354,6 +363,9 @@ async function fetchPdfResponse(
 
   if (bufferingDriveHtml) {
     const html = new TextDecoder().decode(output);
+    if (isDriveDownloadDisabledHtml(html)) {
+      return jsonError('download-disabled', 403);
+    }
     const confirmUrl = extractGoogleDriveConfirmUrl(html, finalCheck.url);
     if (!confirmUrl) {
       return jsonError('not-pdf', 415);

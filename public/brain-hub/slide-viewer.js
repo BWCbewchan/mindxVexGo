@@ -7,6 +7,7 @@
  const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
  const PDFJS_LOAD_TIMEOUT_MS = 8000;
  const PDF_DOC_TIMEOUT_MS = 15000;
+ const MAX_UPLOAD_PDF_BYTES = 25 * 1024 * 1024;
  const THUMB_W = 360;
  const THUMB_H = 220;
  const THUMB_QUALITY = 0.58;
@@ -32,6 +33,18 @@
  function analyzeSlideUrl(raw) {
   const url = safeUrl(raw);
   if (!url) return null;
+
+  // Local uploaded PDF via /studio/slide-upload?id=...
+  if (url.startsWith('/studio/slide-upload?')) {
+   return {
+    url,
+    kind: 'pdf',
+    badge: 'PDF',
+    embedUrl: url,
+    altUrl: url
+   };
+  }
+
   const lower = url.toLowerCase();
   const absUrl = url.startsWith('/') ? (location.origin + url) : url;
   const enc = encodeURIComponent(absUrl);
@@ -107,6 +120,10 @@
  function resolvePdfProxyUrl(rawUrl) {
   const url = safeUrl(rawUrl);
   if (!url) return null;
+
+  // Local uploaded PDF is same-origin, load directly without proxy
+  if (url.startsWith('/studio/slide-upload?')) return url.split('#')[0];
+
   const lower = url.toLowerCase();
 
   // PowerPoint & Canva always use iframe viewer
@@ -144,6 +161,7 @@
  }
 
  function deriveTitle(url) {
+  if (typeof url === 'string' && url.startsWith('/studio/slide-upload?')) return 'Slide PDF';
   try {
    const u = new URL(url, location.origin);
    const seg = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '');
@@ -172,14 +190,26 @@
  }
 
  /* =========================================================
-    Lazy PDF.js v3.11.174 (UMD) Loader
+    Lazy PDF.js v3.11.174 (UMD) Loader + Same-Origin Blob Worker
     ========================================================= */
  let pdfJsPromise = null;
+ let pdfWorkerBlobUrl = null;
+
+ function getPdfWorkerSrc() {
+  if (pdfWorkerBlobUrl) return pdfWorkerBlobUrl;
+  try {
+   const blob = new Blob([`importScripts(${JSON.stringify(PDFJS_WORKER_URL)});`], { type: 'application/javascript' });
+   pdfWorkerBlobUrl = URL.createObjectURL(blob);
+   return pdfWorkerBlobUrl;
+  } catch {
+   return PDFJS_WORKER_URL;
+  }
+ }
 
  function loadPdfJs() {
   if (window.pdfjsLib) {
-   if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+   if (window.pdfjsLib.GlobalWorkerOptions) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = getPdfWorkerSrc();
    }
    return Promise.resolve(window.pdfjsLib);
   }
@@ -204,7 +234,7 @@
     clearTimeout(timer);
     if (window.pdfjsLib) {
      if (window.pdfjsLib.GlobalWorkerOptions) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = getPdfWorkerSrc();
      }
      resolve(window.pdfjsLib);
     } else {
@@ -250,6 +280,31 @@
 
   const body = document.createElement('div');
   body.className = 'slide-modal-body';
+
+  // 1-Click Local PDF Upload + Drag & Drop
+  const uploadBox = document.createElement('div');
+  uploadBox.className = 'slide-upload-box';
+
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.pdf,application/pdf';
+  fileInput.className = 'slide-upload-input';
+  fileInput.hidden = true;
+
+  const uploadBtn = document.createElement('button');
+  uploadBtn.type = 'button';
+  uploadBtn.className = 'slide-upload-btn';
+  uploadBtn.textContent = '📂 Chọn file PDF từ máy (theo dõi lướt realtime 100%)';
+
+  const uploadHint = document.createElement('span');
+  uploadHint.className = 'slide-upload-hint';
+  uploadHint.textContent = 'Hoặc kéo thả file .pdf vào đây (tối đa 25 MB)';
+
+  const uploadStatus = document.createElement('div');
+  uploadStatus.className = 'slide-upload-status';
+  uploadStatus.hidden = true;
+
+  uploadBox.append(fileInput, uploadBtn, uploadHint, uploadStatus);
 
   const urlField = document.createElement('label');
   urlField.className = 'slide-field';
@@ -389,13 +444,97 @@
    close();
   }
 
+  let uploading = false;
+
+  function setUploadStatus(text, state) {
+   uploadStatus.textContent = text || '';
+   uploadStatus.hidden = !text;
+   uploadStatus.classList.toggle('is-busy', state === 'busy');
+   uploadStatus.classList.toggle('is-ok', state === 'ok');
+   uploadStatus.classList.toggle('is-err', state === 'err');
+  }
+
+  async function uploadPdfFile(file) {
+   if (!file || uploading) return;
+   const name = file.name || 'slide.pdf';
+   const looksPdf = file.type === 'application/pdf' || /\.pdf$/i.test(name);
+   if (!looksPdf) {
+    setUploadStatus('Chỉ hỗ trợ tệp định dạng PDF (.pdf).', 'err');
+    return;
+   }
+   if (file.size > MAX_UPLOAD_PDF_BYTES) {
+    setUploadStatus('File PDF vượt quá giới hạn 25 MB. Vui lòng nén nhỏ hơn rồi thử lại.', 'err');
+    return;
+   }
+
+   uploading = true;
+   uploadBtn.disabled = true;
+   sendBtn.disabled = true;
+   errorEl.hidden = true;
+   setUploadStatus(`Đang tải lên ${name}…`, 'busy');
+
+   try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch('/studio/slide-upload', { method: 'POST', body: fd });
+    let data = null;
+    try { data = await res.json(); } catch {}
+    if (!res.ok || !data?.url) {
+     const msg = data?.error
+      || (res.status === 413 ? 'File PDF vượt quá giới hạn 25 MB.' : (res.status === 400 || res.status === 415 ? 'File không phải định dạng PDF hợp lệ.' : 'Không tải được file lên máy chủ. Vui lòng thử lại.'));
+     setUploadStatus(msg, 'err');
+     return;
+    }
+
+    urlInput.value = data.url;
+    const uploadedTitle = String(data.title || '').trim() || name.replace(/\.pdf$/i, '');
+    if (!titleInput.value.trim() && uploadedTitle) {
+     titleInput.value = uploadedTitle.slice(0, 80);
+    }
+    updateKind();
+    errorEl.hidden = true;
+    setUploadStatus(`✓ Đã tải "${uploadedTitle}" — sẵn sàng chiếu & theo dõi realtime!`, 'ok');
+   } catch {
+    setUploadStatus('Lỗi kết nối khi tải file PDF. Vui lòng thử lại.', 'err');
+   } finally {
+    uploading = false;
+    uploadBtn.disabled = false;
+    sendBtn.disabled = false;
+    fileInput.value = '';
+   }
+  }
+
+  uploadBtn.onclick = () => { if (!uploading) fileInput.click(); };
+  fileInput.addEventListener('change', () => {
+   const file = fileInput.files?.[0];
+   if (file) uploadPdfFile(file);
+  });
+
+  uploadBox.addEventListener('dragenter', e => {
+   e.preventDefault();
+   if (!uploading) uploadBox.classList.add('is-dragover');
+  });
+  uploadBox.addEventListener('dragover', e => {
+   e.preventDefault();
+   if (!uploading) uploadBox.classList.add('is-dragover');
+  });
+  uploadBox.addEventListener('dragleave', e => {
+   if (!uploadBox.contains(e.relatedTarget)) uploadBox.classList.remove('is-dragover');
+  });
+  uploadBox.addEventListener('drop', e => {
+   e.preventDefault();
+   uploadBox.classList.remove('is-dragover');
+   const file = e.dataTransfer?.files?.[0];
+   if (file) uploadPdfFile(file);
+  });
+
   sendBtn.onclick = submit;
   urlInput.addEventListener('input', () => { errorEl.hidden = true; updateKind(); });
   urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
   titleInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
 
   foot.append(clearBtn, cancelBtn, sendBtn);
-  body.append(urlField, titleField, followOpt, errorEl, hintEl);
+  body.append(uploadBox, urlField, titleField, followOpt, errorEl, hintEl);
   if (recent.length) body.append(recentWrap);
   box.append(head, body, foot);
   overlay.append(box);
@@ -438,6 +577,8 @@
   // PDF.js state
   let pdfDoc = null;
   let pdfLoadingTask = null;
+  let pdfFetchCtrl = null;
+  let iframeFallbackReason = '';
   let totalPages = 0;
   let currentPage = 1;
   let defaultRatio = 16 / 9;
@@ -648,8 +789,17 @@
   loadingEl.hidden = true;
   loadingEl.innerHTML = '<span class="slide-pdf-spinner" aria-hidden="true"></span><span>Đang tải slide…</span>';
 
+  let noticeEl = null;
+  if (role === 'teacher') {
+   noticeEl = document.createElement('div');
+   noticeEl.className = 'slide-stage-notice';
+   noticeEl.setAttribute('role', 'status');
+   noticeEl.hidden = true;
+  }
+
   body.append(iframe, pdfView, singleControls, loadingEl);
-  stage.append(bar, body);
+  if (noticeEl) stage.append(bar, noticeEl, body);
+  else stage.append(bar, body);
   (container || document.body).append(stage);
 
   /* ---------- Thumbnail Capture & Continuous Progress Reporting ---------- */
@@ -909,6 +1059,17 @@
   }
 
   /* ---------- UI Synchronization ---------- */
+  function syncNoticeUI() {
+   if (!noticeEl) return;
+   if (!usingPdf && iframeFallbackReason === 'drive-no-download' && current && !stage.hidden) {
+    noticeEl.textContent = '⚠ File Google Drive đang bật "Chặn tải xuống" nên không đọc được vị trí cuộn của học viên. Để xem từng máy lướt realtime, bấm "📑 Đổi slide" rồi chọn "📂 Tải file PDF từ máy" hoặc bật quyền tải xuống trên Google Drive.';
+    noticeEl.hidden = false;
+   } else {
+    noticeEl.textContent = '';
+    noticeEl.hidden = true;
+   }
+  }
+
   function syncFollowUI() {
    if (role === 'teacher') {
     if (!followBtn) return;
@@ -1033,6 +1194,10 @@
    thumbCache.clear();
    pageEls = [];
    pdfPagesEl.replaceChildren();
+   if (pdfFetchCtrl) {
+    try { pdfFetchCtrl.abort(); } catch {}
+    pdfFetchCtrl = null;
+   }
    if (pdfLoadingTask) {
     try { pdfLoadingTask.destroy(); } catch {}
     pdfLoadingTask = null;
@@ -1393,6 +1558,7 @@
    syncFollowUI();
    syncToolbarButtons();
    syncNavUI();
+   syncNoticeUI();
    emitProgressNow({ force: resetPage });
   }
 
@@ -1400,6 +1566,7 @@
    if (!pdfDoc) return;
    manualIframe = false;
    usingPdf = true;
+   iframeFallbackReason = '';
    if (totalPages > 0) {
     currentPage = Math.max(1, Math.min(totalPages, currentPage));
    }
@@ -1411,6 +1578,7 @@
    syncFollowUI();
    syncToolbarButtons();
    syncNavUI();
+   syncNoticeUI();
    if (viewMode === 'single') {
     applySinglePageVisibility();
     renderWindow(loadSeq, { force: true });
@@ -1431,22 +1599,64 @@
 
   /* ---------- Smart PDF Loader with Automatic Iframe Fallback ---------- */
   async function loadPdfDocument(proxyUrl, seq) {
+   iframeFallbackReason = '';
+   syncNoticeUI();
    loadingEl.hidden = false;
    iframe.hidden = true;
    pdfView.hidden = true;
    singleControls.hidden = true;
    modeBtn.hidden = true;
-   // Allow switching to iframe early if student doesn't want to wait
+   // Allow switching to iframe early if teacher doesn't want to wait
    switchBtn.hidden = false;
    switchBtn.textContent = '🔄 Trình xem gốc';
    switchBtn.title = 'Mở bằng trình xem gốc (iframe)';
 
    let doc = null;
    try {
-    const pdfjsLib = await loadPdfJs();
+    // Load PDF.js script in parallel with fetching PDF bytes so 403/415 falls back fast
+    const libPromise = loadPdfJs().then(lib => ({ lib }), err => ({ err }));
+
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    pdfFetchCtrl = ctrl;
+    let fetchTimer = null;
+    const fetchOpts = ctrl
+     ? { signal: ctrl.signal }
+     : (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+      ? { signal: AbortSignal.timeout(PDF_DOC_TIMEOUT_MS) }
+      : {});
+
+    let res;
+    try {
+     if (ctrl) {
+      fetchTimer = setTimeout(() => { try { ctrl.abort(); } catch {} }, PDF_DOC_TIMEOUT_MS);
+     }
+     res = await fetch(proxyUrl, fetchOpts);
+    } finally {
+     clearTimeout(fetchTimer);
+     if (pdfFetchCtrl === ctrl) pdfFetchCtrl = null;
+    }
+
     if (destroyed || seq !== loadSeq) return;
 
-    const loadingTask = pdfjsLib.getDocument({ url: proxyUrl });
+    if (!res.ok) {
+     let errBody = null;
+     try { errBody = await res.json(); } catch {}
+     if (res.status === 403 && errBody?.error === 'download-disabled') {
+      iframeFallbackReason = 'drive-no-download';
+     }
+     throw new Error('PDF fetch status ' + res.status);
+    }
+
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (destroyed || seq !== loadSeq) return;
+    if (!bytes.byteLength) throw new Error('Empty PDF bytes');
+
+    const libRes = await libPromise;
+    if (destroyed || seq !== loadSeq) return;
+    if (libRes.err || !libRes.lib) throw libRes.err || new Error('PDF.js unavailable');
+    const pdfjsLib = libRes.lib;
+
+    const loadingTask = pdfjsLib.getDocument({ data: bytes });
     pdfLoadingTask = loadingTask;
 
     let docTimer = null;
@@ -1483,6 +1693,7 @@
     }
 
     pdfDoc = doc;
+    iframeFallbackReason = '';
     totalPages = doc.numPages;
     const mirrorSeedPage = (role === 'teacher' && !current?.follow && lastMirroredProgress)
      ? (parseInt(lastMirroredProgress.page, 10) || 1)
@@ -1573,6 +1784,7 @@
     syncFollowUI();
     syncToolbarButtons();
     syncNavUI();
+    syncNoticeUI();
 
     if (role === 'teacher') {
      lastTeacherPageKey = `${current.url}|${currentPage}|${totalPages}`;
@@ -1778,6 +1990,7 @@
     loadSeq++;
     cleanupPdf();
     clearMirrorState();
+    iframeFallbackReason = '';
     current = null;
     currentInfo = null;
     wasFollowing = false;
@@ -1790,6 +2003,7 @@
     stage.classList.remove('is-following');
     pdfView.classList.remove('is-locked-scroll');
     if (followBannerEl) followBannerEl.hidden = true;
+    syncNoticeUI();
     stage.hidden = true;
     if (role !== 'teacher') document.body.classList.remove('student-slide-mode');
     return;
@@ -1889,6 +2103,8 @@
    const seq = ++loadSeq;
    cleanupPdf();
    clearMirrorState();
+   iframeFallbackReason = '';
+   syncNoticeUI();
    useAlt = false;
    savedViewModeBeforeFollow = 'scroll';
    wasFollowing = isStudentFollowing();
@@ -1918,6 +2134,8 @@
     loadSeq++;
     cleanupPdf();
     clearMirrorState();
+    iframeFallbackReason = '';
+    syncNoticeUI();
     current = null;
     currentInfo = null;
     wasFollowing = false;

@@ -151,6 +151,19 @@ function lookup(key:string){
    const snap=snapshot(key,slot.revision);
    if(snap)slot.draft=snap.content;
   }
+  try{
+   const spPath=join(folder(key),'slide-progress.json');
+   if(existsSync(spPath)){
+    const loaded=JSON.parse(readFileSync(spPath,'utf8'));
+    if(loaded&&typeof loaded==='object'){
+     const validated=validSlideProgress(loaded);
+     if(validated){
+      if(typeof loaded.at==='number'&&Number.isFinite(loaded.at))validated.at=loaded.at;
+      slot.slideProgress=validated;
+     }
+    }
+   }
+  }catch{}
   slots.set(key,slot);
   return slot;
  }catch{return}
@@ -351,7 +364,11 @@ export async function POST(req:Request){
    if(d.slide&&!slide)return reply({},422);
    const prevUrl=slot.slide?.url||'';
    const nextUrl=slide?.url||'';
-   const slideProgress=!slide||prevUrl!==nextUrl?null:(slot.slideProgress||null);
+   const resetProgress=!slide||prevUrl!==nextUrl;
+   const slideProgress=resetProgress?null:(slot.slideProgress||null);
+   if(resetProgress){
+    try{rmSync(join(folder(slot.key),'slide-progress.json'),{force:true})}catch{}
+   }
    persist({...slot,slide,slideProgress});
    return reply({slide});
   }
@@ -443,6 +460,7 @@ export async function POST(req:Request){
     progress.thumb=prev.thumb;
    }
    slot.slideProgress=progress;
+   write(slot.key,'slide-progress.json',slot.slideProgress);
   }
   slot.activeAt=now;
   if(slot.studentState==='offline')slot.studentState='active';

@@ -2189,3 +2189,17 @@ body.student.student-is-fs.student-slide-mode .slide-stage.is-student { top: 0; 
 .slide-follow-choice[data-follow="true"].is-selected, .slide-follow-choice[data-follow="true"][aria-checked="true"] { background: #f3eeff; border-color: #7c3aed; box-shadow: 0 0 0 1px #7c3aed; }
 .slide-follow-choice[data-follow="true"].is-selected b, .slide-follow-choice[data-follow="true"][aria-checked="true"] b { color: #5b21b6; }
 @media (max-width: 520px) { .slide-follow-opt[role="radiogroup"] { grid-template-columns: 1fr; } }
+
+.slide-upload-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border: 1.5px dashed #8cbef2; border-radius: 11px; background: #f2f8ff; text-align: center; transition: border-color .14s ease, background .14s ease; }
+.slide-upload-box.is-dragover { border-color: #2e92f7; background: #e2f0ff; }
+.slide-upload-input { display: none; }
+.slide-upload-btn { background: #2e92f7; color: #fff; border-color: #1e7fe2; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+.slide-upload-btn:hover { background: #197ce0; border-color: #156ec8; }
+.slide-upload-hint { font-size: 11.5px; color: #546e8a; }
+.slide-upload-status { font-size: 12px; font-weight: 600; margin: 0; }
+.slide-upload-status[hidden] { display: none; }
+.slide-upload-status.is-busy { color: #15538f; }
+.slide-upload-status.is-ok { color: #0b6e49; }
+.slide-upload-status.is-err { color: #c52238; }
+.slide-stage-notice { padding: 7px 14px; background: #fff4d6; color: #7a4208; border-bottom: 1px solid #f2d28b; font-size: 12.5px; font-weight: 600; line-height: 1.4; flex: none; }
+.slide-stage-notice[hidden] { display: none; }
