@@ -515,7 +515,11 @@
   openTabBtn.title = 'Mở trong tab mới';
   openTabBtn.textContent = '↗ Tab mới';
 
-  tools.append(modeBtn, switchBtn, openTabBtn);
+  if (role === 'teacher') {
+   tools.append(modeBtn, switchBtn, openTabBtn);
+  } else {
+   tools.append(modeBtn);
+  }
 
   let followBtn = null;
   let followBannerEl = null;

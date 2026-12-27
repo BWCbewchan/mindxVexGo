@@ -2082,3 +2082,6 @@ body.student.student-pseudo-fs .slide-stage.is-student {
     padding: 10px 6px;
   }
 }
+
+body.student.student-is-fs.student-slide-mode > header { display: none; }
+body.student.student-is-fs.student-slide-mode .slide-stage.is-student { top: 0; }

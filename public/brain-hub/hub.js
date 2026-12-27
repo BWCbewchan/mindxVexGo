@@ -25,13 +25,13 @@ if(document.body.classList.contains('student')){
  document.body.append(pseudoExitBtn);
  function syncStudentFsUI(){
   const active=isStudentFs();
-  const pseudo=document.body.classList.contains('student-pseudo-fs')&&!fsEl();
-  pseudoExitBtn.hidden=!pseudo;
+  document.body.classList.toggle('student-is-fs',active);
+  pseudoExitBtn.hidden=true;
   if(studentFull){
-   studentFull.hidden=false;
-   studentFull.title=active?'Thoát toàn màn hình':'Toàn màn hình';
+   studentFull.hidden=active;
+   studentFull.title='Toàn màn hình';
    studentFull.setAttribute('aria-label',studentFull.title);
-   studentFull.innerHTML=active?'⤢ <b>Thoát</b>':'⛶ <b>Toàn màn hình</b>';
+   studentFull.innerHTML='⛶ <b>Toàn màn hình</b>';
   }
  }
  async function enterStudentFs(){
