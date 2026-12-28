@@ -302,7 +302,7 @@
       return new XMLSerializer().serializeToString(doc);
     };
     // Keep the native variable and procedure callbacks on their own rows.
-    let expanded = false;
+    let expanded = true;
     function syncLogic() {
       const tree = document.querySelector('.blocklyToolboxContents');
       if (!tree) return;
@@ -514,7 +514,7 @@
             throw Error('Khối lệnh không tương thích');
           const prev=JSON.parse(project.getFileContentString());
           if(JSON.stringify(prev.rconfig)!==JSON.stringify(data.rconfig)){
-            await project.loadProjectData(content,null);
+            await project.loadProjectData(JSON.stringify({...prev,...data}),null);
             await new Promise(resolve=>setTimeout(resolve,350));
           }
           const ws=workspace();
@@ -557,7 +557,7 @@
           if(interpreter.isRunning||pending||controllerDeviceActive||Date.now()<stopUntil)throw Error('Dừng chương trình trước khi mở bài');
           const data=JSON.parse(content);
           if(data.platform!=='GO'||typeof data.workspace!=='string')throw Error('Bài không phù hợp');
-          await project.loadProjectData(content,null);
+          await project.loadProjectData(JSON.stringify({...JSON.parse(project.getFileContentString()),...data}),null);
         },
         connected:()=>!!hw&&hw.getConnectionState()===hardware.BrainConnectionState.Connected,
         running:()=>!!interpreter.isRunning||pending,
@@ -825,8 +825,19 @@
   const isBrainBay = new URLSearchParams(location.search).has('brainBay');
   let last = '', mobileInitialized = false;
   if(isBrainBay){
+    let tabletZoomApplied = false;
     const syncBayMobile = ()=>{
-      if(!workspace())return;
+      const ws = workspace();
+      if(!ws)return;
+      if(!tabletZoomApplied){
+        tabletZoomApplied = true;
+        try{
+          if(window.matchMedia?.('(pointer: coarse)')?.matches && innerWidth >= 720 && innerHeight >= 520 && typeof ws.setScale === 'function' && (ws.scale || 0.675) < 0.82){
+            ws.setScale(0.84);
+            B.svgResize(ws);
+          }
+        }catch{}
+      }
       const mobile = innerWidth <= 700;
       if(mobile !== mobileInitialized){controllers.getCurrentMainController().setAutoCollapse(mobile);mobileInitialized=mobile;}
     };

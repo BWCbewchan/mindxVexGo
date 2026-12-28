@@ -55,7 +55,7 @@ type MonitorFrame={thumb?:string,w?:number,h?:number,seq:number,unsupported?:boo
 type RtcSignal={offer?:string,answer?:string,hostIce:string[],guestIce:string[],epoch:number};
 type ModeDrafts={real?:string,virtual?:string};
 type Snapshot={revision:number,at:number,actor:string,content:string};
-type Slot={key:string,modernBlocks?:boolean,runLocked?:boolean,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,slide?:SlideState|null,slideProgress?:SlideProgress|null,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal,screenActive?:boolean,screenRtc?:RtcSignal,monitorWanted?:boolean,monitorFrame?:MonitorFrame|null};
+type Slot={key:string,modernBlocks?:boolean,runLocked?:boolean,control?:Control,activeAt?:number,draft?:string,revision?:number,admin:string,client:string,rehydrated?:boolean,rehydratedByStudent?:boolean,job?:{id:string,content:string},seen:Set<string>,sim?:SimState,slide?:SlideState|null,slideProgress?:SlideProgress|null,modeDrafts?:ModeDrafts,locked?:boolean,fullscreen?:boolean,studentState?:'active'|'away'|'offline',rtc?:RtcSignal,screenActive?:boolean,screenRtc?:RtcSignal,monitorWanted?:boolean,monitorFrame?:MonitorFrame|null};
 function validSlide(raw:unknown):SlideState|null{
  if(!raw||typeof raw!=='object')return null;
  const obj=raw as Record<string,unknown>;
@@ -111,7 +111,7 @@ function validMonitorFrame(raw:unknown):MonitorFrame|null{
  return result;
 }
 const defaultSim=():SimState=>({mode:'real',mapId:'straight',runId:0,stopId:0});
-const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',rconfig:[],workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
+const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',appVersion:'4.0.1',minVersion:'4.0.0',fileFormat:'1.2.0',sdkVersion:'20230818.11.00.00',rconfig:[],slot:1,target:'Physical',workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
 // Only durable lesson data crosses a restart. Hardware grants and commands stay in memory.
 let resolvedDataDir:string|null=null;
 function baseDataDir(){
@@ -264,10 +264,10 @@ export async function POST(req:Request){
  const id=d.action==='create'?randomUUID():d.key;
  if(typeof id!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(id))return reply({},400);
  try{
-  for(let attempt=0;attempt<5;attempt++){
+  for(let attempt=0;attempt<8;attempt++){
    const before=await db.load(id);
    if(before?.payload===null)return reply({closed:true},410);
-   if(!before&&d.action!=='create'&&d.action!=='rehydrate')return reply({},410);
+   if(!before&&d.action!=='create'&&d.action!=='rehydrate'&&d.action!=='student_rehydrate')return reply({},410);
    if(before){
     const restored=JSON.parse(before.payload!);
     restored.seen=new Set(restored.seen);
@@ -284,6 +284,7 @@ export async function POST(req:Request){
    const result=await pending;
    if(!result.ok||payload===before?.payload)return result;
    if(await db.commit(id,before,payload))return result;
+   if(attempt<7)await new Promise(r=>setTimeout(r,15+Math.floor(Math.random()*35)));
   }
   return reply({},503);
  }catch(error){
@@ -304,7 +305,7 @@ export async function POST(req:Request){
   const modeDrafts:ModeDrafts={};
   if(hasDraft)modeDrafts[initMode]=d.draft;
   if(validDraft(d.otherDraft))modeDrafts[initMode==='virtual'?'real':'virtual']=d.otherDraft;
-  const slot:Slot={key,modernBlocks:d.modernBlocks!==false,admin,client:'',seen:new Set(),sim:initSim,slide:validSlide(d.slide),modeDrafts,...(hasDraft?{draft:d.draft,revision:1}:{})};
+  const slot:Slot={key,modernBlocks:d.modernBlocks!==false,runLocked:!!d.runLocked,locked:!!d.locked,fullscreen:!!d.fullscreen,monitorWanted:!!d.monitorWanted,admin,client:'',seen:new Set(),sim:initSim,slide:validSlide(d.slide),modeDrafts,...(hasDraft?{draft:d.draft,revision:1}:{})};
   if(hasDraft)write(key,'1.json',{revision:1,at:now,actor:'Giáo viên',content:d.draft});
   persist(slot);
   return reply({key,admin,...qr});
@@ -313,7 +314,10 @@ export async function POST(req:Request){
   if(typeof d.key!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(d.key))return reply({},400);
   if(typeof d.admin!=='string'||d.admin.length<16||closedKeys.has(d.key))return reply({},410);
   let existing=db?slots.get(d.key):lookup(d.key);
-  if(existing&&existing.admin!==d.admin)return reply({},403);
+  if(existing&&existing.admin&&existing.admin!==d.admin)return reply({},403);
+  if(existing&&!existing.admin&&existing.rehydratedByStudent){
+   existing.admin=d.admin;existing.rehydratedByStudent=false;persist(existing);
+  }
   if(!existing){
    const hasDraft=validDraft(d.draft);
    const mode=d.mode==='virtual'?'virtual':'real';
@@ -323,7 +327,7 @@ export async function POST(req:Request){
    if(hasDraft)modeDrafts[mode]=d.draft;
    existing={
     key:d.key,modernBlocks:d.modernBlocks!==false,admin:d.admin,client:typeof d.client==='string'?d.client:'',rehydrated:true,seen:new Set(),
-    sim,slide:validSlide(d.slide),modeDrafts,runLocked:!!d.runLocked,locked:!!d.locked,fullscreen:!!d.fullscreen,
+    sim,slide:validSlide(d.slide),modeDrafts,runLocked:!!d.runLocked,locked:!!d.locked,fullscreen:!!d.fullscreen,monitorWanted:!!d.monitorWanted,screenActive:!!d.screenActive,
     ...(hasDraft?{draft:d.draft,revision:Math.max(1,Number(d.revision)||1)}:{})
    };
    if(hasDraft)write(d.key,existing.revision+'.json',{revision:existing.revision,at:now,actor:'Giáo viên',content:d.draft});
@@ -331,10 +335,34 @@ export async function POST(req:Request){
   }
   return reply({ok:true,revision:existing.revision||0});
  }
+ if(d.action==='student_rehydrate'){
+  if(typeof d.key!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(d.key))return reply({},400);
+  if(typeof d.client!=='string'||!/^[0-9a-f]{48}$/.test(d.client))return reply({},403);
+  if(closedKeys.has(d.key))return reply({closed:true},410);
+  let existing=db?slots.get(d.key):lookup(d.key);
+  if(existing){
+   if(!existing.client&&existing.rehydrated){existing.client=d.client;existing.rehydrated=false;persist(existing)}
+   if(existing.client!==d.client)return reply({},403);
+   return reply({ok:true,revision:existing.revision||0});
+  }
+  const hasDraft=validDraft(d.draft);
+  const rev=hasDraft?Math.max(1,Number(d.revision)||1):0;
+  const restored:Slot={
+   key:d.key,modernBlocks:true,admin:'',client:d.client,rehydratedByStudent:true,activeAt:now,studentState:'active',
+   seen:new Set(),sim:defaultSim(),modeDrafts:hasDraft?{real:d.draft}:{},
+   ...(hasDraft?{draft:d.draft,revision:rev}:{})
+  };
+  if(hasDraft)write(d.key,rev+'.json',{revision:rev,at:now,actor:'Học viên',content:d.draft});
+  persist(restored);
+  return reply({ok:true,revision:rev});
+ }
  const slot=db?slots.get(d.key):lookup(d.key);
  if(!slot)return reply({closed:closedKeys.has(d.key)},410);
  if(slot.control&&(now-slot.control.beat>4000||now-slot.control.student>5000))slot.control=undefined;
- if(slot.admin===d.admin){
+ if(!slot.admin&&slot.rehydratedByStudent&&typeof d.admin==='string'&&/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.test(d.admin)){
+  slot.admin=d.admin;slot.rehydratedByStudent=false;persist(slot);
+ }
+ if(slot.admin&&slot.admin===d.admin){
 
   if(d.action==='block_style'){
    if(typeof d.modernBlocks!=='boolean')return reply({},400);
@@ -350,7 +378,7 @@ export async function POST(req:Request){
    return reply({runLocked:slot.runLocked});
   }
   if(d.action==='grant'){
-   if(slot.runLocked||slot.locked||slot.sim?.mode==='virtual'||!slot.client||!slot.activeAt||now-slot.activeAt>4000||!slot.draft||slot.control)return reply({},409);
+   if(slot.runLocked||slot.locked||slot.sim?.mode==='virtual'||!slot.client||!slot.activeAt||now-slot.activeAt>18000||!slot.draft||slot.control)return reply({},409);
    slot.control={grant:randomUUID(),nonce:randomUUID(),beat:now,student:now,phase:'ready',stop:false};
    return reply({grant:slot.control.grant});
   }
@@ -414,14 +442,16 @@ export async function POST(req:Request){
     const nextSlot:Slot={...slot,sim,draft:nextDraft,revision:nextRev,modeDrafts};
     write(slot.key,nextRev+'.json',{revision:nextRev,at:now,actor:mode==='virtual'?'Chế độ mô hình ảo':'Chế độ thực tế',content:nextDraft});
     persist(nextSlot);
-    return reply({sim,revision:nextRev});
+    return reply({sim,revision:nextRev,draft:nextDraft});
    }
    persist({...slot,sim,modeDrafts});
    return reply({sim,revision:slot.revision||0});
   }
   if(d.action==='sim_run'||d.action==='sim_stop'){
    const prev=slot.sim||defaultSim();
-   const sim:SimState={...prev,mode:'virtual',runId:d.action==='sim_run'?prev.runId+1:prev.runId,stopId:d.action==='sim_stop'?prev.stopId+1:prev.stopId};
+   const nextRun=d.action==='sim_run'?Math.max(prev.runId+1,Number.isInteger(d.runId)?Number(d.runId):0):prev.runId;
+   const nextStop=d.action==='sim_stop'?Math.max(prev.stopId+1,Number.isInteger(d.stopId)?Number(d.stopId):0):prev.stopId;
+   const sim:SimState={...prev,mode:'virtual',runId:nextRun,stopId:nextStop};
    slot.sim=sim;
    slots.set(slot.key,slot);
    return reply({sim});
@@ -510,10 +540,10 @@ export async function POST(req:Request){
   }
   if(d.action==='clear'&&slot.job?.id===d.id)persist({...slot,job:undefined});
   if(d.action==='read'||d.action==='clear'){
-   const alive=!!slot.activeAt&&now-slot.activeAt<12000&&slot.studentState!=='offline';
+   const alive=!!slot.activeAt&&now-slot.activeAt<18000&&slot.studentState!=='offline';
    const studentState=slot.studentState==='offline'||!alive?'offline':(slot.studentState==='away'?'away':'active');
    return reply({paired:!!slot.client,pairedClient:slot.client,runLocked:!!slot.runLocked,online:alive,studentState,
-    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,slideProgress:slot.slideProgress||null,locked:!!slot.locked,screenActive:!!slot.screenActive,modernBlocks:slot.modernBlocks!==false,monitorWanted:!!slot.monitorWanted,monitorFrame:slot.monitorFrame||null});
+    revision:slot.revision,id:slot.job?.id,content:d.download===slot.job?.id?slot.job?.content:undefined,sim:slot.sim||defaultSim(),slide:slot.slide||null,slideProgress:slot.slideProgress||null,locked:!!slot.locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive,modernBlocks:slot.modernBlocks!==false,monitorWanted:!!slot.monitorWanted,monitorFrame:slot.monitorFrame||null});
   }
  }
  if(typeof d.client!=='string'||!/^[0-9a-f]{48}$/.test(d.client))return reply({},403);
@@ -526,7 +556,9 @@ export async function POST(req:Request){
   const locked=!!slot.locked;
   const c=slot.control;
   // The access request is authenticated by the paired student's client token.
-  if(!slot.activeAt||now-slot.activeAt>=1200)slot.activeAt=now;
+  // Throttle DB heartbeat writes in shared mode to avoid multi-group CAS contention.
+  const beatGap=db?4000:1200;
+  if(!slot.activeAt||now-slot.activeAt>=beatGap)slot.activeAt=now;
   if(!c||locked||slot.runLocked)return reply({allowed:false,runLocked:!!slot.runLocked,sim,slide:slot.slide||null,locked,fullscreen:!!slot.fullscreen,screenActive:!!slot.screenActive,modernBlocks:slot.modernBlocks!==false,monitorWanted:!!slot.monitorWanted});
   if(d.action==='halt'){
    c.stop=true;c.command=undefined;c.nonce=randomUUID();c.phase='stopping';
@@ -601,7 +633,8 @@ export async function POST(req:Request){
   return reply({ok:true});
  }
  if(d.action==='live'){
-  if(!db||!slot.activeAt||now-slot.activeAt>1500)slot.activeAt=now;
+  const liveGap=db?4000:1500;
+  if(!slot.activeAt||now-slot.activeAt>=liveGap)slot.activeAt=now;
   if(slot.studentState==='offline')slot.studentState='active';
   return exchange(slot,d);
  }

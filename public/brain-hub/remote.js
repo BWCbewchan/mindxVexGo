@@ -107,33 +107,42 @@ function studentControls(auth,session,onDisconnect,onSim,virtualCtrl,onLock,p2p,
     if(closed)return;
     if(id===epoch){
      if(/hết hạn|không có quyền/.test(e?.message||'')){
-      if(p2p?.isOpen?.()){
-       goneCount=0;
-       if(Date.now()-lastRehydrateReq>12000){
-        lastRehydrateReq=Date.now();
-        p2p.send({type:'rehydrate_req',client:auth.client});
-       }
-       nextDelay=1500;
-      }else if(e.message.includes('đã đóng phiên')||++goneCount>=18){
+      const explicitlyClosed=e.message.includes('đã đóng phiên')||e.message.includes('không có quyền');
+      if(explicitlyClosed){
        closed=true;
        state.phase='offline';run.disabled=true;halt.disabled=true;
        onDisconnect?.(e.message);
        return;
+      }
+      if(Date.now()-lastRehydrateReq>6000){
+       lastRehydrateReq=Date.now();
+       if(p2p?.isOpen?.())p2p.send({type:'rehydrate_req',client:auth.client});
+      }
+      if(p2p?.isOpen?.()){
+       goneCount=0;
+       nextDelay=4500;
       }else{
-       state={phase:'offline'};run.disabled=true;halt.disabled=true;
-       label.textContent='Đang nối lại với laptop';
-       nextDelay=Math.min(4000,900*goneCount);
+       goneCount=Math.min(goneCount+1,12);
+       state={...state,allowed:false,phase:'offline'};
+       if(state.sim?.mode!=='virtual'){run.disabled=true;halt.disabled=true}
+       label.textContent='⚡ Đang tự nối lại với trạm giáo viên…';
+       nextDelay=Math.min(5000,1000*goneCount);
       }
      }else{
       goneCount=0;
-      if(!p2p?.isOpen?.()){state.phase='offline';run.disabled=true;halt.disabled=true;label.textContent='Mất liên lạc với laptop'}
+      if(!p2p?.isOpen?.()){
+       state={...state,allowed:false,phase:'offline'};
+       if(state.sim?.mode!=='virtual'){run.disabled=true;halt.disabled=true}
+       label.textContent='⚡ Mất liên lạc tạm thời · Đang tự nối lại';
+      }
      }
     }
    }
   }
   }finally{polling=false}
   if(!closed&&document.body.isConnected){
-   const interval=refreshRequested?0:nextDelay??(state.allowed?550:(state.sim?.mode==='virtual'?1200:1500));
+   const p2pIdle=p2p?.isOpen?.()&&!state.allowed;
+   const interval=refreshRequested?0:nextDelay??(state.allowed?550:(p2pIdle?4500:(state.sim?.mode==='virtual'?1800:2000)));
    refreshRequested=false;
    clearTimeout(pollTimer);
    pollTimer=setTimeout(poll,interval);

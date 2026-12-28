@@ -2016,6 +2016,8 @@
    const hasPage = slide.page !== undefined && slide.page !== null;
    const nextPage = Math.max(1, parseInt(slide.page, 10) || 1);
    const sameUrl = !!(current && current.url === slide.url);
+   const prevSlidePage = current ? current.page : null;
+   const prevFollow = current ? !!current.follow : false;
 
    current = {
     url: slide.url,
@@ -2039,7 +2041,8 @@
      syncFollowUI();
      syncToolbarButtons();
      syncNavUI();
-     if (hasPage && nextPage !== currentPage) {
+     const explicitPageChange = hasPage && nextPage !== prevSlidePage && (nextFollow || prevFollow !== nextFollow);
+     if (explicitPageChange && nextPage !== currentPage) {
       goToPage(nextPage, { immediate: true, fromSync: true });
       lastTeacherPageKey = `${current.url}|${currentPage}|${usingPdf ? totalPages : 0}`;
      }

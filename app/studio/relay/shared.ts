@@ -15,7 +15,7 @@ export function sharedRelay(){
  const url=process.env.NEXT_PUBLIC_ROBOTICS_SUPABASE_URL!;
  const headers={apikey:process.env.NEXT_PUBLIC_ROBOTICS_SUPABASE_PUBLISHABLE_KEY!,'x-brain-relay':token,'content-type':'application/json'};
  async function request(query:string,init:RequestInit={}){
-  return fetch(url+'/rest/v1/robotics_hub_sessions?'+query,{...init,headers:{...headers,...init.headers},cache:'no-store',signal:AbortSignal.timeout(4500)});
+  return fetch(url+'/rest/v1/robotics_hub_sessions?'+query,{...init,headers:{...headers,...init.headers},cache:'no-store',signal:AbortSignal.timeout(7000)});
  }
  return {
   async load(id:string):Promise<Row|undefined>{

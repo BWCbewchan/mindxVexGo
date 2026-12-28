@@ -730,8 +730,8 @@ section > iframe:not(.active) { visibility: hidden; pointer-events: none; }
 .student.is-locked iframe { pointer-events: none; }
 .student-lock-shield {
   position: fixed;
-  inset: 48px 0 0 0;
-  z-index: 35;
+  inset: 46px 0 0 0;
+  z-index: 43;
   pointer-events: all;
   cursor: not-allowed;
   display: flex;
@@ -832,7 +832,9 @@ body.student.student-pseudo-fs > header { display: none; }
 }
 .student-fs-card button:hover { background: #197ce0; }
 .student-ended {
-  flex: 1;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
   display: grid;
   place-items: center;
   padding: 24px 16px;
@@ -887,6 +889,53 @@ body.student.student-pseudo-fs > header { display: none; }
   border-radius: 8px;
 }
 .student-ended-card a:hover { background: #197ce0; border-color: #156ec8; }
+.student-ended-dl {
+  margin-top: 4px;
+  min-height: 42px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  background: #0b875b;
+  border: 1px solid #086e4a;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.student-ended-dl:hover { background: #086e4a; border-color: #06583b; }
+.student-recover-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 8px 12px;
+  background: #fff8e6;
+  border-bottom: 1px solid #f3cf82;
+  color: #693c06;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.student-recover-bar span {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.student-recover-bar button {
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.student-recover-bar .recover-yes {
+  background: #0b875b;
+  border-color: #086e4a;
+  color: #fff;
+}
+.student-recover-bar .recover-yes:hover { background: #086e4a; }
+.student-recover-bar .recover-no {
+  background: #fff;
+  border-color: #e2be78;
+  color: #693c06;
+}
 .student header {
   background: var(--go);
   color: white;
@@ -894,11 +943,23 @@ body.student.student-pseudo-fs > header { display: none; }
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 4px 8px;
+  padding: 4px 10px;
+  min-height: 46px;
 }
-.student header span { flex: 1; min-width: 120px; font-size: 13px; overflow-wrap: anywhere; }
+.student header span { flex: 1; min-width: 120px; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
 .student .remote { display: flex; align-items: center; gap: 6px; }
-.student .remote output { font-size: 12px; color: white; font-weight: 500; }
+.student .remote output { font-size: 12.5px; color: white; font-weight: 600; }
+@media (min-width: 720px) {
+  .student header span { font-size: 14.5px; }
+  .student .remote output { font-size: 13.5px; }
+  .student header #run,
+  .student header #halt,
+  .student header #student-fullscreen {
+    font-size: 14px;
+    min-height: 38px;
+    padding: 6px 13px;
+  }
+}
 .student header #run, .student header #halt { margin: 0; }
 .student header #run[hidden], .student header #halt[hidden] { display: none; }
 .student header :is(#run, #halt):disabled { color: #365678; background: #e1efff; }

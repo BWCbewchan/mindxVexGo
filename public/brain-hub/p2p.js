@@ -28,7 +28,7 @@
    return {send:()=>false,isOpen:()=>false,getPath:()=>'',close(){}};
   }
 
-  let pc=null,dc=null,closed=false,open=false,path='',pollTimer=null,failCount=0;
+  let pc=null,dc=null,closed=false,open=false,path='',pollTimer=null,failCount=0,reconnectAttempts=0,signalStartedAt=0;
   let localIce=[],remoteIceSeen=new Set(),remoteSet=false,offerSent=false,answerSent=false,epoch=0,acceptedOffer="";
 
   function setState(nextOpen,nextPath=''){
@@ -43,6 +43,7 @@
    dc.onopen=async()=>{
     if(closed)return;
     clearTimeout(pollTimer);
+    reconnectAttempts=0;
     const p=await detectPath(pc);
     if(!closed&&channel===dc&&channel.readyState==="open")setState(true,p);
    };
@@ -74,7 +75,9 @@
   function scheduleReconnect(){
    clearTimeout(pollTimer);
    if(closed)return;
-   pollTimer=setTimeout(()=>{if(!closed)start(true)},2500);
+   // Exponential backoff when school Wi-Fi has AP isolation so we don't spam signaling forever
+   const delay=Math.min(60000,2500*Math.pow(2,Math.min(5,reconnectAttempts++)));
+   pollTimer=setTimeout(()=>{if(!closed)start(true)},delay);
   }
 
   async function addRemoteIce(list){
@@ -111,7 +114,12 @@
    }
    if(!closed&&!open){
     clearTimeout(pollTimer);
-    const delay=failCount?Math.min(5000,450*Math.pow(2,failCount)):450;
+    if(signalStartedAt&&Date.now()-signalStartedAt>18000){
+     cleanupPc();
+     scheduleReconnect();
+     return;
+    }
+    const delay=failCount?Math.min(6000,550*Math.pow(2,failCount)):600;
     if(failCount)offerSent=false;
     pollTimer=setTimeout(()=>flushHost(false),delay);
    }
@@ -151,7 +159,12 @@
    }
    if(!closed&&!open){
     clearTimeout(pollTimer);
-    const delay=failCount?Math.min(5000,450*Math.pow(2,failCount)):450;
+    if(signalStartedAt&&Date.now()-signalStartedAt>18000){
+     cleanupPc();
+     scheduleReconnect();
+     return;
+    }
+    const delay=failCount?Math.min(6000,550*Math.pow(2,failCount)):600;
     pollTimer=setTimeout(flushGuest,delay);
    }
   }
@@ -159,6 +172,7 @@
   async function start(reset=false){
    cleanupPc();
    epoch=0;
+   signalStartedAt=Date.now();
    if(closed)return;
    try{
     pc=new RTCPeerConnection(ICE_CONFIG);

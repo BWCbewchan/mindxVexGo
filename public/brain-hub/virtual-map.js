@@ -297,6 +297,15 @@
       inputs:{A:convertNumberExpr(getValueChild(el,'NUM1'),0),B:convertNumberExpr(getValueChild(el,'NUM2'),0)}
      };
     }
+    case 'go_operator_math':{
+     const sym=getFieldVal(el,'MATH','+');
+     const op=sym==='-'?'MINUS':sym==='*'?'MULTIPLY':sym==='/'?'DIVIDE':'ADD';
+     return {
+      type:'math_arithmetic',id:nextId(),
+      fields:{OP:op},
+      inputs:{A:convertNumberExpr(getValueChild(el,'NUM1'),0),B:convertNumberExpr(getValueChild(el,'NUM2'),0)}
+     };
+    }
     case 'math_arithmetic':
      return {
       type:'math_arithmetic',id:nextId(),
@@ -309,6 +318,7 @@
       inputs:{FROM:convertNumberExpr(getValueChild(el,'FROM'),1),TO:convertNumberExpr(getValueChild(el,'TO'),10)}
      };
     case 'go_operator_round':
+    case 'go_operator_round468':
      return {
       type:'vex_round',id:nextId(),
       inputs:{NUM:convertNumberExpr(getValueChild(el,'NUM'),0)}
@@ -334,6 +344,35 @@
       inputs:{A:convertNumberExpr(getValueChild(el,'OPERAND1'),0),B:convertNumberExpr(getValueChild(el,'OPERAND2'),0)}
      };
     }
+    case 'go_operator_comparison':{
+     const sym=getFieldVal(el,'COMPARISON','==');
+     const cmp=sym==='<'?'LT':sym==='<='?'LTE':sym==='>'?'GT':sym==='>='?'GTE':'EQ';
+     return {
+      type:'logic_compare',id:nextId(),
+      fields:{OP:cmp},
+      inputs:{A:convertNumberExpr(getValueChild(el,'OPERAND1'),0),B:convertNumberExpr(getValueChild(el,'OPERAND2'),0)}
+     };
+    }
+    case 'go_operator_range':{
+     const mapCmp=s=>s==='<='?'LTE':s==='>'?'GT':s==='>='?'GTE':'LT';
+     const c1=mapCmp(getFieldVal(el,'COMPARISON1','<'));
+     const c2=mapCmp(getFieldVal(el,'COMPARISON2','<'));
+     const left={
+      type:'logic_compare',id:nextId(),
+      fields:{OP:c1},
+      inputs:{A:convertNumberExpr(getValueChild(el,'NUM1'),0),B:convertNumberExpr(getValueChild(el,'NUM2'),0)}
+     };
+     const right={
+      type:'logic_compare',id:nextId(),
+      fields:{OP:c2},
+      inputs:{A:convertNumberExpr(getValueChild(el,'NUM2'),0),B:convertNumberExpr(getValueChild(el,'NUM3'),0)}
+     };
+     return {
+      type:'logic_operation',id:nextId(),
+      fields:{OP:'AND'},
+      inputs:{A:{block:left},B:{block:right}}
+     };
+    }
     case 'logic_compare':
      return {
       type:'logic_compare',id:nextId(),
@@ -344,9 +383,10 @@
     case 'operator_and':
     case 'go_operator_or':
     case 'operator_or':
+    case 'go_operator_and_or':
      return {
       type:'logic_operation',id:nextId(),
-      fields:{OP:type.endsWith('_or')?'OR':'AND'},
+      fields:{OP:(type==='go_operator_and_or'?getFieldVal(el,'CHECK','and').toLowerCase()==='or':type.endsWith('_or'))?'OR':'AND'},
       inputs:{A:convertBoolExpr(getValueChild(el,'OPERAND1')),B:convertBoolExpr(getValueChild(el,'OPERAND2'))}
      };
     case 'logic_operation':
@@ -965,6 +1005,22 @@
   const actions=document.createElement('div');
   actions.className='vmap-actions';
 
+  const playBtn=document.createElement('button');
+  playBtn.type='button';
+  playBtn.className='vmap-icon-btn vmap-play-btn';
+  playBtn.textContent='▶';
+  playBtn.title='Chạy trên sa bàn 3D';
+  playBtn.setAttribute('aria-label','Chạy trên sa bàn 3D');
+  playBtn.onclick=()=>ctrl.run();
+
+  const stopMiniBtn=document.createElement('button');
+  stopMiniBtn.type='button';
+  stopMiniBtn.className='vmap-icon-btn vmap-stop-btn';
+  stopMiniBtn.textContent='■';
+  stopMiniBtn.title='Dừng robot ảo';
+  stopMiniBtn.setAttribute('aria-label','Dừng robot ảo');
+  stopMiniBtn.onclick=()=>ctrl.stop();
+
   const resetBtn=document.createElement('button');
   resetBtn.type='button';
   resetBtn.className='vmap-icon-btn';
@@ -1006,7 +1062,7 @@
   };
 
   if(isStudent)actions.append(resetBtn,expandBtn,minBtn);
-  else actions.append(resetBtn,openFull,expandBtn,minBtn);
+  else actions.append(playBtn,stopMiniBtn,resetBtn,openFull,expandBtn,minBtn);
   head.append(titleWrap,actions);
 
   const stage=document.createElement('div');
@@ -1112,6 +1168,15 @@
   const endDrag=()=>{drag=null};
   head.addEventListener('pointerup',endDrag);
   head.addEventListener('pointercancel',endDrag);
+  const clampWin=()=>{
+   if(!visible||win.style.left===''||win.style.left==='auto')return;
+   const rect=win.getBoundingClientRect();
+   const x=Math.max(6,Math.min(window.innerWidth-rect.width-6,rect.left));
+   const y=Math.max(6,Math.min(window.innerHeight-rect.height-6,rect.top));
+   win.style.left=x+'px';
+   win.style.top=y+'px';
+  };
+  window.addEventListener('resize',clampWin);
 
   function syncWindowState(){
    win.classList.toggle('expanded',expanded&&!minimized);
@@ -1342,6 +1407,7 @@
     clearRunTimers();
     clearInterval(bootWatchTimer);bootWatchTimer=null;
     clearTimeout(toastTimer);toastTimer=null;
+    window.removeEventListener('resize',clampWin);
     running=false;
     instances.delete(ctrl);
     iframe.src='about:blank';

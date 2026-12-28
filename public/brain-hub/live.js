@@ -4,17 +4,35 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
  let closed=false,revision=0,base,conflict,ready=false,beat=0,last='',idleUntil=0,lastMode='',goneCount=0,lastRehydrateReq=0;
  const edits=[];
  const pendingKey='brain-pending:'+auth.key+':'+(student?'student':'teacher');
+ const lastWorkKey='brain-last-work:v1';
  let resumed=false;
+ function countXmlBlocks(draftStr){
+  try{
+   const w=JSON.parse(draftStr)?.workspace||'';
+   return (w.match(/<block\b/g)||[]).length;
+  }catch{return 0}
+ }
+ function saveRollingBackup(draftStr){
+  if(!student||!draftStr)return;
+  try{
+   const blocks=countXmlBlocks(draftStr);
+   if(blocks>=2){
+    localStorage.setItem(lastWorkKey,JSON.stringify({key:auth.key,at:Date.now(),blocks,draft:draftStr}));
+   }
+  }catch{}
+ }
  function checkpoint(){
-  if(closed||base===undefined)return;
+  if(closed)return;
   try{
    const draft=bridge()?.draft();
    if(!draft)return;
-   if(draft===base)localStorage.removeItem(pendingKey);
+   saveRollingBackup(draft);
+   if(base!==undefined&&draft===base)localStorage.removeItem(pendingKey);
    else localStorage.setItem(pendingKey,JSON.stringify({revision,draft}));
   }catch{notify('Không lưu được thay đổi trên máy')}
  }
  window.addEventListener('pagehide',checkpoint);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()});
  let pointer=false,installed=false;
  const controls=document.createElement('div');
  controls.className='resolve';
@@ -91,13 +109,18 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
     installed=true;
     const doc=frame.contentDocument;
     function capture(){
-     if(closed||frame.inert||!base||conflict||pointer||doc.querySelector('.blocklyDragging,.blocklyHtmlInput'))return;
+     if(closed||frame.inert||conflict||pointer||doc.querySelector('.blocklyDragging,.blocklyHtmlInput'))return;
      const value=bay.draft();
+     if(!value)return;
+     saveRollingBackup(value);
+     if(base===undefined){
+      try{localStorage.setItem(pendingKey,JSON.stringify({revision,draft:value}))}catch{}
+      return;
+     }
      if(value!==(edits.at(-1)||base)){
       edits.push(value);
       checkpoint();
       if(edits.length>80)edits.shift();
-
      }
     }
     for(const event of ['pointerup','keyup','change'])doc.addEventListener(event,()=>setTimeout(capture,25),true);
@@ -154,24 +177,34 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
    delay=1700;
    const fatal=/hết hạn|không có quyền/.test(e.message);
    if(fatal){
-    if(p2p?.isOpen?.()){
-     goneCount=0;
-     if(student&&Date.now()-lastRehydrateReq>12000){
-      lastRehydrateReq=Date.now();
-      p2p.send({type:'rehydrate_req',client:auth.client});
-     }
-     delay=1800;
-    }else if(e.message.includes('đã đóng phiên')||++goneCount>=18){
+    const explicitlyClosed=e.message.includes('đã đóng phiên')||e.message.includes('không có quyền');
+    if(explicitlyClosed){
+     checkpoint();
      notify(e.message);
      closed=true;controls.hidden=true;
      onDisconnect?.(e.message);
+     return;
+    }
+    checkpoint();
+    if(student&&Date.now()-lastRehydrateReq>6000){
+     lastRehydrateReq=Date.now();
+     if(p2p?.isOpen?.())p2p.send({type:'rehydrate_req',client:auth.client});
+     let curDraft;
+     try{curDraft=bridge()?.draft()}catch{}
+     api({action:'student_rehydrate',key:auth.key,client:auth.client,draft:curDraft,revision:revision||1}).catch(()=>{});
+    }
+    if(p2p?.isOpen?.()){
+     goneCount=0;
+     delay=12000;
     }else{
-     notify('Đang kết nối lại phiên…');
-     delay=Math.min(4000,900*goneCount);
+     goneCount=Math.min(goneCount+1,12);
+     notify('⚡ Mạng chập chờn · Đang tự nối lại (bài làm vẫn được giữ an toàn)');
+     delay=Math.min(5000,1000*goneCount);
     }
    }else{
+    checkpoint();
     goneCount=0;
-    notify(e instanceof TypeError?'Đang kết nối lại · Kiểm tra Wi-Fi của lớp':'Chưa đồng bộ · '+e.message);
+    notify(e instanceof TypeError?'⚡ Mất Wi-Fi tạm thời · Đang tự nối lại (bài làm vẫn lưu trên máy)':'Chưa đồng bộ · '+e.message);
    }
   }finally{inFlight=false;if(!closed)timer=setTimeout(tick,pending?40:delay);pending=false}
  }
@@ -182,12 +215,23 @@ function collaborate(frame,auth,label,onDisconnect,p2p){
   if(!msg.force&&msg.revision&&msg.revision<=revision)return;
   if(!msg.force&&(busy()||inFlight||edits.length||conflict)){refresh();return}
   try{
+   if(msg.force){
+    try{localStorage.removeItem(pendingKey)}catch{}
+    edits.length=0;
+    conflict=null;
+    controls.hidden=true;
+    if(msg.mode)lastMode=msg.mode;
+   }
    const now=bay.draft();
-   if(now===msg.draft)return;
+   if(now===msg.draft){
+    if(msg.revision)revision=msg.revision;
+    base=now;
+    return;
+   }
    await apply({draft:msg.draft,revision:msg.revision||revision});
   }catch{}
  }
  if(!student)frame.inert=true;
  tick();
- return {refresh,receiveP2P,get revision(){return revision},get synced(){return ready&&!edits.length&&!closed&&!conflict&&!busy()&&bridge()?.draft()===base},get ready(){return ready},close(){clearTimeout(timer);window.removeEventListener('pagehide',checkpoint);try{localStorage.removeItem(pendingKey)}catch{}closed=true;controls.remove()}};
+ return {refresh,receiveP2P,checkpoint,get revision(){return revision},get synced(){return ready&&!edits.length&&!closed&&!conflict&&!busy()&&bridge()?.draft()===base},get ready(){return ready},close(keepLocal=false){clearTimeout(timer);window.removeEventListener('pagehide',checkpoint);if(!keepLocal){try{localStorage.removeItem(pendingKey)}catch{}}closed=true;controls.remove()}};
 }

@@ -936,6 +936,7 @@
     ========================================================= */
  function createStudentReceiver(opts) {
   const auth = opts?.auth ? { ...opts.auth } : {};
+  const onActiveChange = typeof opts?.onActiveChange === 'function' ? opts.onActiveChange : null;
 
   let active = false;
   let destroyed = false;
@@ -1271,6 +1272,7 @@
   function setActive(nextActive) {
    if (destroyed) return;
    const want = !!nextActive;
+   const wasActive = active;
 
    if (!want) {
     active = false;
@@ -1293,6 +1295,7 @@
     if (typeof document !== 'undefined' && document.body) {
      document.body.classList.remove('student-screen-mode');
     }
+    if (wasActive) { try { onActiveChange?.(false); } catch {} }
     return;
    }
 
@@ -1300,6 +1303,7 @@
    if (!supported()) return;
 
    active = true;
+   try { onActiveChange?.(true); } catch {}
    gen += 1;
    const myGen = gen;
    epoch = 0;

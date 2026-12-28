@@ -17,8 +17,8 @@ function paintBlocks(frame){
  doc.documentElement.classList.toggle('go-modern',modernBlocks);
  if(modernBlocks&&!doc.getElementById('go-block-style')){
   const css=doc.createElement('link');
-  css.id='go-block-style';css.rel='stylesheet';css.href='/brain-hub/blocks.css?v=4';
-  css.onload=()=>window.brainOverview?.sync();
+  css.id='go-block-style';css.rel='stylesheet';css.href='/brain-hub/blocks.css?v=7';
+  css.onload=()=>{try{frame.contentWindow?.dispatchEvent(new Event('resize'))}catch{}window.brainOverview?.sync()};
   doc.head.append(css);
  }
 }
@@ -84,7 +84,14 @@ if(document.body.classList.contains('student')){
   syncStudentFsUI();
  }
  let session,studentCtrl=null,studentP2P=null,disconnected=false,studentMap=null,studentSlide=null,studentScreen=null,studentMonitor=null,monFrameTimer=null,lastMonFrameAt=0,pendingMonFrame=null,lastSimRunId=null,lastSimStopId=null,lastSimMapId=null,lastSimBoardSig='';
+ let studentSlideActive=false,studentScreenActive=false,studentVirtualWanted=false;
  let slideProgTimer=null,lastSlideProgAt=0,pendingSlideProg=null;
+ function syncStudentOverlays(){
+  if(!studentMap)return;
+  const hideMap=studentSlideActive||studentScreenActive;
+  if(hideMap)studentMap.stop?.();
+  studentMap.setVisible(studentVirtualWanted&&!hideMap);
+ }
  function sendSlideProgress(progress){
   if(disconnected||!progress)return;
   if(studentP2P?.isOpen?.()&&studentP2P.send({type:'slide_progress',progress}))return;
@@ -109,16 +116,27 @@ if(document.body.classList.contains('student')){
  }
  function onSlide(slide){
   if(disconnected)return;
-  if(!slide||!slide.url){clearTimeout(slideProgTimer);slideProgTimer=null;pendingSlideProg=null}
+  studentSlideActive=!!(slide&&slide.url);
+  if(!studentSlideActive){clearTimeout(slideProgTimer);slideProgTimer=null;pendingSlideProg=null}
   if(!studentSlide&&window.brainSlide?.createStudentViewer)studentSlide=window.brainSlide.createStudentViewer({onProgress:sendSlideProgress});
   studentSlide?.setSlide(slide||null);
+  syncStudentOverlays();
  }
  function onScreen(active){
   if(disconnected)return;
+  studentScreenActive=!!active;
   if(!studentScreen&&active&&window.brainScreenCast?.createStudentReceiver){
-   studentScreen=window.brainScreenCast.createStudentReceiver({auth:{key,client}});
+   studentScreen=window.brainScreenCast.createStudentReceiver({
+    auth:{key,client},
+    onActiveChange:nextActive=>{
+     studentScreenActive=!!nextActive;
+     syncStudentOverlays();
+     studentCtrl?.applyP2P?.({screenActive:studentScreenActive});
+    }
+   });
   }
   studentScreen?.setActive?.(!!active);
+  syncStudentOverlays();
  }
  function sendMonitorFrame(frame){
   if(disconnected||!frame)return;
@@ -176,7 +194,8 @@ if(document.body.classList.contains('student')){
    lastSimBoardSig=boardSig;
    map.setMap(sim.mapId,sim.customBoard);
   }
-  map.setVisible(isVirtual);
+  studentVirtualWanted=isVirtual;
+  map.setVisible(isVirtual&&!studentSlideActive&&!studentScreenActive);
   if(isVirtual){
    const ensureDev=()=>{
     if(disconnected)return;
@@ -238,13 +257,86 @@ if(document.body.classList.contains('student')){
  }
  function onLock(locked){
   if(disconnected)return;
+  if(locked)studentMap?.stop?.();
   document.body.classList.toggle('is-locked',!!locked);
   frame.inert=!!locked;
   lockShield.hidden=!locked;
  }
+ let recoveryChecked=false;
+ function countBlocksInDraft(draftStr){
+  if(typeof draftStr!=='string')return 0;
+  return (draftStr.match(/<block\b/g)||[]).length;
+ }
+ function readLastWorkBackup(){
+  try{
+   const raw=safeGet(localStorage,'brain-last-work:v1');
+   if(!raw)return null;
+   const parsed=JSON.parse(raw);
+   if(!parsed?.draft||typeof parsed.draft!=='string')return null;
+   if(Date.now()-(Number(parsed.at)||0)>3*3600*1000)return null;
+   const blocks=countBlocksInDraft(parsed.draft);
+   if(blocks<2)return null;
+   return {...parsed,blocks};
+  }catch{return null}
+ }
+ function maybeOfferWorkRecovery(){
+  if(recoveryChecked||disconnected)return;
+  const backup=readLastWorkBackup();
+  if(!backup||!backup.key||backup.key===key){recoveryChecked=true;return}
+  let tries=0;
+  const check=setInterval(()=>{
+   if(disconnected||recoveryChecked||++tries>40){clearInterval(check);return}
+   if(!session?.synced)return;
+   const studio=frame.contentWindow?.brainBay;
+   if(!studio?.canvas?.())return;
+   clearInterval(check);
+   recoveryChecked=true;
+   let curBlocks=0;
+   try{curBlocks=countBlocksInDraft(studio.draft())}catch{return}
+   if(curBlocks>1||$('.student-recover-bar'))return;
+   const bar=document.createElement('div');
+   bar.className='student-recover-bar';
+   bar.setAttribute('role','region');
+   bar.setAttribute('aria-label','Khôi phục bài làm');
+   const txt=document.createElement('span');
+   txt.textContent='💾 Tìm thấy bài vừa làm ở phiên trước ('+backup.blocks+' khối lệnh). Bạn có muốn khôi phục không?';
+   const restoreBtn=document.createElement('button');
+   restoreBtn.type='button';
+   restoreBtn.className='recover-yes';
+   restoreBtn.textContent='Khôi phục bài';
+   const dismissBtn=document.createElement('button');
+   dismissBtn.type='button';
+   dismissBtn.className='recover-no';
+   dismissBtn.textContent='Bỏ qua';
+   restoreBtn.onclick=async()=>{
+    restoreBtn.disabled=true;
+    try{
+     await studio.applyDraft(backup.draft);
+     safeSet(localStorage,'brain-last-work:v1',JSON.stringify({key,at:Date.now(),draft:backup.draft}));
+     session?.checkpoint?.();
+     bar.remove();
+    }catch{
+     restoreBtn.disabled=false;
+    }
+   };
+   dismissBtn.onclick=()=>bar.remove();
+   bar.append(txt,restoreBtn,dismissBtn);
+   $('header')?.after(bar);
+  },400);
+ }
  function leaveStudio(reason){
   if(disconnected)return;
+  let finalDraft=null;
+  try{
+   const liveDraft=frame.contentWindow?.brainBay?.draft?.();
+   if(liveDraft&&countBlocksInDraft(liveDraft)>=2){
+    finalDraft=liveDraft;
+    safeSet(localStorage,'brain-last-work:v1',JSON.stringify({key,at:Date.now(),draft:liveDraft}));
+   }
+  }catch{}
+  if(!finalDraft)finalDraft=readLastWorkBackup()?.draft||null;
   disconnected=true;
+  $('.student-recover-bar')?.remove();
   clearTimeout(slideProgTimer);slideProgTimer=null;pendingSlideProg=null;
   clearTimeout(monFrameTimer);monFrameTimer=null;pendingMonFrame=null;
   lockShield.remove();fsPrompt.remove();wantFullscreen=false;
@@ -288,11 +380,26 @@ if(document.body.classList.contains('student')){
    const detail=document.createElement('p');
    detail.textContent=(reason&&/không có quyền/.test(reason))
     ?'Mã QR này đã được máy khác sử dụng hoặc không hợp lệ. Hãy hỏi giáo viên để nhận mã QR mới.'
-    :'Giáo viên đã ngắt kết nối phiên này. Bạn đã thoát khỏi Studio — hãy quét mã QR mới để vào lại nhóm.';
+    :'Giáo viên đã đóng phiên này. Nếu giáo viên tạo mã QR mới, khi quét vào nhóm bạn có thể khôi phục lại bài vừa làm.';
+   card.append(icon,title,detail);
+   if(finalDraft){
+    const dl=document.createElement('button');
+    dl.type='button';
+    dl.className='student-ended-dl';
+    dl.textContent='💾 Tải bài vừa làm (.goblocks)';
+    dl.onclick=()=>{
+     const a=document.createElement('a');
+     a.href=URL.createObjectURL(new Blob([finalDraft],{type:'application/octet-stream'}));
+     a.download='Bai-hoc-vien.goblocks';
+     a.click();
+     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    };
+    card.append(dl);
+   }
    const home=document.createElement('a');
    home.href='/';
    home.textContent='Về trang chủ';
-   card.append(icon,title,detail,home);
+   card.append(home);
    screen.append(card);
    document.body.append(screen);
   }
@@ -308,16 +415,34 @@ if(document.body.classList.contains('student')){
     auth:{key,client},
     onMessage:m=>{
      if(disconnected)return;
-     if(m.type==='block_style')receiveStyle(m.modernBlocks);
+     if(m.type==='state'){
+      if(typeof m.modernBlocks==='boolean')receiveStyle(m.modernBlocks);
+      if(m.sim)onSim(m.sim);
+      if('locked' in m)onLock(!!m.locked);
+      if('fullscreen' in m)onFullscreen(!!m.fullscreen);
+      if('slide' in m)onSlide(m.slide||null);
+      if('screenActive' in m)onScreen(!!m.screenActive);
+      if('monitorWanted' in m)onMonitor(!!m.monitorWanted);
+      studentCtrl?.applyP2P?.({
+       ...(m.sim?{sim:m.sim}:{}),
+       ...('locked' in m?{locked:!!m.locked}:{}),
+       ...('runLocked' in m?{runLocked:!!m.runLocked}:{}),
+       ...('slide' in m?{slide:m.slide||null}:{}),
+       ...('screenActive' in m?{screenActive:!!m.screenActive}:{})
+      });
+     }else if(m.type==='block_style')receiveStyle(m.modernBlocks);
      else if(m.type==='access_changed')studentCtrl?.refresh();
-     else if(m.type==='draft')session?.receiveP2P?.(m);
+     else if(m.type==='draft'){
+      session?.receiveP2P?.(m);
+      if(m.mode==='virtual')setTimeout(()=>{try{frame.contentWindow?.brainBay?.ensureVirtualDevices?.()}catch{}},350);
+     }
      else if(m.type==='sim'&&m.sim){onSim(m.sim);studentCtrl?.applyP2P?.({sim:m.sim})}
      else if(m.type==='lock'){onLock(!!m.locked);studentCtrl?.applyP2P?.({locked:!!m.locked})}
      else if(m.type==='fullscreen')onFullscreen(!!m.fullscreen);
      else if(m.type==='slide'){onSlide(m.slide||null);studentCtrl?.applyP2P?.({slide:m.slide||null})}
      else if(m.type==='screen'){onScreen(!!m.active);studentCtrl?.applyP2P?.({screenActive:!!m.active})}
      else if(m.type==='monitor')onMonitor(!!m.enabled);
-     else if(m.type==='disconnect')leaveStudio('Phiên hết hạn');
+     else if(m.type==='disconnect')leaveStudio('Phiên hết hạn · Giáo viên đã đóng phiên');
     },
     onState:st=>{
      if(disconnected)return;
@@ -326,6 +451,7 @@ if(document.body.classList.contains('student')){
     }
    });
    session=collaborate(frame,{key,client},msg,leaveStudio,studentP2P);
+   maybeOfferWorkRecovery();
    studentCtrl=studentControls({key,client},session,leaveStudio,onSim,{
     run:()=>ensureStudentMap()?.run?.(),
     stop:()=>ensureStudentMap()?.stop?.()
@@ -355,11 +481,12 @@ if(document.body.classList.contains('student')){
    checkFocus();
   }catch(e){
    msg.textContent=e.message;
-   if(/đã đóng phiên|không có quyền/.test(e.message)||(++pairAttempts>=8&&/hết hạn/.test(e.message))){
+   if(/đã đóng phiên|không có quyền/.test(e.message)){
     leaveStudio(e.message);
    }else{
-    msg.textContent='Đang thử lại · Kiểm tra Wi-Fi của lớp';
-    setTimeout(pair,2200);
+    pairAttempts++;
+    msg.textContent=pairAttempts>3?'Đang chờ trạm giáo viên phản hồi · Hãy giữ mở màn hình này…':'Đang thử lại · Kiểm tra Wi-Fi của lớp';
+    setTimeout(pair,Math.min(4000,1800+pairAttempts*350));
    }
   }
  }
@@ -600,13 +727,9 @@ if(document.body.classList.contains('student')){
   const modeChanged=mode!==prevMode;
   let currentDraft;
   if(modeChanged){
-   try{
-    const activeFrame=(b.paired&&b.room)?b.room.querySelector('iframe'):b.frame;
-    const studio=activeFrame?.contentWindow?.brainBay;
-    if(studio?.canvas?.())currentDraft=studio.draft();
-   }catch{}
+   currentDraft=getBayLiveDraft(b);
    if(currentDraft){
-    try{localStorage.setItem(draftKey(b.n,prevMode),currentDraft)}catch{}
+    safeSet(localStorage,draftKey(b.n,prevMode),currentDraft);
    }
   }
   b.simMode=mode;
@@ -617,13 +740,15 @@ if(document.body.classList.contains('student')){
    teacherMap?.stop?.();
   }
   if(modeChanged&&!b.paired){
+   const targetDraft=safeGet(localStorage,draftKey(b.n,mode))||BLANK_GO_DRAFT;
+   b.pendingLocalDraft=targetDraft;
    try{
     const localStudio=b.frame?.contentWindow?.brainBay;
     if(localStudio?.canvas?.()&&localStudio?.applyDraft){
-     const targetDraft=localStorage.getItem(draftKey(b.n,mode))||BLANK_GO_DRAFT;
      b.loadingLocal=true;
      await localStudio.applyDraft(targetDraft);
      if(mode==='virtual')localStudio.ensureVirtualDevices?.();
+     b.pendingLocalDraft=null;
      b.loadingLocal=false;
      window.brainOverview?.sync();
     }
@@ -639,11 +764,19 @@ if(document.body.classList.contains('student')){
    try{
     const res=await api({...auth,action:'mode',mode,mapId,customBoard:boardData,currentDraft:modeChanged?currentDraft:undefined});
     if(res?.sim){
-     b.simRunId=res.sim.runId||b.simRunId||0;
-     b.simStopId=res.sim.stopId||b.simStopId||0;
+     b.simRunId=Math.max(b.simRunId||0,res.sim.runId||0);
+     b.simStopId=Math.max(b.simStopId||0,res.sim.stopId||0);
      b.p2p?.send({type:'sim',sim:res.sim});
     }
-    if(modeChanged)b.session?.refresh();
+    if(modeChanged){
+     if(res?.draft){
+      safeSet(localStorage,draftKey(b.n,mode),res.draft);
+      b.p2p?.send?.({type:'draft',draft:res.draft,revision:res.revision,force:true,mode});
+      b.session?.receiveP2P?.({draft:res.draft,revision:res.revision,force:true,mode});
+     }else{
+      b.session?.refresh();
+     }
+    }
    }catch(e){
     if(auth===b.auth)b.note='Chưa đồng bộ chế độ · '+(e?.message||'Kiểm tra kết nối');
    }finally{
@@ -661,9 +794,10 @@ if(document.body.classList.contains('student')){
    if(b.row.classList.contains('active'))teacherMap?.stop?.();
    if(b.auth){
     b.simStopId=(b.simStopId||0)+1;
-    b.p2p?.send?.({type:'sim',sim:{mode:'virtual',mapId:b.simMap||'straight',runId:b.simRunId||0,stopId:b.simStopId}});
-    api({...b.auth,action:'sim_stop'}).then(r=>{
-     if(r?.sim){b.simRunId=r.sim.runId;b.simStopId=r.sim.stopId;b.p2p?.send?.({type:'sim',sim:r.sim})}
+    const stopId=b.simStopId;
+    b.p2p?.send?.({type:'sim',sim:{mode:'virtual',mapId:b.simMap||'straight',runId:b.simRunId||0,stopId}});
+    api({...b.auth,action:'sim_stop',stopId}).then(r=>{
+     if(r?.sim){b.simRunId=Math.max(b.simRunId||0,r.sim.runId||0);b.simStopId=Math.max(b.simStopId||0,r.sim.stopId||0);b.p2p?.send?.({type:'sim',sim:r.sim})}
     }).catch(()=>{});
    }
    try{if(b.frame.contentWindow?.brainBay?.running?.())b.frame.contentWindow?.brainBay.stop()}catch{}
@@ -778,7 +912,7 @@ if(document.body.classList.contains('student')){
  const storageKey='mindx-go-class-v1';
  let restoring=true,ended=false,ending=false;
  let lesson=token().slice(0,24);
- const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',rconfig:[],workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
+ const BLANK_GO_DRAFT=JSON.stringify({platform:'GO',mode:'Blocks',appVersion:'4.0.1',minVersion:'4.0.0',fileFormat:'1.2.0',sdkVersion:'20230818.11.00.00',rconfig:[],slot:1,target:'Physical',workspace:'<xml xmlns="https://developers.google.com/blockly/xml"><block type="go_events_when_started" x="20" y="20"></block></xml>'});
  const draftKey=(n,mode)=>storageKey+':'+lesson+':'+n+(mode==='virtual'?':virtual':'');
  function saveClass(){
   if(restoring||ended)return;
@@ -786,7 +920,7 @@ if(document.body.classList.contains('student')){
    localStorage.setItem(storageKey,JSON.stringify({lesson,modernBlocks,
     active:bays.findIndex(b=>b.row.classList.contains('active')),
     compact:document.body.classList.contains('compact'),
-    groups:bays.map(b=>({n:b.n,name:b.customName||'',auth:b.auth,runLocked:!!b.runLocked,pairedClient:b.auth?b.client:undefined,revision:b.session?.revision||b.lastRevision,historyId:b.historyId,simMode:b.simMode||'real',simMap:b.simMap||'sandbox'}))
+    groups:bays.map(b=>({n:b.n,name:b.customName||'',auth:b.auth,runLocked:!!b.runLocked,locked:!!b.locked,studentFullscreen:!!b.studentFullscreen,slide:b.slide||null,monitorWanted:!!b.monitorWanted,pairedClient:b.auth?b.client:undefined,revision:b.session?.revision||b.lastRevision,historyId:b.historyId,simMode:b.simMode||'real',simMap:b.simMap||'sandbox'}))
    }));
   }catch{msg.textContent='Không lưu được phiên lớp. Hãy tải bài trước khi tải lại.'}
  }
@@ -813,6 +947,117 @@ if(document.body.classList.contains('student')){
    if(b.row.classList.contains('active'))select(b);
   }catch{b.note='Chưa lấy lại được QR. Kiểm tra mạng lớp.'}
  }
+ function getBayLiveDraft(b){
+  if(!b)return undefined;
+  try{
+   if(b.paired||b.client||b.resuming){
+    const shared=b.room?.querySelector('iframe')?.contentWindow?.brainBay;
+    if(b.session?.ready&&shared?.canvas?.())return shared.draft();
+    return undefined;
+   }
+   const local=b.frame?.contentWindow?.brainBay;
+   if(!b.loadingLocal&&local?.canvas?.())return local.draft();
+  }catch{}
+  return b.pendingLocalDraft||safeGet(localStorage,draftKey(b.n,b.simMode))||undefined;
+ }
+ async function fetchLatestServerDraft(b){
+  if(!b?.auth)return undefined;
+  try{
+   const after=Math.max(0,(Number(b.session?.revision||b.lastRevision)||1)-1);
+   const h=await api({...b.auth,action:'history',after});
+   return h?.batch?.at?.(-1)?.content||undefined;
+  }catch{return undefined}
+ }
+ let bgRoomTimer=null;
+ function scheduleBackgroundRooms(){
+  if(bgRoomTimer||ending||ended)return;
+  bgRoomTimer=setTimeout(()=>{
+   bgRoomTimer=null;
+   if(ending||ended)return;
+   const next=bays.find(x=>x.seen&&x.auth&&!x.room&&!x.removing);
+   if(!next)return;
+   if(!studioLoader.hidden){scheduleBackgroundRooms();return}
+   ensureSharedRoom(next);
+   if(bays.some(x=>x.seen&&x.auth&&!x.room&&!x.removing))scheduleBackgroundRooms();
+  },700);
+ }
+ function ensureSharedRoom(b){
+  if(!b||b.room||!b.seen||!b.auth||b.removing||ended)return;
+  const isAct=b.row.classList.contains('active');
+  const room=document.createElement('div');
+  room.className='shared';
+  room.hidden=!isAct;
+  room.inert=!isAct;
+  const status=document.createElement('div'),editor=document.createElement('iframe');
+  editor.title='Cùng sửa bài nhóm '+b.n;
+  editor.allow="bluetooth 'none'";
+  editor.src='/editor/index.html?brainBay=coach'+b.n+'&room='+token().slice(0,24);
+  followBlocks(editor);
+  room.append(status,editor);
+  live.querySelector('.paper').append(room);
+  b.room=room;
+  if(isAct)syncLoader(b);
+  b.p2p=window.brainP2P?.createHost({
+   auth:b.auth,
+   onMessage:m=>{
+    b.lastP2PBeat=Date.now();
+    if(m.type==='draft'&&!b.locked)b.session?.receiveP2P?.(m);
+    else if(m.type==='slide_progress'&&m.progress){
+     applyBaySlideProgress(b,m.progress);
+    }else if(m.type==='monitor_frame'&&m.frame){
+     if(b.monitorWanted&&isNewerMonitorFrame(b.monitorFrame,m.frame)){
+      b.monitorFrame=m.frame;
+      window.brainOverview?.sync();
+     }
+    }else if(m.type==='ping'){
+     const nextSt=m.state==='away'?'away':'active';
+     if(b.studentState!==nextSt){
+      b.studentState=nextSt;b.online=true;
+      b.network=nextSt==='away'?'⚠ Mất học viên (rời tab / tắt màn)':('Học viên đã kết nối Studio'+(b.p2pPath?' · ⚡ '+b.p2pPath:''));
+      b.refresh?.();updateGroupPicker();window.brainOverview?.sync();
+     }
+    }else if(m.type==='rehydrate_req'){
+     if(typeof m.client==='string'&&m.client.length===48)b.client=m.client;
+     rehydrateBay(b,b.client);
+    }else if(m.type==='presence'){
+     b.studentState=m.state==='away'?'away':m.state==='offline'?'offline':'active';
+     b.online=b.studentState!=='offline';
+     b.network=b.studentState==='away'
+      ?'⚠ Mất học viên (rời tab / tắt màn)'
+      :b.online
+       ?('Học viên đã kết nối Studio'+(b.p2pPath?' · ⚡ '+b.p2pPath:''))
+       :'⚠ Học viên mất kết nối';
+     b.refresh?.();
+     updateGroupPicker();
+     window.brainOverview?.sync();
+    }
+   },
+   onState:st=>{
+    const wasOpen=!!b.p2pPath;
+    b.p2pPath=st.open?(st.path||'LAN P2P'):'';
+    if(!wasOpen&&st.open){
+     const mapId=b.simMap||'straight';
+     b.p2p?.send?.({
+      type:'state',
+      modernBlocks,
+      sim:{mode:b.simMode||'real',mapId,runId:b.simRunId||0,stopId:b.simStopId||0,customBoard:window.brainVirtualMap?.getCustomBoard?.(mapId)},
+      locked:!!b.locked,
+      runLocked:!!b.runLocked,
+      fullscreen:!!b.studentFullscreen,
+      slide:b.slide||null,
+      monitorWanted:!!b.monitorWanted,
+      screenActive:!!teacherScreenCast?.isWatching?.(b)
+     });
+    }
+    b.session?.refresh();
+    if(wasOpen&&!st.open&&b.paired){
+     sync(b);
+    }
+    window.brainOverview?.sync();
+   }
+  });
+  b.session=collaborate(editor,b.auth,status,undefined,b.p2p);
+ }
  function draw(b){
   if(!b.row.classList.contains('active'))return;
   // A paired group has one visible workspace. Its hardware frame stays mounted for BLE.
@@ -838,73 +1083,18 @@ if(document.body.classList.contains('student')){
   info.textContent=b.label+' · '+(b.resuming?'Đang nối lại phiên lớp…':!b.seen?'Chờ học viên mở bài…':b.online?'Đang cùng sửa':'Học viên mất kết nối');
   info.parentElement.hidden=!!(b.seen&&b.online);
   if(!b.seen)return;
-  if(!b.room){
-   const room=document.createElement('div');
-   room.className='shared';
-   const status=document.createElement('div'),editor=document.createElement('iframe');
-   editor.title='Cùng sửa bài nhóm '+b.n;
-   editor.allow="bluetooth 'none'";
-   editor.src='/editor/index.html?brainBay=coach'+b.n+'&room='+token().slice(0,24);
-   followBlocks(editor);
-   room.append(status,editor);
-   live.querySelector('.paper').append(room);
-   b.room=room;
-   syncLoader(b);
-   b.p2p=window.brainP2P?.createHost({
-    auth:b.auth,
-    onMessage:m=>{
-     b.lastP2PBeat=Date.now();
-     if(m.type==='draft'&&!b.locked)b.session?.receiveP2P?.(m);
-     else if(m.type==='slide_progress'&&m.progress){
-      applyBaySlideProgress(b,m.progress);
-     }else if(m.type==='monitor_frame'&&m.frame){
-      if(b.monitorWanted&&isNewerMonitorFrame(b.monitorFrame,m.frame)){
-       b.monitorFrame=m.frame;
-       window.brainOverview?.sync();
-      }
-     }else if(m.type==='ping'){
-      const nextSt=m.state==='away'?'away':'active';
-      if(b.studentState!==nextSt){
-       b.studentState=nextSt;b.online=true;
-       b.network=nextSt==='away'?'⚠ Mất học viên (rời tab / tắt màn)':('Học viên đã kết nối Studio'+(b.p2pPath?' · ⚡ '+b.p2pPath:''));
-       b.refresh?.();updateGroupPicker();window.brainOverview?.sync();
-      }
-     }else if(m.type==='rehydrate_req'){
-      if(typeof m.client==='string'&&m.client.length===48)b.client=m.client;
-      rehydrateBay(b,b.client);
-     }else if(m.type==='presence'){
-      b.studentState=m.state==='away'?'away':m.state==='offline'?'offline':'active';
-      b.online=b.studentState!=='offline';
-      b.network=b.studentState==='away'
-       ?'⚠ Mất học viên (rời tab / tắt màn)'
-       :b.online
-        ?('Học viên đã kết nối Studio'+(b.p2pPath?' · ⚡ '+b.p2pPath:''))
-        :'⚠ Học viên mất kết nối';
-      b.refresh?.();
-      updateGroupPicker();
-      window.brainOverview?.sync();
-     }
-    },
-    onState:st=>{
-     const wasOpen=!!b.p2pPath;
-     b.p2pPath=st.open?(st.path||'LAN P2P'):'';
-     b.session?.refresh();
-     if(wasOpen&&!st.open&&b.paired){
-      sync(b);
-     }
-     window.brainOverview?.sync();
-    }
-   });
-   b.session=collaborate(editor,b.auth,status,undefined,b.p2p);
-  }
+  ensureSharedRoom(b);
  }
  function resetLive(b){
   try{
    const sharedDraft=b.room?.querySelector('iframe')?.contentWindow?.brainBay?.draft?.();
-   const localStudio=b.frame?.contentWindow?.brainBay;
-   if(sharedDraft&&localStudio?.canvas?.()&&localStudio?.applyDraft){
-    localStudio.applyDraft(sharedDraft).catch(()=>{});
-    localStorage.setItem(draftKey(b.n,b.simMode),sharedDraft);
+   if(sharedDraft){
+    safeSet(localStorage,draftKey(b.n,b.simMode),sharedDraft);
+    b.pendingLocalDraft=sharedDraft;
+    const localStudio=b.frame?.contentWindow?.brainBay;
+    if(localStudio?.canvas?.()&&localStudio?.applyDraft){
+     localStudio.applyDraft(sharedDraft).then(()=>{b.pendingLocalDraft=null}).catch(()=>{});
+    }
    }
   }catch{}
   clearTimeout(b.slidePushTimer);b.slidePushTimer=null;
@@ -1015,16 +1205,11 @@ if(document.body.classList.contains('student')){
   b.rehydrating=true;
   b.lastRehydrateAt=now;
   const auth=b.auth;
-  let draft;
-  try{
-   const activeFrame=(b.paired&&b.room)?b.room.querySelector('iframe'):b.frame;
-   const st=activeFrame?.contentWindow?.brainBay;
-   if(st?.canvas?.())draft=st.draft();
-  }catch{}
+  let draft=getBayLiveDraft(b);
   const mapId=b.simMap||'straight';
   const customBoard=window.brainVirtualMap?.getCustomBoard?.(mapId);
-  if(!draft||b.loadingLocal||b.resuming)draft=safeGet(localStorage,draftKey(b.n,b.simMode))||draft;
-  const ok=await api({...auth,action:'rehydrate',modernBlocks,runLocked:!!b.runLocked,client:clientId||b.client||undefined,draft,mode:b.simMode,mapId,customBoard,slide:b.slide||null,locked:!!b.locked,fullscreen:!!b.studentFullscreen,revision:b.session?.revision||b.lastRevision||1}).then(()=>true).catch(()=>false);
+  if(!draft)draft=safeGet(localStorage,draftKey(b.n,b.simMode))||undefined;
+  const ok=await api({...auth,action:'rehydrate',modernBlocks,runLocked:!!b.runLocked,client:clientId||b.client||undefined,draft,mode:b.simMode,mapId,customBoard,slide:b.slide||null,locked:!!b.locked,fullscreen:!!b.studentFullscreen,monitorWanted:!!b.monitorWanted,screenActive:!!teacherScreenCast?.isWatching?.(b),revision:b.session?.revision||b.lastRevision||1}).then(()=>true).catch(()=>false);
   b.rehydrating=false;
   if(ok&&auth===b.auth)b.goneStrikes=0;
   return ok;
@@ -1037,6 +1222,7 @@ if(document.body.classList.contains('student')){
    const s=await api({...auth,action:'read'});
    if(auth===b.auth&&!b.runLockFailed&&!b.runLockBusy&&lockSeq===b.runLockSeq&&typeof s.runLocked==='boolean')b.runLocked=s.runLocked;
    if(auth!==b.auth)return;
+   b.goneStrikes=0;
    if(s.pairedClient&&b.client!==s.pairedClient){b.client=s.pairedClient;saveClass()}
    if(s.revision)b.lastRevision=s.revision;
    if(b.resuming){
@@ -1049,7 +1235,10 @@ if(document.body.classList.contains('student')){
    if(s.paired&&teacherScreenCast?.isActive?.())teacherScreenCast.syncPeers?.();
    b.studentState=s.studentState||(s.online?'active':'offline');
    if(typeof s.locked==='boolean'&&!b.lockBusy)b.locked=s.locked;
+   if(typeof s.fullscreen==='boolean'&&!b.fsBusy)b.studentFullscreen=s.fullscreen;
    if(s.sim&&!b.modeBusy){
+    b.simRunId=Math.max(b.simRunId||0,Number(s.sim.runId)||0);
+    b.simStopId=Math.max(b.simStopId||0,Number(s.sim.stopId)||0);
     const srvMode=s.sim.mode==='virtual'?'virtual':'real';
     const srvMap=s.sim.mapId||'straight';
     if(b.simMode!==srvMode||b.simMap!==srvMap){
@@ -1072,6 +1261,7 @@ if(document.body.classList.contains('student')){
     b.seen=true;
     if(b.row.classList.contains('active')&&matchMedia('(max-width:1060px)').matches)expand(false);
    }
+   if(b.seen&&!b.room&&!b.row.classList.contains('active'))scheduleBackgroundRooms();
    b.network=(b.studentState==='away'?'⚠ Mất học viên (rời tab / tắt màn)':s.online?('Học viên đã kết nối Studio'+(b.p2pPath?' · ⚡ '+b.p2pPath:'')):s.paired?(b.seen?'⚠ Học viên mất kết nối':'Đã quét QR · Đợi Studio'):'Chờ quét QR')+(s.id?' · Có bản lưu cũ':'');
    draw(b);
   }catch(e){
@@ -1081,7 +1271,7 @@ if(document.body.classList.contains('student')){
     const ok=await rehydrateBay(b);
     if(ok||b.p2p?.isOpen?.())return;
     b.goneStrikes=(b.goneStrikes||0)+1;
-    if(!e.message.includes('đã đóng phiên')&&b.goneStrikes<25){b.network='Đang nối lại phiên…';return}
+    if(!e.message.includes('đã đóng phiên')&&b.goneStrikes<60){b.network='Đang nối lại phiên…';return}
     b.id=null;resetLive(b);b.auth=null;saveClass();b.urls=[];b.row.querySelector('.qr').textContent='QR nhóm';if(b.row.classList.contains('active'))select(b);
     return;
    }
@@ -1195,7 +1385,7 @@ if(document.body.classList.contains('student')){
   followBlocks(frame);
   frame.title='Studio '+(customName||('Nhóm '+n));frame.allow='bluetooth; fullscreen';
   row.innerHTML='<button>'+(customName||('Nhóm '+n))+'</button><button>Kết nối</button><button>Dừng</button><span></span><button>QR nhóm</button><button hidden>Tải bài</button><button hidden>Đã xử lý</button><small></small>';
-  const b={n,customName,label:customName||('Nhóm '+n),frame,row,note:'',network:'',frameLoaded:false,ensureFrame(){if(b.frameLoaded||b.removing||ended)return;b.frameLoaded=true;frame.src=frameUrl},simMode:saved?.simMode==='virtual'?'virtual':'real',simMap:(typeof saved?.simMap==='string'&&saved.simMap)?saved.simMap:'sandbox'};bays.push(b);
+  const b={n,customName,label:customName||('Nhóm '+n),frame,row,note:'',network:'',frameLoaded:false,pendingLocalDraft:null,locked:!!saved?.locked,studentFullscreen:!!saved?.studentFullscreen,slide:saved?.slide||null,monitorWanted:!!saved?.monitorWanted,ensureFrame(){if(b.frameLoaded||b.removing||ended)return;b.frameLoaded=true;frame.src=frameUrl},simMode:saved?.simMode==='virtual'?'virtual':'real',simMap:(typeof saved?.simMap==='string'&&saved.simMap)?saved.simMap:'sandbox'};bays.push(b);
   const [tab,connect,halt,qr,download,clear]=row.querySelectorAll('button');
   b.tabBtn=tab;
   tab.title='Bấm để sửa tên nhóm';
@@ -1272,20 +1462,12 @@ if(document.body.classList.contains('student')){
     const studio=frame.contentWindow?.brainBay;
     if(studio?.canvas?.())initialDraft=studio.draft();
    }catch{}
+   if(!initialDraft)initialDraft=b.pendingLocalDraft||safeGet(localStorage,draftKey(n,b.simMode))||undefined;
    const otherMode=b.simMode==='virtual'?'real':'virtual';
    const otherDraft=safeGet(localStorage,draftKey(n,otherMode))||undefined;
    const boardData=window.brainVirtualMap?.getCustomBoard?.(b.simMap);
-   const {key,admin,urls,networks}=await api({action:'create',modernBlocks,address,draft:initialDraft,otherDraft,mode:b.simMode,mapId:b.simMap,customBoard:boardData,slide:b.slide||null});
+   const {key,admin,urls,networks}=await api({action:'create',modernBlocks,address,draft:initialDraft,otherDraft,mode:b.simMode,mapId:b.simMap,customBoard:boardData,slide:b.slide||null,runLocked:!!b.runLocked,locked:!!b.locked,fullscreen:!!b.studentFullscreen,monitorWanted:!!b.monitorWanted});
    b.networks=networks;b.auth={key,admin};b.urls=urls;qr.textContent='Thu hồi QR';
-   if(b.simMode==='virtual'){
-    const auth=b.auth;
-    b.modeSeq=(b.modeSeq||0)+1;
-    const seq=b.modeSeq;
-    b.modeBusy=true;
-    api({...auth,action:'mode',mode:'virtual',mapId:b.simMap}).catch(()=>{}).finally(()=>{
-     if(b.auth===auth&&b.modeSeq===seq)b.modeBusy=false;
-    });
-   }
    saveClass();
    sync(b);
    return !!b.urls?.length;
@@ -1336,6 +1518,7 @@ if(document.body.classList.contains('student')){
   if(saved){
    const local=localStorage.getItem(draftKey(n,b.simMode))||(b.simMode==='real'?sessionStorage.getItem(storageKey+':'+n):null);
    if(local){
+    b.pendingLocalDraft=local;
     b.loadingLocal=true;frame.inert=true;
     const wait=setInterval(async()=>{
      if(b.removing||ended){clearInterval(wait);return}
@@ -1343,7 +1526,12 @@ if(document.body.classList.contains('student')){
      const studio=frame.contentWindow?.brainBay;
      if(!studio?.canvas())return;
      clearInterval(wait);
-     try{await studio.applyDraft(local)}
+     const toLoad=b.pendingLocalDraft||local;
+     try{
+      await studio.applyDraft(toLoad);
+      if(b.simMode==='virtual')studio.ensureVirtualDevices?.();
+      b.pendingLocalDraft=null;
+     }
      catch{b.note='Không mở được bài Studio đã lưu'}
      finally{b.loadingLocal=false;frame.inert=!!b.watch||b.remote.enabled}
     },50);
@@ -1356,6 +1544,22 @@ if(document.body.classList.contains('student')){
   row.append(panel);
   const lines=Array.from({length:4},()=>panel.querySelector('ol').appendChild(document.createElement('li')));
   frame.addEventListener('load',()=>{
+   if(b.pendingLocalDraft&&!b.loadingLocal){
+    const pendingTimer=setInterval(async()=>{
+     if(b.removing||ended||!b.pendingLocalDraft){clearInterval(pendingTimer);return}
+     const studio=frame.contentWindow?.brainBay;
+     if(!studio?.canvas?.())return;
+     clearInterval(pendingTimer);
+     const toApply=b.pendingLocalDraft;
+     b.loadingLocal=true;
+     try{
+      await studio.applyDraft(toApply);
+      if(b.simMode==='virtual')studio.ensureVirtualDevices?.();
+      if(b.pendingLocalDraft===toApply)b.pendingLocalDraft=null;
+     }catch{}
+     finally{b.loadingLocal=false;frame.inert=!!b.watch||b.remote.enabled}
+    },60);
+   }
    let timeout;
    const record=()=>{
     clearTimeout(timeout);
@@ -1408,9 +1612,10 @@ if(document.body.classList.contains('student')){
     teacherMap?.run?.();
     if(b.auth){
      b.simRunId=(b.simRunId||0)+1;
-     b.p2p?.send?.({type:'sim',sim:{mode:'virtual',mapId,runId:b.simRunId,stopId:b.simStopId||0,customBoard:boardData}});
-     api({...b.auth,action:'sim_run'}).then(r=>{
-      if(r?.sim){b.simRunId=r.sim.runId;b.simStopId=r.sim.stopId;b.p2p?.send?.({type:'sim',sim:r.sim})}
+     const runId=b.simRunId;
+     b.p2p?.send?.({type:'sim',sim:{mode:'virtual',mapId,runId,stopId:b.simStopId||0,customBoard:boardData}});
+     api({...b.auth,action:'sim_run',runId}).then(r=>{
+      if(r?.sim){b.simRunId=Math.max(b.simRunId||0,r.sim.runId||0);b.simStopId=Math.max(b.simStopId||0,r.sim.stopId||0);b.p2p?.send?.({type:'sim',sim:r.sim})}
      }).catch(()=>{});
     }
     b.teacherNote='Đang chạy mô hình ảo';
@@ -1681,10 +1886,14 @@ if(document.body.classList.contains('student')){
     if(ending||ended||b.removing)continue;
     b.studentFullscreen=!!fullscreen;
     if(b.auth){
+     const auth=b.auth;
+     b.fsBusy=true;
      b.p2p?.send({type:'fullscreen',fullscreen:b.studentFullscreen});
-     api({...b.auth,action:'fullscreen',fullscreen:b.studentFullscreen}).catch(()=>{});
+     api({...auth,action:'fullscreen',fullscreen:b.studentFullscreen}).catch(()=>{})
+      .finally(()=>{if(auth===b.auth)b.fsBusy=false});
     }
    }
+   saveClass();
    window.brainOverview?.sync();
   },
   onLock:async(targets,locked)=>{
@@ -1700,29 +1909,27 @@ if(document.body.classList.contains('student')){
       .finally(()=>{if(auth===b.auth)b.lockBusy=false});
     }
    }
+   saveClass();
    window.brainOverview?.sync();
   },
   onBroadcast:async(source,targets)=>{
    if(!targets.length)return;
-   let draft;
-   try{
-    const srcFrame=(source.paired&&source.room)?source.room.querySelector('iframe'):source.frame;
-    const studio=srcFrame?.contentWindow?.brainBay;
-    if(studio?.canvas?.())draft=studio.draft();
-   }catch{}
+   let draft=getBayLiveDraft(source);
+   if(!draft)draft=await fetchLatestServerDraft(source);
    if(!draft){msg.textContent='Chưa đọc được bài từ '+source.label;return}
    if(!confirm('Phát bài hiện tại của '+source.label+' sang '+targets.length+' nhóm khác? Bài hiện tại của các nhóm nhận sẽ được thay thế (bản cũ vẫn lưu trong Lịch sử).'))return;
    for(const t of targets){
     if(ending||ended||t.removing)continue;
-    try{localStorage.setItem(draftKey(t.n,t.simMode),draft)}catch{}
+    safeSet(localStorage,draftKey(t.n,t.simMode),draft);
     if(t.auth){
-     t.p2p?.send({type:'draft',draft,force:true});
+     t.p2p?.send({type:'draft',draft,force:true,mode:t.simMode});
      await api({...t.auth,action:'broadcast',draft}).catch(()=>{});
      t.session?.refresh();
     }else{
+     t.pendingLocalDraft=draft;
      try{
       const ls=t.frame?.contentWindow?.brainBay;
-      if(ls?.canvas?.()&&ls?.applyDraft)await ls.applyDraft(draft);
+      if(ls?.canvas?.()&&ls?.applyDraft){await ls.applyDraft(draft);t.pendingLocalDraft=null}
      }catch{}
     }
    }
@@ -1777,17 +1984,21 @@ if(document.body.classList.contains('student')){
    }else if(action==='history'){
     b.historyButton?.click();
    }else if(action==='run'){
+    if(b.slide?.url||teacherScreenCast?.isWatching?.(b))return;
     if(b.simMode==='virtual'){
      const mapId=b.simMap||'straight';
      const boardData=window.brainVirtualMap?.getCustomBoard?.(mapId);
+     if(!b.paired&&!b.row.classList.contains('active'))select(b);
      if(b.row.classList.contains('active')){
       teacherMap?.setMap(mapId,boardData);
+      teacherMap?.setVisible(true);
       teacherMap?.run?.();
      }
      if(b.auth){
       b.simRunId=(b.simRunId||0)+1;
-      b.p2p?.send?.({type:'sim',sim:{mode:'virtual',mapId,runId:b.simRunId,stopId:b.simStopId||0,customBoard:boardData}});
-      api({...b.auth,action:'sim_run'}).then(r=>{if(r?.sim){b.simRunId=r.sim.runId;b.simStopId=r.sim.stopId;b.p2p?.send?.({type:'sim',sim:r.sim})}}).catch(()=>{});
+      const runId=b.simRunId;
+      b.p2p?.send?.({type:'sim',sim:{mode:'virtual',mapId,runId,stopId:b.simStopId||0,customBoard:boardData}});
+      api({...b.auth,action:'sim_run',runId}).then(r=>{if(r?.sim){b.simRunId=Math.max(b.simRunId||0,r.sim.runId||0);b.simStopId=Math.max(b.simStopId||0,r.sim.stopId||0);b.p2p?.send?.({type:'sim',sim:r.sim})}}).catch(()=>{});
      }
     }else if(b.paired){
      select(b);
@@ -1796,17 +2007,19 @@ if(document.body.classList.contains('student')){
      try{b.frame.contentWindow?.brainBay?.run?.()}catch{}
     }
    }else if(action==='download'){
-    try{
-     const activeFrame=(b.paired&&b.room)?b.room.querySelector('iframe'):b.frame;
-     const content=activeFrame?.contentWindow?.brainBay?.draft?.();
-     if(!content)throw Error('Studio chưa sẵn sàng');
-     const safe=(b.label||('Nhom-'+b.n)).replace(/[^a-zA-Z0-9À-ɏḀ-ỿ_-]+/g,'-');
-     const a=document.createElement('a');
-     a.href=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}));
-     a.download=safe+'.goblocks';
-     a.click();
-     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-    }catch(e){msg.textContent=e?.message||'Không tải được bài của nhóm'}
+    (async()=>{
+     try{
+      let content=getBayLiveDraft(b);
+      if(!content)content=await fetchLatestServerDraft(b);
+      if(!content)throw Error('Studio chưa sẵn sàng');
+      const safe=(b.label||('Nhom-'+b.n)).replace(/[^a-zA-Z0-9À-ɏḀ-ỿ_-]+/g,'-');
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([content],{type:'application/octet-stream'}));
+      a.download=safe+'.goblocks';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+     }catch(e){msg.textContent=e?.message||'Không tải được bài của nhóm'}
+    })();
    }
   },
   onAdd:()=>{if(bays.length<12)add()},

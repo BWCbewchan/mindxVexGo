@@ -8,17 +8,46 @@
 .go-modern .blocklyDraggable .blocklyText,
 .go-modern .blocklyDraggable .blocklyDropdownText,
 .go-modern .blocklyFlyout .blocklyFlyoutLabelText {fill:#000!important}
-.go-modern .blocklyDropDownDiv .goog-menuitem-content {color:#000!important}
+.go-modern .blocklyDropDownDiv .goog-menuitem-content {color:#000!important;font-size:14px}
 .go-modern .blocklyDropDownDiv .goog-menuitem-highlight {background-color:rgba(255,255,255,.4)!important}
-.go-modern .blocklyTreeRow.blocklyTreeSelected {background-color:#e9eef2!important}
-.go-modern .blocklyTreeRow .blocklyTreeLabel {color:#000!important}
-.go-modern .blocklyFlyoutBackground {fill:#f9f9f9!important;fill-opacity:.8}
-.go-modern .blocklyToolboxContents {overflow-y:auto;max-height:100%;scrollbar-width:thin}
+.go-modern .blocklyTreeRow.blocklyTreeSelected {background-color:#e4ecf4!important}
+.go-modern .blocklyTreeRow .blocklyTreeLabel {color:#000!important;font-weight:600!important}
+.go-modern .blocklyFlyoutBackground {fill:#f9f9f9!important;fill-opacity:.88}
+
+/* Fix iOS / iPadOS touch scrolling so all 14 categories + Logic/Operators are always reachable */
+.go-modern .blockly_wrapper .injectionDiv > .blocklyToolboxDiv {
+ overflow-y:auto!important;
+ overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch;
+ overscroll-behavior:contain;
+ touch-action:pan-y!important;
+ scrollbar-width:thin;
+}
+.go-modern .blocklyToolboxDiv .blocklyTreeRoot,
+.go-modern .blocklyToolboxDiv .blocklyToolboxContents {
+ overflow:visible!important;
+ max-height:none!important;
+ height:auto!important;
+}
+.go-modern .blocklyToolboxDiv .blocklyToolboxContents {
+ padding-bottom:22px;
+}
+.go-modern .blocklyToolboxDiv,
+.go-modern .blocklyToolboxDiv * {
+ touch-action:pan-y!important;
+}
+
 .go-modern .go-logic-toggle {
  display:flex;flex-direction:column;align-items:center;justify-content:center;
- width:100%;min-height:50px;border:0;border-radius:8px;background:transparent;
- color:#000;font:600 12px Arial,sans-serif;cursor:pointer;touch-action:manipulation;
+ width:calc(100% - 6px);margin:4px 3px 2px;min-height:48px;border:1px solid #f2cc8f;border-radius:8px;
+ background:#fff8eb;color:#000;font:700 12px/1.2 Roboto,Arial,sans-serif;cursor:pointer;
+ touch-action:pan-y!important;
 }
-.go-modern .go-logic-toggle::before {content:"{ }";background:#f1ae34;border-radius:7px;color:#000;padding:3px 5px;margin-bottom:2px}
+.go-modern .go-logic-toggle:hover {background:#ffefcf}
+.go-modern .go-logic-toggle::before {content:"{ }";background:#f1ae34;border-radius:7px;color:#000;padding:3px 6px;margin-bottom:2px;font-weight:700}
 .go-modern .go-logic-toggle[aria-expanded="false"] ~ .blocklyToolboxCategory {display:none}
-.go-modern .go-logic-toggle[aria-expanded="true"] ~ .blocklyToolboxCategory {box-shadow:inset 2px 0 #f1ae34}
+.go-modern .go-logic-toggle[aria-expanded="true"] ~ .blocklyToolboxCategory {box-shadow:inset 3px 0 #f1ae34}
+
+@media (min-width: 720px) {
+ .go-modern .go-logic-toggle {font-size:12.5px;min-height:50px}
+}
